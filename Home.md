@@ -1,117 +1,101 @@
-<h1 align="center">CortexSim</h1>
+# CortexSim — Detection Simulation Engine
 
-<p align="center">
-  <strong>Detection simulation engine for Palo Alto Networks Cortex</strong>
-</p>
+Enterprise detection simulation engine for Palo Alto Networks Cortex Domain
+Consultants. It generates controlled, high-fidelity signal into a customer's
+Cortex environment (XSIAM / XDR / Cortex Cloud) to validate detection logic
+across the full `detection_type` vocabulary — **`BIOC · XQL · Analytics ·
+Correlation · IOC · ABIOC`** — plus the XDM modeling-rule normalization
+substrate and cross-plane stitching.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/scenarios-39-1a1a2e?style=flat&labelColor=1a1a2e&color=00C0E8" alt="Scenarios">
-  <img src="https://img.shields.io/badge/planes-8-1a1a2e?style=flat&labelColor=1a1a2e&color=00C0E8" alt="Planes">
-  <img src="https://img.shields.io/badge/expected_detections-260-1a1a2e?style=flat&labelColor=1a1a2e&color=00E87B" alt="Detections">
-  <img src="https://img.shields.io/badge/MITRE_techniques-55-1a1a2e?style=flat&labelColor=1a1a2e&color=00E87B" alt="MITRE techniques">
-  <img src="https://img.shields.io/badge/ATT%26CK_tactics-12%2F14-1a1a2e?style=flat&labelColor=1a1a2e&color=FA582D" alt="Tactics">
-</p>
+> Not a red-team C2 — a **detection quality-assurance engine**. Real binaries,
+> real process causality, real telemetry.
 
-<p align="center"><em>Controlled, high-fidelity signal generation for Cortex XDR / XSIAM / Cloud / AI / Browser detection validation.</em></p>
+> **This wiki is generated.** Narrative pages come from `docs/wiki/` in the
+> [source repo](https://github.com/hankthebldr/cortex-pov-engine); the whole
+> scenario catalog is rebuilt from the live corpus by `scripts/gen_wiki.py` on
+> every merge to `main`. Direct edits in the wiki UI are overwritten.
 
----
+## Read this before quoting any number
 
-## What CortexSim is
+| Term | Meaning | Count |
+|---|---|---|
+| **Authored** | Exists and loads clean under strict validation | 177 scenarios · 22 assertions |
+| **Executed** | Has run end-to-end through a beacon or push bundle | partial |
+| **Tenant-verified** | Has run against a **live Cortex tenant**, alert read back | **0** |
 
-CortexSim is the detection quality-assurance engine for Palo Alto Networks Domain Consultants. It generates **controlled, high-fidelity signals into** customer Cortex environments — XSIAM, XDR, Cortex Cloud, AI Access Security, AI Runtime Security, Prisma Browser — to validate that detections, BIOCs, analytics rules and correlation logic fire as designed.
+***tenant-verified is 0.*** Every green in the test suite and the console comes
+from an injected transport. **Authored is not proven.** The console's
+*Readiness* surface states this verbatim and renders the connector ladder as
+four never-collapsed rungs: **AUTHORED · CONFIGURED · REACHABLE · VERIFIED**.
 
-Think *MITRE Caldera's opinionated nephew*: not a red-team C2, but a **detection assurance** rig with strict identity harnessing, MITRE-mapped expected detections per step, and a feedback loop that times mean-time-to-detect against your tenant.
+## Current state — counted, not estimated
 
-This wiki is the canonical catalogue of every detection CortexSim ships. It is regenerated from the scenario YAMLs in [`scenarios/`](https://github.com/hankthebldr/cortex-pov-engine/tree/main/scenarios) — the source of truth.
+Measured **2026-08-30** by running the real scenario loader and the real EAL
+plugin registry over the tree. Where any prose disagrees, re-run the count and
+the count wins.
 
-## Navigate by detection plane
-
-| Plane | Engine | Scenarios | Detections | Page |
-|---|---|---:|---:|---|
-| **EDR** | Cortex XDR Agent | 5 | 47 | [[Plane-EDR]] |
-| **CDR** | Cortex Cloud / Prisma Cloud Compute | 5 | 45 | [[Plane-CDR]] |
-| **NDR** | Cortex Network Security / NGFW Analytics | 5 | 23 | [[Plane-NDR]] |
-| **AI_ACCESS** | Cortex AI Access Security | 5 | 24 | [[Plane-AI_ACCESS]] |
-| **AIRS** | Cortex AI Runtime Security | 5 | 25 | [[Plane-AIRS]] |
-| **BROWSER** | Prisma Browser | 5 | 24 | [[Plane-BROWSER]] |
-| **KOI** | KOI (agentic-endpoint plane) | 5 | 29 | [[Plane-KOI]] |
-| **ANALYTICS** | XSIAM Correlation Engine | 4 | 43 | [[Plane-ANALYTICS]] |
-
-## Navigate by MITRE ATT&CK
-
-- [[ATT-CK-Coverage]] — full tactic × technique map across every scenario
-- [[ATT-CK-Navigator-Export]] — drop-in JSON layer for ATT&CK Navigator
-
-## How a validation pass works
-
-```mermaid
-flowchart LR
-  A[DC selects scenario] --> B[SimCore creates Run]
-  B --> C[Auto-seed Result rows from expected_detections]
-  C --> D{Execution mode}
-  D -->|pull| E[Agent polls SimCore, executes via identity harness]
-  D -->|push| F[DC downloads bash bundle, executes offline]
-  E --> G[Signals land in Cortex]
-  F --> G
-  G --> H[DC validates Result rows in UI]
-  H --> I[MTTD computed: observed_at − executed_at]
-  I --> J[POV report exported as Markdown / ATT&CK Navigator JSON]
-```
-
-Detailed walkthrough: [[Validation-Workflow]].
-
-## Quick start
+| Surface | Count |
+|---|---|
+| Loadable scenarios | **177** across **16 planes** |
+| Steps · step-detections | **667 · 1116** |
+| TTP detection cards | **175** |
+| Assertion artifacts (POS/PLT/AUT) | **22** (15 · 4 · 3) |
+| EAL simulator plugins | **21** |
+| Tool-adapter packs | **91** (8 shelf-backed · 48 exemption-declared) |
+| AWS IaC modules | **11** |
+| HTTP routes at boot | **133** |
+| MITRE ATT&CK tactics | **14** |
 
 ```bash
-# Bootstrap the full stack (Docker Compose: SimCore + agent + Postgres + Redis)
-./install.sh
-
-# Or run SimCore standalone
-docker compose up -d --build
+make validate && make check-refs && make coverage-strict
 ```
 
-UI at `http://localhost:8888`, API docs at `http://localhost:8888/docs`.
+## The catalog
 
-Full install guide: [[Installation]] · Architecture: [[Architecture]] · API reference: [[API-Reference]].
+- **[[Scenario Index]]** — all 177 scenarios, every plane, one table
+- **[[ATT-CK-Coverage]]** — tactic → technique → scenario matrix
+- **[[Detection Planes]]** — how planes work, and the per-plane pages
 
-## Operating model
+## Narrative pages
 
-| | What it does | Source |
-|---|---|---|
-| **SimCore** | FastAPI orchestrator, scenario loader, push/pull dispatch, POV report generator | [`core/`](https://github.com/hankthebldr/cortex-pov-engine/tree/main/core) |
-| **cortexsim-agent** | Go pull-model beacon with identity harness | [`agent/`](https://github.com/hankthebldr/cortex-pov-engine/tree/main/agent) |
-| **React UI** | Three-column scenario console, MITRE heatmap, results validator, EAL simulator | [`ui/`](https://github.com/hankthebldr/cortex-pov-engine/tree/main/ui) |
-| **EAL plugins** | Egress Abstraction Layer — LLM, browser, agentic, network primitives | [`core/eal_simulator/plugins/`](https://github.com/hankthebldr/cortex-pov-engine/tree/main/core/eal_simulator/plugins) |
-| **Plane validators** | `cortex-vulnerable-llm`, `cortex-prompt-attacker`, `cortex-browser-attacker`, `cortex-malicious-agentic-pack` | [`sources/`](https://github.com/hankthebldr/cortex-pov-engine/tree/main/sources) |
+- **[[Architecture]]** — three-tier design, execution modes, identity harness
+- **[[EAL Simulator]]** — the 21-plugin catalog + campaign model
+- **[[AIRS Validation]]** — vulnerable-LLM canary + prompt-attacker pipeline
+- **[[KOI Validation]]** — agentic supply-chain artifact pack + `agentic_egress`
+- **[[Tools Catalog]]** — what every in-tree tool does + how to invoke it
+- **[[Detection Coverage Lab]]** — coverage analysis workflow
+- **[[POV Runbook]]** — DC playbook for a customer engagement
+- **[[Scenario Authoring]]** — writing a new scenario YAML
+- **[[Plugin Development]]** — adding a new EAL plugin
+- **[[Contributing]]** — how to land changes
+- **[[Roadmap]]** — shipped vs pending
 
-## Detection-type distribution
+## Repo layout
 
-- **Analytics rules** — 167 expected detections (XSIAM correlation, XDR analytics)
-- **BIOC rules** — 87 expected detections (behavioural IOC, runtime model)
-- **IOC matches** — 6 expected detections (signature, hash, indicator feed)
+```
+core/                  ← SimCore FastAPI app — 133 routes
+  api/                   REST routers
+  engine/                scenario_loader · orchestrator · push_generator
+                         uctc_registry · verifier · assertions · payload_shelf
+  connectors/            optional read-back measurement loop
+  integrations/xsiam/    ~116 read-only operation packs + Tier-2 XQL
+  eal_simulator/         EAL traffic simulator + 21 plugins
+  planes/                declarative PlaneDescriptor registry (16 planes)
+agent/                 ← Go pull-model beacon (5-target build matrix)
+ui/                    ← React 18 + Vite console
+scenarios/             ← 177 scenario YAMLs, per plane
+assertions/            ← 22 POS/PLT/AUT artifacts
+detection_scanner/ttps ← 175 TTP detection cards
+tools/packs/           ← 91 tool-adapter packs
+payloads/              ← digest-pinned payload shelf
+infra/modules/aws/     ← 11 Terraform modules
+docs/reference/        ← counted ground truth — the authority
+```
 
-## Design rules (non-negotiable)
+## Distribution
 
-1. **No wrapper code around external tools.** SimCore calls real binaries with their native CLI flags. The Tool Instantiation Layer is a process manager, not a translation layer.
-2. **Scenarios are YAML source-of-truth.** The database stores run history only. Every scenario in this wiki is regenerated from `scenarios/<plane>/*.yml`.
-3. **Strict identity harnessing.** Every step runs under a service account (`www-data`, `postgres`, `nobody`, `node`, `svc-backup`) to produce realistic process causality.
-4. **Push bundles are self-contained.** Execute on clean Ubuntu 22.04 with no SimCore dependency at runtime.
-5. **All API responses are structured JSON** — including errors.
-
-## Status
-
-| | |
-|---|---|
-| **Phase 1** (FastAPI core, scenarios, agent, UI) | ✅ shipped |
-| **Phase 2** (cortex-vulnerable-llm + AIRS scenarios) | ✅ shipped |
-| **Phase 3** (IaC generator — AWS providers complete) | ✅ shipped |
-| **Phase 4** (AI Access Security plane) | ✅ shipped |
-| **Phase 5** (KOI agentic endpoint plane) | ✅ shipped |
-| **Phase 6** (Prisma Browser plane) | ✅ shipped |
-| **Phase 7** (EAL Simulator console + Validation Wizard) | ✅ shipped |
-| **Phase 8** (POV report generator + ATT&CK Navigator export) | ✅ shipped |
-| **Phase 9** (XSIAM tenant integration — closed-loop validation) | 🚧 design |
-
----
-
-<sub>This wiki regenerates from <a href="https://github.com/hankthebldr/cortex-pov-engine/tree/main/scenarios"><code>scenarios/</code></a>. Edits made here will be overwritten on the next sync.</sub>
+CortexSim is **build-from-source**. There is no tagged release and no published
+container image — `.github/workflows/release.yml` implements that pipeline and
+fires on a `v*.*.*` tag, but no tag has been cut. See [[Contributing]] for
+build instructions, or the
+[landing page](https://hankthebldr.github.io/cortex-pov-engine/).

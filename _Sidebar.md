@@ -1,27 +1,35 @@
 ### CortexSim
 
 - [[Home]]
-- [[Installation]]
 - [[Architecture]]
-- [[API-Reference]]
-- [[Validation-Workflow]]
+- [[Roadmap]]
 
-### Detection planes
+### Catalog
 
-- [[Plane-EDR]] — Cortex XDR Agent
-- [[Plane-CDR]] — Cortex Cloud
-- [[Plane-NDR]] — Network Analytics
-- [[Plane-AI_ACCESS]] — AI Access Security
-- [[Plane-AIRS]] — AI Runtime Security
-- [[Plane-BROWSER]] — Prisma Browser
-- [[Plane-KOI]] — Agentic Endpoint
-- [[Plane-ANALYTICS]] — Multi-plane Stitching
-
-### Coverage
-
+- [[Scenario Index]]
 - [[ATT-CK-Coverage]]
-- [[ATT-CK-Navigator-Export]]
+- [[Detection Planes]]
 
-### Roadmap
+### Detection
 
-- [[XSIAM-Integration]] (Phase 9)
+- [[EAL Simulator]]
+- [[AIRS Validation]]
+- [[KOI Validation]]
+- [[Detection Coverage Lab]]
+
+### Tools
+
+- [[Tools Catalog]]
+
+### How-to
+
+- [[POV Runbook]]
+- [[Scenario Authoring]]
+- [[Plugin Development]]
+- [[Contributing]]
+
+### Repo
+
+- [Source](https://github.com/hankthebldr/cortex-pov-engine)
+- [Landing page](https://hankthebldr.github.io/cortex-pov-engine/)
+- [Issues](https://github.com/hankthebldr/cortex-pov-engine/issues)
