@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-05`, `TC-WAAS-03`, `TC-IR-04` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `root` · options `www-data` `svc-account` |
+| **Execution identity** | default `root` · options `www-data` `svc-backup` |
 | **Methodology** | `F2` Causality Graph Stitching |
 | **Primary KPI** | Cross-Source Correlation Rate |
 | **Threshold** | kpi: `Cross-Source Correlation Rate`, op: `≥`, value: `90.0`, unit: `%` |

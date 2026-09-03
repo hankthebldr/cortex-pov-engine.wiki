@@ -16,12 +16,12 @@
 | **Evidence set** | `TC-ITDR-03`, `TC-ITDR-05` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Identity Signal Injection & Detection Accuracy |
 | **Primary KPI** | Detection Accuracy |
 | **Threshold** | kpi: `Detection Accuracy`, op: `≥`, value: `90.0`, unit: `%` |
 | **Moat tier** | `LEAD` |
-| **Causality group owner** | `containerd-shim` as `svc-account` |
+| **Causality group owner** | `containerd-shim` as `svc-backup` |
 | **Threat report** | [Azure Service-Principal Token Abuse from an Unknown Tenant](https://docs-cortex.paloaltonetworks.com/r/Cortex-XSIAM/Cortex-XSIAM-Analytics-Alert-Reference-by-data-source) |
 | **Tags** | `itdr` `azure` `entra-id` `service-principal` `token-abuse` `cross-tenant` `unknown-tenant` `abioc` `analytics` `eal-plugin` |
 
@@ -36,7 +36,7 @@ that raise the expected alert (target ≥ 90%).
 
 ### 1. Replay the stolen service-principal application access token from off-baseline infrastructure
 
-`id: step-01` · identity `svc-account` · [`T1528`](https://attack.mitre.org/techniques/T1528/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1528`](https://attack.mitre.org/techniques/T1528/) · platforms `linux` `container`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/azure/audit}"
@@ -67,7 +67,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-018.yml --live
 
 ### 2. Emit the denied cross-tenant control-plane access from an unknown/foreign home tenant
 
-`id: step-02` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/azure/audit}"
@@ -97,7 +97,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-018-unknown-tenant.yml --live
 
 ### 3. Drive the same service principal to unusual resource access, then confirm the events landed
 
-`id: step-03` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/azure/audit}"

@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-CVM-03`, `TC-WAAS-03`, `TC-ASM-07` |
 | **POV payload** | `POV-SC-035` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `root` · options `www-data` `svc-account` |
+| **Execution identity** | default `root` · options `www-data` `svc-backup` |
 | **Methodology** | `F2` Causality Stitching Validation |
 | **Primary KPI** | Cross-Source Correlation Rate |
 | **Threshold** | kpi: `Cross-Source Correlation Rate`, op: `≥`, value: `80.0`, unit: `%` |

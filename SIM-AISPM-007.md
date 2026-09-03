@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-CITH-04`, `TC-CIEM-03` |
 | **POV payload** | `POV-SC-002` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `vertex-agent` · options `svc-account` `www-data` |
+| **Execution identity** | default `vertex-agent` · options `svc-backup` `www-data` |
 | **Methodology** | `F1` Cloud AI-Agent Causality Stitching & Detection Accuracy |
 | **Primary KPI** | MTTD |
 | **Threshold** | kpi: `MTTD`, op: `≤`, value: `600.0`, unit: `seconds` |

@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-CIEM-03`, `TC-CITH-04` |
 | **POV payload** | `POV-SC-002` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Cloud-Audit Signal Injection & Analytics Detection Accuracy |
 | **Primary KPI** | Detection Accuracy |
 | **Threshold** | kpi: `Detection Accuracy`, op: `≥`, value: `90.0`, unit: `%` |
@@ -40,7 +40,7 @@ injected enumeration bursts that raise the expected alert (target ≥ 90%).
 
 ### 1. Emit an IAM enumeration burst (ListUsers/ListRoles/ListPolicies/GetAccountAuthorizationDetails) for one principal
 
-`id: step-01` · identity `svc-account` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `linux` `container`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/logs/v1/event}"
@@ -72,7 +72,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-021-iam.yml --live
 
 ### 2. Emit an S3 bucket enumeration sweep (ListBuckets/GetBucketAcl/GetBucketPolicy/ListObjects) by the same principal
 
-`id: step-02` · identity `svc-account` · [`T1580`](https://attack.mitre.org/techniques/T1580/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1580`](https://attack.mitre.org/techniques/T1580/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/logs/v1/event}"
@@ -103,7 +103,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-021-s3.yml --live
 
 ### 3. Behavioral-ML flags the discovery-volume anomaly and the emitted records are confirmed landed
 
-`id: step-03` · identity `svc-account` · [`T1580`](https://attack.mitre.org/techniques/T1580/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1580`](https://attack.mitre.org/techniques/T1580/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
 id; echo cortexsim-cdr-021-abioc-discovery-volume-anomaly-on-learned-cloudtrail-baseline
@@ -116,7 +116,7 @@ id; echo cortexsim-cdr-021-abioc-discovery-volume-anomaly-on-learned-cloudtrail-
 
 ### 4. Correlation stitches the IAM and S3 enumeration alerts into one cloud-reconnaissance incident
 
-`id: step-04` · identity `svc-account` · [`T1580`](https://attack.mitre.org/techniques/T1580/) · platforms `linux` `container` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `svc-backup` · [`T1580`](https://attack.mitre.org/techniques/T1580/) · platforms `linux` `container` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo cortexsim-cdr-021-cr-cdr-0021-stitched-cloud-reconnaissance-sequence-incident

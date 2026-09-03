@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-DLP-11`, `TC-ITDR-03`, `TC-AES-07`, `TC-DSPM-04` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `www-data` · options `svc-account` `root` |
+| **Execution identity** | default `www-data` · options `svc-backup` `root` |
 | **Methodology** | `F2` Per-Application Behavioural Baseline Deviation (no identity signal available) |
 | **Primary KPI** | Cross-Source Correlation Rate |
 | **Threshold** | kpi: `Cross-Source Correlation Rate`, op: `≥`, value: `90.0`, unit: `%` |
@@ -126,7 +126,7 @@ echo cortexsim-cloud010-object-class-novelty-emitted
 
 ### 4. Exfiltration — integration egress to a destination outside its publisher's declared endpoints
 
-`id: step-04` · identity `svc-account` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `windows` `macos` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `svc-backup` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `windows` `macos` · descends from `step-03` via `shared_entity`
 
 ```bash
 set -u

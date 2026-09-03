@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-EDR-04`, `TC-EDR-03`, `TC-EDR-05`, `TC-IR-05` |
 | **POV payload** | `POV-SC-021` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `root` · options `svc-account` |
+| **Execution identity** | default `root` · options `svc-backup` |
 | **Methodology** | `F2` Causality Graph Stitching |
 | **Primary KPI** | Causality Chain Completeness |
 | **Threshold** | kpi: `Causality Chain Completeness`, op: `≥`, value: `100.0`, unit: `%` |

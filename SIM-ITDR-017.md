@@ -16,12 +16,12 @@
 | **Evidence set** | `TC-ITDR-01`, `TC-ITDR-03` |
 | **POV payload** | `POV-SC-011` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F10` Identity Signal Injection & Qualitative Evidence |
 | **Primary KPI** | Causality Chain Completeness |
 | **Threshold** | kpi: `Causality Chain Completeness`, op: `≥`, value: `100.0`, unit: `%` |
 | **Moat tier** | `LEAD` |
-| **Causality group owner** | `python3` as `svc-account` |
+| **Causality group owner** | `python3` as `svc-backup` |
 | **Threat report** | [Unit 42 — Active Directory Certificate Services Exploitation (AD CS ESC1)](https://unit42.paloaltonetworks.com/active-directory-certificate-services-exploitation/) |
 | **Tags** | `itdr` `active-directory` `active-directory-certificate-services` `adcs-esc1` `san-mismatch` `pkinit` `shadow-credentials` `abioc` `correlation-terminal` `qualitative-evidence` |
 
@@ -49,7 +49,7 @@ PKINIT lineage, not a known-bad signature.
 
 ### 1. AD CS template / CA LDAP reconnaissance (Certipy find — Security 1644/30)
 
-`id: step-01` · identity `svc-account` · [`T1087.002`](https://attack.mitre.org/techniques/T1087/002/) · platforms `linux` `windows`
+`id: step-01` · identity `svc-backup` · [`T1087.002`](https://attack.mitre.org/techniques/T1087/002/) · platforms `linux` `windows`
 
 ```bash
 mkdir -p /tmp/cortexsim-itdr-017 && echo '[SIM-ITDR-017] SAFE-MODE 1644/30: Certipy find would enumerate pKICertificateTemplate, PKI-Enrollment-Service and msDS-KeyCredentialLink over LDAP' | tee /tmp/cortexsim-itdr-017/1644-adcs-ldap-recon.marker; echo cortexsim-itdr-017-adcs-ldap-recon
@@ -71,7 +71,7 @@ Certify.exe find /vulnerable
 
 ### 2. ESC1 certificate request with attacker-chosen SAN (Certipy req — Security 4886)
 
-`id: step-02` · identity `svc-account` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` `windows` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo '[SIM-ITDR-017] SAFE-MODE 4886: Certipy req would enroll against the ESC1 template (CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT) supplying upn=administrator@corp.local in the SAN' | tee /tmp/cortexsim-itdr-017/4886-esc1-san-request.marker; echo cortexsim-itdr-017-esc1-san-request
@@ -93,10 +93,10 @@ Certify.exe request /ca:CORP-CA /template:VulnUserTemplate /altname:administrato
 
 ### 3. CA issues certificate with requester != subject SAN mismatch (Security 4887)
 
-`id: step-03` · identity `svc-account` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` `windows` · descends from `step-02` via `temporal`
+`id: step-03` · identity `svc-backup` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` `windows` · descends from `step-02` via `temporal`
 
 ```bash
-printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d requester=svc-account subject/SAN=administrator@corp.local (requester!=subject)\n' | tee /tmp/cortexsim-itdr-017/4887-san-mismatch-issuance.marker; echo cortexsim-itdr-017-san-mismatch-issuance
+printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d requester=svc-backup subject/SAN=administrator@corp.local (requester!=subject)\n' | tee /tmp/cortexsim-itdr-017/4887-san-mismatch-issuance.marker; echo cortexsim-itdr-017-san-mismatch-issuance
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -106,7 +106,7 @@ printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d req
 
 ### 4. PKINIT TGT + service tickets as the impersonated Domain Admin (Security 4768/4769)
 
-`id: step-04` · identity `svc-account` · [`T1550`](https://attack.mitre.org/techniques/T1550/) · platforms `linux` `windows` · descends from `step-03` via `temporal`
+`id: step-04` · identity `svc-backup` · [`T1550`](https://attack.mitre.org/techniques/T1550/) · platforms `linux` `windows` · descends from `step-03` via `temporal`
 
 ```bash
 echo '[SIM-ITDR-017] SAFE-MODE 4768/4769: Certipy auth / PKINITtools would use the issued PFX for PKINIT to obtain a TGT (pre-auth type 16) as administrator@corp.local, then request service tickets as the target' | tee /tmp/cortexsim-itdr-017/4768-pkinit-privileged-auth.marker; echo cortexsim-itdr-017-pkinit-privileged-auth
@@ -129,7 +129,7 @@ Certipy auth -pfx cert.pfx -dc-ip dc.corp.local
 
 ### 5. Optional shadow-credential write to target msDS-KeyCredentialLink (Security 5136)
 
-`id: step-05` · identity `svc-account` · [`T1556`](https://attack.mitre.org/techniques/T1556/) · platforms `linux` `windows` · descends from `step-04` via `shared_entity`
+`id: step-05` · identity `svc-backup` · [`T1556`](https://attack.mitre.org/techniques/T1556/) · platforms `linux` `windows` · descends from `step-04` via `shared_entity`
 
 ```bash
 echo '[SIM-ITDR-017] SAFE-MODE 5136: pyWhisker would write a key credential to the target account msDS-KeyCredentialLink for durable passwordless PKINIT re-entry' | tee /tmp/cortexsim-itdr-017/5136-shadow-credential-write.marker; echo cortexsim-itdr-017-shadow-credential-write
@@ -151,10 +151,10 @@ Whisker.exe add /target:targetuser
 
 ### 6. Correlation-terminal — assert one stitched ITDR ESC1 incident with citable evidence
 
-`id: step-06` · identity `svc-account` · [`T1078.002`](https://attack.mitre.org/techniques/T1078/002/) · platforms `linux` `windows` · descends from `step-05` via `shared_entity`
+`id: step-06` · identity `svc-backup` · [`T1078.002`](https://attack.mitre.org/techniques/T1078/002/) · platforms `linux` `windows` · descends from `step-05` via `shared_entity`
 
 ```bash
-echo '[SIM-ITDR-017] Polling XSIAM for the single stitched ESC1 incident'; sleep "${CORTEXSIM_STITCH_WAIT_SECONDS:-60}"; echo '[*] CR-ITDR-0017 should fuse LDAP recon + 4886/4887 SAN-mismatch issuance (requester=svc-account) with the 4768 PKINIT as administrator@corp.local (joined on impersonated principal) and the optional 5136 shadow credential into ONE incident_id carrying the certificate serials, template and impersonated UPN'; echo cortexsim-itdr-017-cr-itdr-0017-single-incident-stitched
+echo '[SIM-ITDR-017] Polling XSIAM for the single stitched ESC1 incident'; sleep "${CORTEXSIM_STITCH_WAIT_SECONDS:-60}"; echo '[*] CR-ITDR-0017 should fuse LDAP recon + 4886/4887 SAN-mismatch issuance (requester=svc-backup) with the 4768 PKINIT as administrator@corp.local (joined on impersonated principal) and the optional 5136 shadow credential into ONE incident_id carrying the certificate serials, template and impersonated UPN'; echo cortexsim-itdr-017-cr-itdr-0017-single-incident-stitched
 ```
 
 | Expected detection | Plane | Type | Card |

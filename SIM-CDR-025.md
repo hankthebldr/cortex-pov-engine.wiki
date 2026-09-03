@@ -16,16 +16,16 @@
 | **Evidence set** | `TC-CDR-01`, `TC-CITH-04` |
 | **POV payload** | `POV-SC-054` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Kubernetes Audit-Log Signal Injection & Detection Accuracy |
-| **Causality group owner** | `web-frontend` as `svc-account` |
+| **Causality group owner** | `web-frontend` as `svc-backup` |
 | **Threat report** | [Mitigating RBAC-Based Privilege Escalation in Popular Kubernetes Platforms](https://unit42.paloaltonetworks.com/kubernetes-privilege-escalation/) |
 
 ## Steps (2)
 
 ### 1. Interactive exec into a running pod (create pods/exec)
 
-`id: step-01` · identity `svc-account` · [`T1609`](https://attack.mitre.org/techniques/T1609/) · platforms `container` `k8s`
+`id: step-01` · identity `svc-backup` · [`T1609`](https://attack.mitre.org/techniques/T1609/) · platforms `container` `k8s`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/logs/v1/event}"
@@ -56,7 +56,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-cdr-025-exec.yml --live
 
 ### 2. Compromised service account issues an out-of-baseline RBAC-write
 
-`id: step-02` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `container` `k8s` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `container` `k8s` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/logs/v1/event}"

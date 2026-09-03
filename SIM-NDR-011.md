@@ -15,7 +15,7 @@
 | **Test case** | `TC-NDR-04` — Demonstrate behavioral analytics thresholds for malicious egress and data exfil detection |
 | **POV payload** | `POV-SC-008` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `www-data` · options `svc-account` `root` |
+| **Execution identity** | default `www-data` · options `svc-backup` `root` |
 | **Methodology** | `F1` Network Signal Injection & Detection Accuracy |
 | **Primary KPI** | MTTD |
 | **Threshold** | kpi: `MTTD`, op: `≤`, value: `300.0`, unit: `seconds` |

@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-WAAS-04`, `TC-EDR-03`, `TC-ITDR-01`, `TC-EDR-05` |
 | **POV payload** | `POV-SC-002` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `www-data` · options `svc-account` `root` |
+| **Execution identity** | default `www-data` · options `svc-backup` `root` |
 | **Methodology** | `F1` Endpoint Signal Injection & Detection Accuracy |
 | **Causality group owner** | `w3wp.exe` as `iis apppool\defaultapppool` |
 | **Threat report** | [CL-UNK-1068 Targets Critical Sectors: Web Shell to In-Memory Mimikatz, Reg-Hive Theft and FRP Lateral Tunnel](https://unit42.paloaltonetworks.com/cl-unk-1068-targets-critical-sectors/) |

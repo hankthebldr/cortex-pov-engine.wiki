@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-ITDR-01`, `TC-IR-04` |
 | **POV payload** | `POV-SC-011` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Identity Behavioral-ML Signal Injection & Detection Accuracy |
 | **Primary KPI** | MTTD |
 | **Threshold** | kpi: `MTTD`, op: `≤`, value: `300.0`, unit: `seconds` |
@@ -45,7 +45,7 @@ the MTTD budget.
 
 ### 1. Kerberoast weak-ticket burst on a learned identity (RC4 4769 across many SPNs)
 
-`id: step-01` · identity `svc-account` · [`T1558.003`](https://attack.mitre.org/techniques/T1558/003/) · platforms `container`
+`id: step-01` · identity `svc-backup` · [`T1558.003`](https://attack.mitre.org/techniques/T1558/003/) · platforms `container`
 
 ```bash
 cat > /tmp/sim-itdr-020-roast.yml <<'YML'
@@ -77,7 +77,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-itdr-020-roast.yml --live
 
 ### 2. NTLM Pass-the-Hash network logon on the same identity
 
-`id: step-02` · identity `svc-account` · [`T1550.002`](https://attack.mitre.org/techniques/T1550/002/) · platforms `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1550.002`](https://attack.mitre.org/techniques/T1550/002/) · platforms `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 cat > /tmp/sim-itdr-020-pth.yml <<'YML'
@@ -106,7 +106,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-itdr-020-pth.yml --live
 
 ### 3. Correlation stitches the roast and Pass-the-Hash into one incident
 
-`id: step-03` · identity `svc-account` · [`T1550.002`](https://attack.mitre.org/techniques/T1550/002/) · platforms `container` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1550.002`](https://attack.mitre.org/techniques/T1550/002/) · platforms `container` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo cortexsim-itdr-020-cr-itdr-0009-stitched-kerberoast-pass-the-hash-incident

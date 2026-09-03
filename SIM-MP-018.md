@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-05`, `TC-SSCAN-01` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `runner` · options `svc-account` `root` |
+| **Execution identity** | default `runner` · options `svc-backup` `root` |
 | **Methodology** | `F9` Code-to-Cloud Traceability (compromised build artifact to cloud control-plane impact) |
 | **Correlation window** | 3600s |
 | **Stitching key** | `causality_id` |

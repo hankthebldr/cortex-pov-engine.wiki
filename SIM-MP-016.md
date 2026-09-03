@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-ITDR-03`, `TC-IR-05` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F2` Cross-Plane Causality Correlation |
 | **Primary KPI** | Cross-Source Correlation Rate |
 | **Threshold** | kpi: `Cross-Source Correlation Rate`, op: `≥`, value: `80.0`, unit: `%` |
@@ -42,7 +42,7 @@ keyed on the shared normalized identity (causality_actor_primary_username).
 
 ### 1. Help-desk social engineering: reset MFA factor on tech-admin Okta account (ITDR)
 
-`id: step-01` · identity `svc-account` · [`T1556.006`](https://attack.mitre.org/techniques/T1556/006/) · platforms `linux`
+`id: step-01` · identity `svc-backup` · [`T1556.006`](https://attack.mitre.org/techniques/T1556/006/) · platforms `linux`
 
 ```bash
 echo '[MP-016] ITDR: SAFE-MODE help-desk MFA factor reset on a privileged Okta account';
@@ -59,7 +59,7 @@ echo '[*] Okta system log should record a factor reset on an admin-role identity
 
 ### 2. Actor completes privileged Okta admin-console sign-in with the reset factor from a new geo (ITDR)
 
-`id: step-02` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-01` via `process_lineage`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
 echo '[MP-016] ITDR: SAFE-MODE privileged Okta admin sign-in with reset factor, unusual geo';
@@ -76,7 +76,7 @@ echo '[*] Okta should record a privileged admin-console sign-in for the same ide
 
 ### 3. Add rogue federated IdP with impersonation for durable persistence (Cloud App tenant-trust modification)
 
-`id: step-03` · identity `svc-account` · [`T1484.002`](https://attack.mitre.org/techniques/T1484/002/) · platforms `linux` · descends from `step-02` via `exposure_exploit`
+`id: step-03` · identity `svc-backup` · [`T1484.002`](https://attack.mitre.org/techniques/T1484/002/) · platforms `linux` · descends from `step-02` via `exposure_exploit`
 
 ```bash
 echo '[MP-016] CLOUD_APP: SAFE-MODE rogue federated IdP created with JIT/impersonation linking';
@@ -93,7 +93,7 @@ echo '[*] Okta system log should record a new IdP-lifecycle create with imperson
 
 ### 4. Federated SSO AssumeRole from the rogue IdP into AWS and Azure keyed on the same identity
 
-`id: step-04` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `windows` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo '[MP-016] CLOUD_APP: SAFE-MODE federated AssumeRole burst into multiple AWS/Azure accounts';
@@ -122,7 +122,7 @@ Use-STSRoleWithSAML -PrincipalArn $idp -RoleArn $role -SAMLAssertion $b64  # AWS
 
 ### 5. Cloud data-plane exfil burst: Transfer Family, DataSync, Secrets Manager, Azure snapshot copy
 
-`id: step-05` · identity `svc-account` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `windows` · descends from `step-04` via `exploit_impact`
+`id: step-05` · identity `svc-backup` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `windows` · descends from `step-04` via `exploit_impact`
 
 ```bash
 echo '[MP-016] CLOUD_APP: SAFE-MODE cloud data-movement abuse burst (AWS + Azure)';

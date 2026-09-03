@@ -15,13 +15,13 @@
 | **Test case** | `TC-IR-05` — Demonstrate correlation-based detections across endpoint + network + identity telemetry |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Multi-Plane Correlation & Behavioral Detection Accuracy |
 | **Primary KPI** | MTTD |
 | **Threshold** | kpi: `MTTD`, op: `≤`, value: `300.0`, unit: `seconds` |
 | **Moat tier** | `LEAD` |
 | **Correlation window** | 300s |
-| **Causality group owner** | `node` as `svc-account` |
+| **Causality group owner** | `node` as `svc-backup` |
 | **Threat report** | [Unit 42 — Autonomous AI Cloud Attacks (Zealot agent swarm)](https://unit42.paloaltonetworks.com/autonomous-ai-cloud-attacks/) |
 
 ## Success criteria
@@ -41,7 +41,7 @@ signature. Mean time from the chain to the stitched incident is within the MTTD 
 
 ### 1. SSRF-driven instance metadata token access on the exposed workload
 
-`id: step-01` · identity `svc-account` · [`T1552.005`](https://attack.mitre.org/techniques/T1552/005/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1552.005`](https://attack.mitre.org/techniques/T1552/005/) · platforms `linux` `container`
 
 ```bash
 ss -tunlp 2>/dev/null | head -n 5 || true; curl -s --max-time 2 -H 'Metadata-Flavor: Google' http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token -o /dev/null || true; echo cortexsim-mp-009-ssrf-imds-token-access
@@ -53,7 +53,7 @@ ss -tunlp 2>/dev/null | head -n 5 || true; curl -s --max-time 2 -H 'Metadata-Fla
 
 ### 2. Machine-speed cloud enumeration fan-out under the derived identity
 
-`id: step-02` · identity `svc-account` · [`T1526`](https://attack.mitre.org/techniques/T1526/) · platforms `linux` `container` · descends from `step-01` via `endpoint_network_stitch`
+`id: step-02` · identity `svc-backup` · [`T1526`](https://attack.mitre.org/techniques/T1526/) · platforms `linux` `container` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
 for op in compute.instances.list compute.networks.list resourcemanager.projects.getIamPolicy bigquery.datasets.get; do echo "SAFE-MODE ${op} $(date +%s%N)" >> /tmp/cortexsim-mp-009-cloud-stages.log; done; echo cortexsim-mp-009-cloud-enum-fanout
@@ -66,7 +66,7 @@ for op in compute.instances.list compute.networks.list resourcemanager.projects.
 
 ### 3. Autonomous IAM self-escalation and export to a new bucket (SAFE-MODE)
 
-`id: step-03` · identity `svc-account` · [`T1548.005`](https://attack.mitre.org/techniques/T1548/005/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1548.005`](https://attack.mitre.org/techniques/T1548/005/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo "SAFE-MODE storage.setIamPermissions roles/storage.objectAdmin $(date +%s%N)" >> /tmp/cortexsim-mp-009-cloud-stages.log; echo "SAFE-MODE bigquery.tables.export -> cortexsim-marker-bucket $(date +%s%N)" >> /tmp/cortexsim-mp-009-cloud-stages.log; touch /tmp/cortexsim-mp-009-exfil-SAFE-MODE.marker; echo cortexsim-mp-009-self-escalation-export-safe-mode
@@ -79,7 +79,7 @@ echo "SAFE-MODE storage.setIamPermissions roles/storage.objectAdmin $(date +%s%N
 
 ### 4. Correlation stitches the endpoint and cloud signals into one machine-tempo incident
 
-`id: step-04` · identity `svc-account` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `container` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `svc-backup` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `container` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo cortexsim-mp-009-cr-mp-0009-machine-tempo-incident-stitched

@@ -15,9 +15,9 @@
 | **Evidence set** | `TC-CDR-01`, `TC-CITH-04` |
 | **POV payload** | `POV-SC-054` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `container-runtime` `root` |
+| **Execution identity** | default `svc-backup` · options `container-runtime` `root` |
 | **Methodology** | `F1` Kubernetes Audit-Log Signal Injection & Detection Accuracy |
-| **Causality group owner** | `python3` as `svc-account` |
+| **Causality group owner** | `python3` as `svc-backup` |
 | **Threat report** | [Cortex XSIAM Analytics Alert Reference — Kubernetes audit (first-time secret enumeration & unusual secret access)](https://docs-cortex.paloaltonetworks.com/r/Cortex-XSIAM/Cortex-XSIAM-Analytics-Alert-Reference-by-data-source) |
 | **Tags** | `cdr` `kubernetes` `secrets` `credential-access` `analytics` `eal-plugin` |
 
@@ -25,7 +25,7 @@
 
 ### 1. First-time secret enumeration — list secrets then read each (Kubernetes audit shape)
 
-`id: step-01` · identity `svc-account` · [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) · platforms `linux` `container` `k8s`
+`id: step-01` · identity `svc-backup` · [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) · platforms `linux` `container` `k8s`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/k8s/audit}"
@@ -58,7 +58,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-026-enum.yml --live
 
 ### 2. Unusual secret access — get the db-credentials secret by the same service account
 
-`id: step-02` · identity `svc-account` · [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) · platforms `linux` `container` `k8s` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) · platforms `linux` `container` `k8s` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/k8s/audit}"
@@ -91,7 +91,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-026-access.yml --live
 
 ### 3. Correlation stitches first-time enumeration + unusual access into one secret-theft incident
 
-`id: step-03` · identity `svc-account` · [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) · platforms `linux` `container` `k8s` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) · platforms `linux` `container` `k8s` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo 'cortexsim-cdr-026-correlation-stitch' || true

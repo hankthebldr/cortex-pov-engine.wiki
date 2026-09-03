@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-07`, `TC-ITDR-02`, `TC-SOAR-02` |
 | **POV payload** | `POV-SC-005` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F5` Identity Closed-Loop Response & Remediation SLA Validation |
 | **Primary KPI** | Remediation Success Rate |
 | **Threshold** | kpi: `Remediation Success Rate`, op: `≥`, value: `95.0`, unit: `%` |
@@ -45,7 +45,7 @@ closed, not merely that an alert was raised.
 
 ### 1. Emit an impossible-travel sign-in for the target identity
 
-`id: step-01` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux`
+`id: step-01` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux`
 
 ```bash
 echo cortexsim-itdr-016-emit-impossible-travel-signin-user-session-start-target-identity
@@ -58,7 +58,7 @@ echo cortexsim-itdr-016-emit-impossible-travel-signin-user-session-start-target-
 
 ### 2. Emit an anomalous privilege grant and MFA-factor reset on the same identity
 
-`id: step-02` · identity `svc-account` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo cortexsim-itdr-016-emit-privilege-grant-and-mfa-factor-reset-same-identity
@@ -70,7 +70,7 @@ echo cortexsim-itdr-016-emit-privilege-grant-and-mfa-factor-reset-same-identity
 
 ### 3. Containment playbook fires: suspend account + revoke sessions (closed-loop remediation)
 
-`id: step-03` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo cortexsim-itdr-016-emit-user-lifecycle-suspend-and-user-session-clear-remediation-events

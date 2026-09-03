@@ -16,9 +16,9 @@
 | **Evidence set** | `TC-CIEM-03`, `TC-CITH-04` |
 | **POV payload** | `POV-SC-002` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Cloud Audit-Log Signal Injection & Detection Accuracy |
-| **Causality group owner** | `amazonlinux-ec2-workload` as `svc-account` |
+| **Causality group owner** | `amazonlinux-ec2-workload` as `svc-backup` |
 | **Threat report** | [Cortex XSIAM Analytics Alert Reference — Cloud Unusual Instance Metadata Service (IMDS) access / Suspicious usage of EC2 token (cloud_audit_logs)](https://docs-cortex.paloaltonetworks.com/r/Cortex-XSIAM/Cortex-XSIAM-Analytics-Alert-Reference-by-data-source/Cloud-Unusual-Instance-Metadata-Service-IMDS-access) |
 | **Tags** | `cdr` `cloud` `imds` `instance-credential-theft` `abioc` `analytics` `eal-plugin` |
 
@@ -26,7 +26,7 @@
 
 ### 1. Emit IMDS credential fetch then off-instance role use (imds_token_usage)
 
-`id: step-01` · identity `svc-account` · [`T1552.005`](https://attack.mitre.org/techniques/T1552/005/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1552.005`](https://attack.mitre.org/techniques/T1552/005/) · platforms `linux` `container`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloud/events}"
@@ -59,7 +59,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-023-imds.yml --live
 
 ### 2. Reuse the same EC2 role session off-instance (ec2_token_usage)
 
-`id: step-02` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloud/events}"

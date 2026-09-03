@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-05`, `TC-WAAS-03` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `www-data` · options `svc-account` `root` |
+| **Execution identity** | default `www-data` · options `svc-backup` `root` |
 | **Methodology** | `F2` Causality Graph Stitching |
 | **Primary KPI** | Causality Chain Completeness |
 | **Threshold** | kpi: `Causality Chain Completeness`, op: `≥`, value: `2.0`, unit: `planes` |

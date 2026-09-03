@@ -16,12 +16,12 @@
 | **Evidence set** | `TC-XTI-05`, `TC-XTI-07`, `TC-TH-01` |
 | **POV payload** | `POV-SC-077` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Signal Injection & Detection Accuracy |
 | **Primary KPI** | Detection Accuracy |
 | **Threshold** | kpi: `MTTD`, op: `≤`, value: `300.0`, unit: `seconds` |
 | **Moat tier** | `LEAD` |
-| **Causality group owner** | `bash` as `svc-account` |
+| **Causality group owner** | `bash` as `svc-backup` |
 | **Threat report** | [Unit 42 — Strategically Aged Domain Detection: Capture APT Attacks With DNS Traffic Trends](https://unit42.paloaltonetworks.com/strategically-aged-domain-detection/) |
 
 ## Success criteria
@@ -44,7 +44,7 @@ deviation and DGA fan-out, not from domain age or a static IOC list.
 
 ### 1. Dormancy-break activation burst — spike DNS query volume for the aged sleeper apex
 
-`id: step-01` · identity `svc-account` · [`T1071.004`](https://attack.mitre.org/techniques/T1071/004/) · platforms `linux` `windows` `macos`
+`id: step-01` · identity `svc-backup` · [`T1071.004`](https://attack.mitre.org/techniques/T1071/004/) · platforms `linux` `windows` `macos`
 
 ```bash
 mkdir -p /tmp/cortexsim-tim-003 && echo "SAFE-MODE simulated sleeper-domain activation of avsvmcloud.com at $(date -u +%FT%TZ)" > /tmp/cortexsim-tim-003/activation.marker; for i in $(seq 1 120); do dig +short +time=1 +tries=1 @${DNS_RESOLVER:-127.0.0.1} avsvmcloud.com >/dev/null 2>&1 || true; done; echo cortexsim-tim-003-dormancy-break-activation-burst
@@ -73,7 +73,7 @@ $r = if ($env:DNS_RESOLVER) { $env:DNS_RESOLVER } else { '127.0.0.1' }; 1..120 |
 
 ### 2. DGA subdomain fan-out — resolve never-before-seen high-entropy subdomains under the activated apex
 
-`id: step-02` · identity `svc-account` · [`T1568.002`](https://attack.mitre.org/techniques/T1568/002/) · platforms `linux` `windows` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1568.002`](https://attack.mitre.org/techniques/T1568/002/) · platforms `linux` `windows` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 for pub in imgdsg4f35 php78mp9v dga1a2b3c appsync-api-70e2b8f4; do dig +short +time=1 +tries=1 @${DNS_RESOLVER:-127.0.0.1} ${pub}.avsvmcloud.com >/dev/null 2>&1 || true; done; for i in $(seq 1 60); do sub=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n'); dig +short +time=1 +tries=1 @${DNS_RESOLVER:-127.0.0.1} ${sub}.avsvmcloud.com >/dev/null 2>&1 || true; done; echo cortexsim-tim-003-dga-subdomain-fan-out
@@ -102,7 +102,7 @@ $r = if ($env:DNS_RESOLVER) { $env:DNS_RESOLVER } else { '127.0.0.1' }; foreach 
 
 ### 3. Correlation stitches the dormancy-break burst and the DGA fan-out into one activation incident
 
-`id: step-03` · identity `svc-account` · [`T1568.002`](https://attack.mitre.org/techniques/T1568/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1568.002`](https://attack.mitre.org/techniques/T1568/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo cortexsim-tim-003-cr-tim-0003-stitched-sleeper-domain-activation

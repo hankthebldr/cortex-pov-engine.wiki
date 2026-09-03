@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-DSPM-04`, `TC-CITH-04` |
 | **POV payload** | `POV-SC-002` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Cloud Audit-Log Signal Injection & Detection Accuracy |
 | **Threat report** | [GCP BigQuery Foreign-Project Exfil + Service-Account Impersonation](https://unit42.paloaltonetworks.com/iam-cloud-threat-research/) |
 | **Tags** | `cdr` `gcp` `bigquery` `service-account-impersonation` `data-exfil` `abioc` `eal-plugin` |
@@ -25,7 +25,7 @@
 
 ### 1. Pre-flight: confirm cloud_audit_emitter plugin is registered
 
-`id: step-01` · identity `svc-account` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `container`
 
 ```bash
 python3 -m scripts.eal_simulator.cli describe cloud_audit_emitter \
@@ -38,7 +38,7 @@ python3 -m scripts.eal_simulator.cli describe cloud_audit_emitter \
 
 ### 2. Emit a GCP service-account impersonation burst (iamcredentials GenerateAccessToken)
 
-`id: step-02` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloud/events}"
@@ -71,7 +71,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-022-gcp-impersonation.yml --li
 
 ### 3. Emit a BigQuery job whose results export to a foreign project (borrowed identity)
 
-`id: step-03` · identity `svc-account` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloud/events}"

@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-DLP-02`, `TC-IR-05`, `TC-DLP-01` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `svc-backup` `root` |
+| **Execution identity** | default `svc-backup` · options `root` |
 | **Methodology** | `F2` Behavioural Staging & Egress Deviation Without a Terminal Impact Event |
 | **Primary KPI** | Cross-Source Correlation Rate |
 | **Threshold** | kpi: `Cross-Source Correlation Rate`, op: `≤`, value: `300.0`, unit: `seconds` |
@@ -55,7 +55,7 @@ aggregate where a learned destination profile lives.
 
 ### 1. High-value share enumeration from the abused remote-access session
 
-`id: step-01` · identity `svc-account` · [`T1083`](https://attack.mitre.org/techniques/T1083/) · platforms `windows` `linux`
+`id: step-01` · identity `svc-backup` · [`T1083`](https://attack.mitre.org/techniques/T1083/) · platforms `windows` `linux`
 
 ```bash
 set -u
@@ -83,7 +83,7 @@ powershell.exe -NoProfile -Command "'finance-archive','hr-records','legal-hold',
 
 ### 2. Mass staging — bulk read across the enumerated shares into one local staging path (no rename, no encryption)
 
-`id: step-02` · identity `svc-account` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `windows` `linux` · descends from `step-01` via `process_lineage`
+`id: step-02` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `windows` `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
 set -u
@@ -104,7 +104,7 @@ echo "cortexsim-mp022-mass-staging-emitted files=40"
 
 ### 3. Chunked egress deliberately held below the per-session volume alert floor
 
-`id: step-03` · identity `svc-account` · [`T1030`](https://attack.mitre.org/techniques/T1030/) · platforms `windows` `linux` · descends from `step-02` via `endpoint_network_stitch`
+`id: step-03` · identity `svc-backup` · [`T1030`](https://attack.mitre.org/techniques/T1030/) · platforms `windows` `linux` · descends from `step-02` via `endpoint_network_stitch`
 
 ```bash
 set -u
@@ -150,7 +150,7 @@ echo cortexsim-mp022-benign-archive-arm-emitted
 
 ### 5. Ransom note written to the staged share set — no rename, no extension change, no encryption
 
-`id: step-05` · identity `svc-account` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `windows` `linux` · descends from `step-03` via `process_lineage`
+`id: step-05` · identity `svc-backup` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `windows` `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
 set -u

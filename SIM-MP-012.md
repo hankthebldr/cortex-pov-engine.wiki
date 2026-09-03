@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-05`, `TC-CITH-07` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F6` Tamper-to-Exfil Response Timing |
 | **Primary KPI** | MTTR |
 | **Threshold** | kpi: `MTTR`, op: `≤`, value: `300.0`, unit: `s` |
@@ -64,7 +64,7 @@ echo '[*] XDR should record a signed-but-vulnerable driver load (t0) + hook-remo
 
 ### 2. NDR — Cobalt Strike beacon begins (same host, after t0)
 
-`id: step-02` · identity `svc-account` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `windows` · descends from `step-01` via `endpoint_network_stitch`
+`id: step-02` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `windows` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
 echo '[MP-012][C2] Cobalt Strike beacon SHAPE (watermark 1357776117) — loopback only; real C2 beamofthemoon.com is NEVER contacted';
@@ -81,7 +81,7 @@ echo '[*] NGFW should record repeating outbound sessions from this host after th
 
 ### 3. NDR — rclone(vmware.exe) SFTP bulk exfil (same host, after beacon)
 
-`id: step-03` · identity `svc-account` · [`T1048`](https://attack.mitre.org/techniques/T1048/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1048`](https://attack.mitre.org/techniques/T1048/) · platforms `windows` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[MP-012][exfil] rclone renamed vmware.exe SFTP egress SHAPE — loopback only; real endpoint 82.192.88.95 is NEVER contacted';

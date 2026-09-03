@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-EDR-04`, `TC-IR-07`, `TC-SOAR-02` |
 | **POV payload** | `POV-SC-021` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F5` Correlation-Driven Auto-Containment (Response & Remediation) |
 | **Primary KPI** | MTTC |
 | **Threshold** | kpi: `MTTC`, op: `≤`, value: `300.0`, unit: `seconds` |
@@ -46,7 +46,7 @@ impact step never detonates.
 
 ### 1. Initial access — vished VPN credential authenticates (T1078)
 
-`id: step-01` · identity `svc-account` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `windows`
+`id: step-01` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `windows`
 
 ```bash
 echo 'cortexsim-mp-020 SAFE-MODE: vished VPN credential valid-account sign-in (T1078) — root of the precursor chain'
@@ -58,7 +58,7 @@ echo 'cortexsim-mp-020 SAFE-MODE: vished VPN credential valid-account sign-in (T
 
 ### 2. DCSync credential theft on the domain controller (T1003.006)
 
-`id: step-02` · identity `svc-account` · [`T1003.006`](https://attack.mitre.org/techniques/T1003/006/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1003.006`](https://attack.mitre.org/techniques/T1003/006/) · platforms `windows` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo 'cortexsim-mp-020 SAFE-MODE: DCSync / DsGetNCChanges replication request from a non-DC account against dc01 — extracts NTDS.dit hashes incl. svc-backup (T1003.006)'
@@ -70,7 +70,7 @@ echo 'cortexsim-mp-020 SAFE-MODE: DCSync / DsGetNCChanges replication request fr
 
 ### 3. AnyDesk / RAT scheduled-task persistence on the domain controller (T1053.005)
 
-`id: step-03` · identity `svc-account` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `windows` · descends from `step-02` via `process_lineage`
+`id: step-03` · identity `svc-backup` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `windows` · descends from `step-02` via `process_lineage`
 
 ```bash
 echo 'cortexsim-mp-020 SAFE-MODE: AnyDesk + custom RAT registered as a scheduled task (schtasks /create) on dc01 to survive reboots (T1053.005) — the DCSync+persistence JUNCTION'
@@ -83,7 +83,7 @@ echo 'cortexsim-mp-020 SAFE-MODE: AnyDesk + custom RAT registered as a scheduled
 
 ### 4. RDP + SMBExec lateral movement from the stolen service account (T1021.001 / T1570)
 
-`id: step-04` · identity `svc-account` · [`T1021.001`](https://attack.mitre.org/techniques/T1021/001/) · platforms `windows` · descends from `step-03` via `network_session`
+`id: step-04` · identity `svc-backup` · [`T1021.001`](https://attack.mitre.org/techniques/T1021/001/) · platforms `windows` · descends from `step-03` via `network_session`
 
 ```bash
 echo 'cortexsim-mp-020 SAFE-MODE: Advanced IP Scanner recon + RDP/SMBExec lateral from svc-backup across the estate (T1021.001, T1570)'
@@ -95,7 +95,7 @@ echo 'cortexsim-mp-020 SAFE-MODE: Advanced IP Scanner recon + RDP/SMBExec latera
 
 ### 5. Renamed-rclone bulk exfiltration (~400GB) (T1020)
 
-`id: step-05` · identity `svc-account` · [`T1020`](https://attack.mitre.org/techniques/T1020/) · platforms `windows` · descends from `step-04` via `endpoint_network_stitch`
+`id: step-05` · identity `svc-backup` · [`T1020`](https://attack.mitre.org/techniques/T1020/) · platforms `windows` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
 echo 'cortexsim-mp-020 SAFE-MODE: renamed rclone binary performs ~400GB outbound transfer to external storage (T1020) — CCleaner anti-forensics follows'
@@ -107,7 +107,7 @@ echo 'cortexsim-mp-020 SAFE-MODE: renamed rclone binary performs ~400GB outbound
 
 ### 6. IMPACT PRE-EMPTED — auto-containment fires before the ESXi mass-encryption (T1486)
 
-`id: step-06` · identity `svc-account` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `linux` `windows` · descends from `step-05` via `exploit_impact`
+`id: step-06` · identity `svc-backup` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `linux` `windows` · descends from `step-05` via `exploit_impact`
 
 ```bash
 echo 'cortexsim-mp-020 SAFE-MODE: CR-MP-0020 raises ONE Ransomware Precursor incident at the DCSync+persistence junction; XSOAR Ransomware-Precursor-AutoContain isolates dc01, disables svc-backup, blocks egress ASN — the Ansible fan-out encrypting ~60 ESXi hosts (T1486) is CONTAINED, not executed'

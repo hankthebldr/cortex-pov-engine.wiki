@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-07`, `TC-SOAR-02`, `TC-DLP-11` |
 | **POV payload** | `POV-SC-005` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F5` Automated Response & Closed-Loop Remediation Validation |
 | **Primary KPI** | Remediation Success Rate |
 | **Threshold** | kpi: `Remediation Success Rate`, op: `≥`, value: `100.0`, unit: `%` |
@@ -43,7 +43,7 @@ untouched is the blast-radius negative control.
 
 ### 1. Post-consent token drives high-volume Bulk API export across CRM objects (auto-revoke trigger)
 
-`id: step-01` · identity `svc-account` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `container`
 
 ```bash
 EXFIL_UA="Python/3.11 aiohttp/3.12.15"
@@ -63,7 +63,7 @@ echo cortexsim-cloud-007-bulk-api-mass-export-complete
 
 ### 2. Export-then-erase: delete the Bulk API query jobs (anti-forensics)
 
-`id: step-02` · identity `svc-account` · [`T1070`](https://attack.mitre.org/techniques/T1070/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1070`](https://attack.mitre.org/techniques/T1070/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 EXFIL_UA="Python/3.11 aiohttp/3.12.15"
@@ -81,7 +81,7 @@ echo cortexsim-cloud-007-query-job-deletion-anti-forensics-complete
 
 ### 3. XSOAR auto-revoke playbook revokes the access + refresh token and forces re-auth
 
-`id: step-03` · identity `svc-account` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-02` via `temporal`
+`id: step-03` · identity `svc-backup` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-02` via `temporal`
 
 ```bash
 TOKEN_ID="0Ci5SIMDRIFTTOKEN"
@@ -97,7 +97,7 @@ echo cortexsim-cloud-007-xsoar-auto-revoke-access-and-refresh-token-complete
 
 ### 4. Closed-loop proof: replay with the revoked token returns 401 invalid_token
 
-`id: step-04` · identity `svc-account` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-03` via `exploit_impact`
+`id: step-04` · identity `svc-backup` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-03` via `exploit_impact`
 
 ```bash
 EXFIL_UA="Python/3.11 aiohttp/3.12.15"
@@ -114,7 +114,7 @@ echo cortexsim-cloud-007-revoked-token-replay-401-invalid-token
 
 ### 5. Correlation stitches export -> erase -> revoke -> 401 into one closed-loop incident
 
-`id: step-05` · identity `svc-account` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-04` via `shared_entity`
+`id: step-05` · identity `svc-backup` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-04` via `shared_entity`
 
 ```bash
 echo cortexsim-cloud-007-cr-cloud-0007-stitched-auto-revoke-closed-loop-incident

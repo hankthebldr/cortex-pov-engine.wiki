@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-IR-05`, `TC-ITDR-03` |
 | **POV payload** | `POV-SC-001` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F2` Cross-Plane Causality Correlation |
 | **Primary KPI** | Cross-Source Correlation Rate |
 | **Threshold** | kpi: `Cross-Source Correlation Rate`, op: `≥`, value: `80.0`, unit: `%` |
@@ -24,7 +24,7 @@
 | **Correlation window** | 1800s |
 | **Stitching key** | `user_principal` |
 | **Planes required in incident** | `EDR` · `ITDR` · `CLOUD_APP` |
-| **Causality group owner** | `redline.exe` as `svc-account` |
+| **Causality group owner** | `redline.exe` as `svc-backup` |
 | **Threat report** | [Unit 42 — Threat Actor Misuse of AzureHound to Enumerate Microsoft Entra ID](https://unit42.paloaltonetworks.com/threat-actor-misuse-of-azurehound/) |
 | **Tags** | `multi-plane` `stitching` `cross-plane-correlation` `cloud-identity` `azurehound` `entra-id` `curious-serpens` `f2-methodology` |
 
@@ -44,7 +44,7 @@ identity/audit). Each successful run shows:
 
 ### 1. Endpoint — browser session-token/cookie theft by non-browser process (SAFE-MODE)
 
-`id: step-01` · identity `svc-account` · [`T1528`](https://attack.mitre.org/techniques/T1528/) · platforms `windows` `linux` `macos`
+`id: step-01` · identity `svc-backup` · [`T1528`](https://attack.mitre.org/techniques/T1528/) · platforms `windows` `linux` `macos`
 
 ```bash
 echo '[MP-014] EDR signal: non-browser process sweeping SAFE-MODE browser credential stores';
@@ -77,7 +77,7 @@ Copy-Item "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Network\Cookies" "$
 
 ### 2. Cloud identity — non-interactive Entra ID sign-in from unusual geo (SAFE-MODE marker)
 
-`id: step-02` · identity `svc-account` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` `linux` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` `linux` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo '[MP-014] ITDR signal: modelled non-interactive Entra sign-in from unusual geo (impossible travel)';
@@ -93,7 +93,7 @@ echo '[*] Entra non-interactive sign-in log should carry an out-of-region (impos
 
 ### 3. Cloud audit — AzureHound bulk Microsoft Graph enumeration burst (SAFE-MODE artifacts)
 
-`id: step-03` · identity `svc-account` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `windows` `linux` `macos` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `windows` `linux` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[MP-014] CLOUD_APP signal: modelling azurehound list against Graph';

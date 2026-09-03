@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-APB-06`, `TC-SOAR-02` |
 | **POV payload** | `POV-SC-088` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `www-data` · options `svc-account` `root` |
+| **Execution identity** | default `www-data` · options `svc-backup` `root` |
 | **Methodology** | `F5` Autonomy Auditability (completeness ratio over executed actions) |
 | **Primary KPI** | Completeness % |
 | **Threshold** | kpi: `Completeness %`, op: `≥`, value: `100.0`, unit: `%` |
@@ -102,7 +102,7 @@ powershell.exe -NoProfile -Command "Write-Output 'cortexsim-apb001 SAFE-MODE: w3
 
 ### 3. Trigger arm 3/3 (cloud) — application access token used from an unseen calling location, expecting an autonomous token revocation
 
-`id: step-03` · identity `svc-account` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` `macos` · descends from `step-01` via `temporal`
+`id: step-03` · identity `svc-backup` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` `macos` · descends from `step-01` via `temporal`
 
 ```bash
 set -u

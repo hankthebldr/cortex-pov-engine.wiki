@@ -16,7 +16,7 @@
 | **Evidence set** | `TC-CITH-04`, `TC-CDR-01` |
 | **POV payload** | `POV-SC-002` |
 | **Execution modes** | pull · push |
-| **Execution identity** | default `svc-account` · options `www-data` `root` |
+| **Execution identity** | default `svc-backup` · options `www-data` `root` |
 | **Methodology** | `F1` Cloud Analytics Signal Injection & Detection Accuracy |
 | **Primary KPI** | Detection Accuracy |
 | **Threshold** | kpi: `Detection Accuracy`, op: `≥`, value: `90.0`, unit: `%` |
@@ -38,7 +38,7 @@ alert (target ≥ 90%).
 
 ### 1. Emit a dormant-region compute launch (CloudTrail RunInstances shape)
 
-`id: step-01` · identity `svc-account` · [`T1535`](https://attack.mitre.org/techniques/T1535/) · platforms `linux` `container`
+`id: step-01` · identity `svc-backup` · [`T1535`](https://attack.mitre.org/techniques/T1535/) · platforms `linux` `container`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloud/events}"
@@ -70,7 +70,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-cdr-024-dormant.yml --live
 
 ### 2. Emit a mining-shaped burst of large GPU instances (heavy compute allocation)
 
-`id: step-02` · identity `svc-account` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloud/events}"
@@ -103,7 +103,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-cdr-024-heavy.yml --live
 
 ### 3. Confirm the emitted RunInstances records landed in cloud_audit_logs
 
-`id: step-03` · identity `svc-account` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `container` · descends from `step-02` via `temporal`
+`id: step-03` · identity `svc-backup` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `container` · descends from `step-02` via `temporal`
 
 ```bash
 echo 'Run this validation XQL in Cortex XSIAM to confirm the emitted RunInstances landed:'
