@@ -46,11 +46,21 @@ impact step never detonates.
 
 ### 1. Initial access — vished VPN credential authenticates (T1078)
 
-`id: step-01` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `windows`
+`id: step-01` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `windows` `linux`
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE: vished VPN credential valid-account sign-in (T1078) — root of the precursor chain'
+whoami && id && hostname
 ```
+
+<details><summary>Per-OS variants</summary>
+
+**windows**
+
+```bash
+whoami.exe /all
+```
+
+</details>
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
@@ -58,11 +68,21 @@ echo 'cortexsim-mp-020 SAFE-MODE: vished VPN credential valid-account sign-in (T
 
 ### 2. DCSync credential theft on the domain controller (T1003.006)
 
-`id: step-02` · identity `svc-backup` · [`T1003.006`](https://attack.mitre.org/techniques/T1003/006/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1003.006`](https://attack.mitre.org/techniques/T1003/006/) · platforms `windows` `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE: DCSync / DsGetNCChanges replication request from a non-DC account against dc01 — extracts NTDS.dit hashes incl. svc-backup (T1003.006)'
+getent passwd | wc -l && hostname -f 2>/dev/null || hostname
 ```
+
+<details><summary>Per-OS variants</summary>
+
+**windows**
+
+```bash
+nltest.exe /dsgetdc:%USERDNSDOMAIN%
+```
+
+</details>
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
@@ -70,11 +90,21 @@ echo 'cortexsim-mp-020 SAFE-MODE: DCSync / DsGetNCChanges replication request fr
 
 ### 3. AnyDesk / RAT scheduled-task persistence on the domain controller (T1053.005)
 
-`id: step-03` · identity `svc-backup` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `windows` · descends from `step-02` via `process_lineage`
+`id: step-03` · identity `svc-backup` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `windows` `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE: AnyDesk + custom RAT registered as a scheduled task (schtasks /create) on dc01 to survive reboots (T1053.005) — the DCSync+persistence JUNCTION'
+ls -la /etc/cron.d /etc/crontab 2>/dev/null; crontab -l 2>/dev/null || true
 ```
+
+<details><summary>Per-OS variants</summary>
+
+**windows**
+
+```bash
+schtasks.exe /query /fo LIST
+```
+
+</details>
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
@@ -83,11 +113,21 @@ echo 'cortexsim-mp-020 SAFE-MODE: AnyDesk + custom RAT registered as a scheduled
 
 ### 4. RDP + SMBExec lateral movement from the stolen service account (T1021.001 / T1570)
 
-`id: step-04` · identity `svc-backup` · [`T1021.001`](https://attack.mitre.org/techniques/T1021/001/) · platforms `windows` · descends from `step-03` via `network_session`
+`id: step-04` · identity `svc-backup` · [`T1021.001`](https://attack.mitre.org/techniques/T1021/001/) · platforms `windows` `linux` · descends from `step-03` via `network_session`
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE: Advanced IP Scanner recon + RDP/SMBExec lateral from svc-backup across the estate (T1021.001, T1570)'
+ss -tlpn 2>/dev/null || netstat -tlpn 2>/dev/null || true
 ```
+
+<details><summary>Per-OS variants</summary>
+
+**windows**
+
+```bash
+netstat.exe -ano | findstr.exe 3389
+```
+
+</details>
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
@@ -95,11 +135,21 @@ echo 'cortexsim-mp-020 SAFE-MODE: Advanced IP Scanner recon + RDP/SMBExec latera
 
 ### 5. Renamed-rclone bulk exfiltration (~400GB) (T1020)
 
-`id: step-05` · identity `svc-backup` · [`T1020`](https://attack.mitre.org/techniques/T1020/) · platforms `windows` · descends from `step-04` via `endpoint_network_stitch`
+`id: step-05` · identity `svc-backup` · [`T1020`](https://attack.mitre.org/techniques/T1020/) · platforms `windows` `linux` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE: renamed rclone binary performs ~400GB outbound transfer to external storage (T1020) — CCleaner anti-forensics follows'
+mkdir -p /tmp/.cortexsim-mp020 && tar -czf /tmp/.cortexsim-mp020/stage.tgz /etc/hostname 2>/dev/null; ls -la /tmp/.cortexsim-mp020
 ```
+
+<details><summary>Per-OS variants</summary>
+
+**windows**
+
+```bash
+powershell.exe -NoProfile -Command "Compress-Archive -Path $env:WINDIR\System32\drivers\etc\hosts -DestinationPath $env:TEMP\cortexsim-mp020.zip -Force"
+```
+
+</details>
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
@@ -110,8 +160,18 @@ echo 'cortexsim-mp-020 SAFE-MODE: renamed rclone binary performs ~400GB outbound
 `id: step-06` · identity `svc-backup` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `linux` `windows` · descends from `step-05` via `exploit_impact`
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE: CR-MP-0020 raises ONE Ransomware Precursor incident at the DCSync+persistence junction; XSOAR Ransomware-Precursor-AutoContain isolates dc01, disables svc-backup, blocks egress ASN — the Ansible fan-out encrypting ~60 ESXi hosts (T1486) is CONTAINED, not executed'
+echo 'cortexsim-mp-020: CR-MP-0020 raises ONE Ransomware Precursor incident at the DCSync+persistence junction'
 ```
+
+<details><summary>Per-OS variants</summary>
+
+**windows**
+
+```bash
+powershell.exe -NoProfile -Command "Write-Output 'cortexsim-mp-020: CR-MP-0020 raises ONE Ransomware Precursor incident at the DCSync+persistence junction'"
+```
+
+</details>
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
@@ -121,7 +181,8 @@ echo 'cortexsim-mp-020 SAFE-MODE: CR-MP-0020 raises ONE Ransomware Precursor inc
 ## Cleanup
 
 ```bash
-echo 'cortexsim-mp-020 SAFE-MODE cleanup complete — no persistent artifacts, no real DCSync/persistence/exfil/encryption performed'
+rm -rf /tmp/.cortexsim-mp020
+echo 'cortexsim-mp-020 cleanup complete — exfil staging dir removed; no real DCSync/persistence/encryption performed'
 ```
 
 ---
