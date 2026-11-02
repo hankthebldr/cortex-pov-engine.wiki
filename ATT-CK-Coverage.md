@@ -2,61 +2,89 @@
 
 # ATT&CK Coverage
 
-**14 tactics · 194 distinct techniques** across 177 scenarios, fusing each scenario's primary technique with its `additional_techniques[]`.
+**14 tactics · 225 distinct techniques** across 193 scenarios, fusing each scenario's primary technique with its `additional_techniques[]`.
 
 ## TA0001 Initial Access
 
-58 techniques · 116 scenario bindings
+87 techniques · 170 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
 | [`T1003.001` OS Credential Dumping: LSASS Memory](https://attack.mitre.org/techniques/T1003/001/) | [[SIM-MP-010]] |
-| [`T1003.007` OS Credential Dumping: Proc Filesystem](https://attack.mitre.org/techniques/T1003/007/) | [[SIM-MP-018]] |
+| [`T1003.007` OS Credential Dumping: Proc Filesystem](https://attack.mitre.org/techniques/T1003/007/) | [[SIM-MP-018]] [[SIM-MP-028]] |
+| [`T1014` Rootkit](https://attack.mitre.org/techniques/T1014/) | [[SIM-MP-029]] |
 | [`T1021` Remote Services](https://attack.mitre.org/techniques/T1021/) | [[SIM-ITDR-012]] [[SIM-MP-019]] |
 | [`T1021.001` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/001/) | [[SIM-MP-021]] |
 | [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-MP-019]] |
 | [`T1033` System Owner/User Discovery](https://attack.mitre.org/techniques/T1033/) | [[SIM-ASM-005]] |
-| [`T1041` Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041/) | [[SIM-MP-007]] |
+| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-MP-032]] |
+| [`T1041` Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041/) | [[SIM-KOI-009]] [[SIM-MP-007]] [[SIM-MP-028]] [[SIM-MP-032]] |
 | [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | [[SIM-MP-019]] |
 | [`T1053.005` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/005/) | [[SIM-MP-010]] |
 | [`T1059` Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/) | [[SIM-AIRS-002]] [[SIM-KOI-001]] [[SIM-KOI-002]] [[SIM-KOI-004]] [[SIM-KOI-006]] [[SIM-KOI-008]] [[SIM-MP-019]] |
 | [`T1059.001` Command and Scripting Interpreter: PowerShell](https://attack.mitre.org/techniques/T1059/001/) | [[SIM-ASM-005]] [[SIM-MP-021]] |
+| [`T1059.002` Command and Scripting Interpreter: AppleScript](https://attack.mitre.org/techniques/T1059/002/) | [[SIM-KOI-009]] |
 | [`T1059.003` Command and Scripting Interpreter: Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) | [[SIM-ASM-005]] |
-| [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-BROWSER-006]] [[SIM-MP-008]] [[SIM-MP-017]] |
-| [`T1059.006` Command and Scripting Interpreter: Python](https://attack.mitre.org/techniques/T1059/006/) | [[SIM-KOI-003]] |
-| [`T1070.004` Indicator Removal: File Deletion](https://attack.mitre.org/techniques/T1070/004/) | [[SIM-MP-010]] |
-| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-007]] [[SIM-MP-008]] |
+| [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-BROWSER-006]] [[SIM-MP-008]] [[SIM-MP-017]] [[SIM-MP-032]] [[SIM-MP-037]] |
+| [`T1059.006` Command and Scripting Interpreter: Python](https://attack.mitre.org/techniques/T1059/006/) | [[SIM-KOI-003]] [[SIM-MP-037]] |
+| [`T1059.007` Command and Scripting Interpreter: JavaScript](https://attack.mitre.org/techniques/T1059/007/) | [[SIM-MP-028]] |
+| [`T1070.004` Indicator Removal: File Deletion](https://attack.mitre.org/techniques/T1070/004/) | [[SIM-MP-010]] [[SIM-MP-032]] |
+| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-007]] [[SIM-MP-008]] [[SIM-MP-029]] [[SIM-MP-032]] |
+| [`T1071.004` Application Layer Protocol: DNS](https://attack.mitre.org/techniques/T1071/004/) | [[SIM-MP-032]] |
+| [`T1074.001` Data Staged: Local Data Staging](https://attack.mitre.org/techniques/T1074/001/) | [[SIM-KOI-009]] |
 | [`T1078` Valid Accounts](https://attack.mitre.org/techniques/T1078/) | [[SIM-ITDR-009]] [[SIM-ITDR-012]] [[SIM-KOI-008]] [[SIM-MP-021]] |
-| [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-AISPM-002]] [[SIM-CLOUD-002]] [[SIM-CLOUD-005]] [[SIM-ITDR-001]] [[SIM-ITDR-008]] [[SIM-ITDR-009]] [[SIM-ITDR-016]] [[SIM-MP-008]] [[SIM-MP-017]] [[SIM-MP-021]] |
+| [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-AISPM-002]] [[SIM-CLOUD-002]] [[SIM-CLOUD-005]] [[SIM-ITDR-001]] [[SIM-ITDR-008]] [[SIM-ITDR-009]] [[SIM-ITDR-016]] [[SIM-MP-008]] [[SIM-MP-017]] [[SIM-MP-021]] [[SIM-MP-028]] [[SIM-MP-034]] |
+| [`T1082` System Information Discovery](https://attack.mitre.org/techniques/T1082/) | [[SIM-MP-032]] [[SIM-MP-037]] |
+| [`T1087` Account Discovery](https://attack.mitre.org/techniques/T1087/) | [[SIM-MP-037]] |
 | [`T1087.002` Account Discovery: Domain Account](https://attack.mitre.org/techniques/T1087/002/) | [[SIM-ASM-005]] |
-| [`T1098` Account Manipulation](https://attack.mitre.org/techniques/T1098/) | [[SIM-AISPM-002]] [[SIM-CLOUD-002]] [[SIM-ITDR-016]] |
+| [`T1090` Proxy](https://attack.mitre.org/techniques/T1090/) | [[SIM-MP-029]] |
+| [`T1098` Account Manipulation](https://attack.mitre.org/techniques/T1098/) | [[SIM-AISPM-002]] [[SIM-CLOUD-002]] [[SIM-ITDR-016]] [[SIM-MP-032]] |
+| [`T1105` Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | [[SIM-MP-029]] [[SIM-MP-032]] [[SIM-MP-037]] |
 | [`T1110` Brute Force](https://attack.mitre.org/techniques/T1110/) | [[SIM-MP-019]] |
 | [`T1110.001` Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | [[SIM-MP-019]] |
 | [`T1114.002` Email Collection: Remote Email Collection](https://attack.mitre.org/techniques/T1114/002/) | [[SIM-CLOUD-010]] |
+| [`T1114.003` Email Collection: Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) | [[SIM-MP-034]] |
 | [`T1133` External Remote Services](https://attack.mitre.org/techniques/T1133/) | [[SIM-ITDR-012]] |
 | [`T1189` Drive-by Compromise](https://attack.mitre.org/techniques/T1189/) | [[SIM-BROWSER-002]] [[SIM-BROWSER-006]] |
-| [`T1190` Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | [[SIM-ASM-005]] [[SIM-ITDR-012]] [[SIM-MP-007]] [[SIM-MP-010]] [[SIM-MP-017]] [[SIM-MP-019]] |
-| [`T1195` Supply Chain Compromise](https://attack.mitre.org/techniques/T1195/) | [[SIM-KOI-001]] [[SIM-KOI-004]] [[SIM-KOI-005]] [[SIM-KOI-008]] |
-| [`T1195.002` Supply Chain Compromise: Compromise Software Supply Chain](https://attack.mitre.org/techniques/T1195/002/) | [[SIM-AISPM-003]] [[SIM-KOI-003]] [[SIM-MP-018]] |
+| [`T1190` Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | [[SIM-ASM-005]] [[SIM-ITDR-012]] [[SIM-MP-007]] [[SIM-MP-010]] [[SIM-MP-017]] [[SIM-MP-019]] [[SIM-MP-032]] [[SIM-MP-037]] |
+| [`T1195` Supply Chain Compromise](https://attack.mitre.org/techniques/T1195/) | [[SIM-KOI-001]] [[SIM-KOI-004]] [[SIM-KOI-005]] [[SIM-KOI-008]] [[SIM-KOI-009]] |
+| [`T1195.002` Supply Chain Compromise: Compromise Software Supply Chain](https://attack.mitre.org/techniques/T1195/002/) | [[SIM-AISPM-003]] [[SIM-KOI-003]] [[SIM-MP-018]] [[SIM-MP-028]] |
 | [`T1199` Trusted Relationship](https://attack.mitre.org/techniques/T1199/) | [[SIM-CLOUD-010]] |
 | [`T1204.001` User Execution: Malicious Link](https://attack.mitre.org/techniques/T1204/001/) | [[SIM-BROWSER-006]] |
+| [`T1204.002` User Execution: Malicious File](https://attack.mitre.org/techniques/T1204/002/) | [[SIM-MP-029]] |
 | [`T1210` Exploitation of Remote Services](https://attack.mitre.org/techniques/T1210/) | [[SIM-MP-007]] |
+| [`T1213.002` Data from Information Repositories: Sharepoint](https://attack.mitre.org/techniques/T1213/002/) | [[SIM-MP-034]] |
+| [`T1219` Remote Access Software](https://attack.mitre.org/techniques/T1219/) | [[SIM-MP-032]] |
+| [`T1222.002` File and Directory Permissions Modification: Linux and Mac File and Directory Permissions Modification](https://attack.mitre.org/techniques/T1222/002/) | [[SIM-MP-037]] |
 | [`T1485` Data Destruction](https://attack.mitre.org/techniques/T1485/) | [[SIM-MP-018]] |
-| [`T1528` Steal Application Access Token](https://attack.mitre.org/techniques/T1528/) | [[SIM-CLOUD-001]] [[SIM-CLOUD-002]] |
+| [`T1497.001` Virtualization/Sandbox Evasion: System Checks](https://attack.mitre.org/techniques/T1497/001/) | [[SIM-MP-029]] |
+| [`T1505.003` Server Software Component: Web Shell](https://attack.mitre.org/techniques/T1505/003/) | [[SIM-MP-032]] |
+| [`T1518.001` Software Discovery: Security Software Discovery](https://attack.mitre.org/techniques/T1518/001/) | [[SIM-MP-029]] |
+| [`T1528` Steal Application Access Token](https://attack.mitre.org/techniques/T1528/) | [[SIM-CLOUD-001]] [[SIM-CLOUD-002]] [[SIM-MP-028]] |
+| [`T1530` Data from Cloud Storage](https://attack.mitre.org/techniques/T1530/) | [[SIM-MP-034]] |
 | [`T1534` Internal Spearphishing](https://attack.mitre.org/techniques/T1534/) | [[SIM-EMAIL-004]] |
 | [`T1539` Steal Web Session Cookie](https://attack.mitre.org/techniques/T1539/) | [[SIM-ITDR-001]] |
 | [`T1543` Create or Modify System Process](https://attack.mitre.org/techniques/T1543/) | [[SIM-KOI-008]] |
+| [`T1543.001` Create or Modify System Process: Launch Agent](https://attack.mitre.org/techniques/T1543/001/) | [[SIM-KOI-009]] |
 | [`T1543.003` Create or Modify System Process: Windows Service](https://attack.mitre.org/techniques/T1543/003/) | [[SIM-MP-010]] |
+| [`T1546` Event Triggered Execution](https://attack.mitre.org/techniques/T1546/) | [[SIM-MP-028]] |
 | [`T1550.001` Use Alternate Authentication Material: Application Access Token](https://attack.mitre.org/techniques/T1550/001/) | [[SIM-CLOUD-001]] [[SIM-CLOUD-010]] |
 | [`T1552` Unsecured Credentials](https://attack.mitre.org/techniques/T1552/) | [[SIM-MP-007]] |
-| [`T1552.001` Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | [[SIM-KOI-004]] [[SIM-KOI-006]] [[SIM-KOI-008]] [[SIM-MP-017]] |
-| [`T1552.005` Unsecured Credentials: Cloud Instance Metadata API](https://attack.mitre.org/techniques/T1552/005/) | [[SIM-MP-017]] [[SIM-MP-018]] |
+| [`T1552.001` Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | [[SIM-KOI-004]] [[SIM-KOI-006]] [[SIM-KOI-008]] [[SIM-KOI-009]] [[SIM-MP-017]] |
+| [`T1552.005` Unsecured Credentials: Cloud Instance Metadata API](https://attack.mitre.org/techniques/T1552/005/) | [[SIM-MP-017]] [[SIM-MP-018]] [[SIM-MP-028]] |
+| [`T1555.001` Credentials from Password Stores: Keychain](https://attack.mitre.org/techniques/T1555/001/) | [[SIM-KOI-009]] |
 | [`T1556` Modify Authentication Process](https://attack.mitre.org/techniques/T1556/) | [[SIM-ITDR-012]] |
 | [`T1556.006` Modify Authentication Process: Multi-Factor Authentication](https://attack.mitre.org/techniques/T1556/006/) | [[SIM-ITDR-008]] [[SIM-ITDR-016]] |
+| [`T1560` Archive Collected Data](https://attack.mitre.org/techniques/T1560/) | [[SIM-KOI-009]] |
+| [`T1560.001` Archive Collected Data: Archive via Utility](https://attack.mitre.org/techniques/T1560/001/) | [[SIM-MP-032]] |
+| [`T1564.001` Hide Artifacts: Hidden Files and Directories](https://attack.mitre.org/techniques/T1564/001/) | [[SIM-MP-029]] |
+| [`T1564.008` Hide Artifacts: Email Hiding Rules](https://attack.mitre.org/techniques/T1564/008/) | [[SIM-MP-034]] |
 | [`T1566` Phishing](https://attack.mitre.org/techniques/T1566/) | [[SIM-BROWSER-002]] |
 | [`T1566.001` Phishing: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/) | [[SIM-EMAIL-002]] |
-| [`T1566.002` Phishing: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | [[SIM-EMAIL-001]] [[SIM-EMAIL-004]] [[SIM-MP-021]] |
+| [`T1566.002` Phishing: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | [[SIM-EMAIL-001]] [[SIM-EMAIL-004]] [[SIM-MP-021]] [[SIM-MP-029]] |
 | [`T1567` Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/) | [[SIM-AIACC-004]] [[SIM-ASM-005]] [[SIM-CLOUD-010]] [[SIM-KOI-008]] |
+| [`T1571` Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | [[SIM-MP-032]] |
+| [`T1572` Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | [[SIM-MP-032]] |
 | [`T1574` Hijack Execution Flow](https://attack.mitre.org/techniques/T1574/) | [[SIM-AISPM-003]] |
 | [`T1574.002` Hijack Execution Flow: DLL Side-Loading](https://attack.mitre.org/techniques/T1574/002/) | [[SIM-MP-010]] |
 | [`T1590` Gather Victim Network Information](https://attack.mitre.org/techniques/T1590/) | [[SIM-MP-007]] |
@@ -65,57 +93,87 @@
 | [`T1598` Phishing for Information](https://attack.mitre.org/techniques/T1598/) | [[SIM-EMAIL-001]] |
 | [`T1610` Deploy Container](https://attack.mitre.org/techniques/T1610/) | [[SIM-MP-018]] |
 | [`T1613` Container and Resource Discovery](https://attack.mitre.org/techniques/T1613/) | [[SIM-MP-017]] [[SIM-MP-018]] |
+| [`T1620` Reflective Code Loading](https://attack.mitre.org/techniques/T1620/) | [[SIM-MP-032]] [[SIM-MP-037]] |
 | [`T1621` Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621/) | [[SIM-ITDR-009]] [[SIM-MP-008]] |
 | [`T1656` Impersonation](https://attack.mitre.org/techniques/T1656/) | [[SIM-AIACC-004]] [[SIM-AIRS-001]] [[SIM-AIRS-002]] [[SIM-ITDR-008]] [[SIM-KOI-002]] [[SIM-KOI-005]] [[SIM-KOI-006]] |
 | [`T1657` Financial Theft](https://attack.mitre.org/techniques/T1657/) | [[SIM-BROWSER-006]] |
 
 ## TA0002 Execution
 
-18 techniques · 21 scenario bindings
+26 techniques · 33 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
-| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-EDR-017]] |
+| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-EDR-017]] [[SIM-MP-027]] |
+| [`T1041` Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041/) | [[SIM-MP-027]] |
 | [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | [[SIM-EDR-010]] |
 | [`T1059` Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/) | [[SIM-AIRS-004]] |
 | [`T1059.001` Command and Scripting Interpreter: PowerShell](https://attack.mitre.org/techniques/T1059/001/) | [[SIM-EDR-016]] [[SIM-EDR-017]] |
 | [`T1059.003` Command and Scripting Interpreter: Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) | [[SIM-EDR-016]] [[SIM-EDR-017]] |
 | [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-EDR-010]] |
-| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-CDR-005]] |
+| [`T1059.006` Command and Scripting Interpreter: Python](https://attack.mitre.org/techniques/T1059/006/) | [[SIM-MP-027]] |
+| [`T1070.004` Indicator Removal: File Deletion](https://attack.mitre.org/techniques/T1070/004/) | [[SIM-MP-027]] |
+| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-CDR-005]] [[SIM-MP-027]] |
 | [`T1078.003` Valid Accounts: Local Accounts](https://attack.mitre.org/techniques/T1078/003/) | [[SIM-EDR-010]] |
 | [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-CDR-025]] |
+| [`T1082` System Information Discovery](https://attack.mitre.org/techniques/T1082/) | [[SIM-MP-027]] |
 | [`T1105` Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | [[SIM-CDR-005]] [[SIM-EDR-016]] |
-| [`T1140` Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140/) | [[SIM-EDR-017]] |
-| [`T1204.002` User Execution: Malicious File](https://attack.mitre.org/techniques/T1204/002/) | [[SIM-EDR-017]] |
+| [`T1140` Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140/) | [[SIM-EDR-017]] [[SIM-MP-027]] |
+| [`T1204.002` User Execution: Malicious File](https://attack.mitre.org/techniques/T1204/002/) | [[SIM-EDR-017]] [[SIM-MP-027]] |
 | [`T1204.004` User Execution: Malicious Copy and Paste](https://attack.mitre.org/techniques/T1204/004/) | [[SIM-EDR-016]] |
 | [`T1218.014` System Binary Proxy Execution: MSHTA](https://attack.mitre.org/techniques/T1218/014/) | [[SIM-EDR-017]] |
 | [`T1486` Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486/) | [[SIM-CDR-005]] |
 | [`T1518.001` Software Discovery: Security Software Discovery](https://attack.mitre.org/techniques/T1518/001/) | [[SIM-EDR-017]] |
+| [`T1552.001` Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | [[SIM-MP-027]] |
+| [`T1552.004` Unsecured Credentials: Private Keys](https://attack.mitre.org/techniques/T1552/004/) | [[SIM-MP-027]] |
+| [`T1555.001` Credentials from Password Stores: Keychain](https://attack.mitre.org/techniques/T1555/001/) | [[SIM-MP-027]] |
+| [`T1566.003` Phishing: Spearphishing via Service](https://attack.mitre.org/techniques/T1566/003/) | [[SIM-MP-027]] |
 | [`T1609` Container Administration Command](https://attack.mitre.org/techniques/T1609/) | [[SIM-CDR-025]] |
 | [`T1656` Impersonation](https://attack.mitre.org/techniques/T1656/) | [[SIM-AIRS-004]] |
 
 ## TA0003 Persistence
 
-18 techniques · 22 scenario bindings
+39 techniques · 51 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
 | [`T1027` Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027/) | [[SIM-EDR-014]] |
-| [`T1053.003` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/003/) | [[SIM-CDR-006]] [[SIM-EDR-003]] |
-| [`T1070.006` Indicator Removal: Timestomp](https://attack.mitre.org/techniques/T1070/006/) | [[SIM-EDR-014]] |
-| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-EDR-014]] |
+| [`T1036.004` Masquerading: Masquerade Task or Service](https://attack.mitre.org/techniques/T1036/004/) | [[SIM-MP-024]] |
+| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-MP-023]] |
+| [`T1036.008` Masquerading: Masquerade File Type](https://attack.mitre.org/techniques/T1036/008/) | [[SIM-MP-023]] |
+| [`T1053.003` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/003/) | [[SIM-CDR-006]] [[SIM-EDR-003]] [[SIM-MP-023]] [[SIM-MP-024]] |
+| [`T1053.005` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/005/) | [[SIM-MP-023]] |
+| [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-MP-024]] |
+| [`T1070.002` Indicator Removal: Clear Linux or Mac System Logs](https://attack.mitre.org/techniques/T1070/002/) | [[SIM-MP-024]] |
+| [`T1070.003` Indicator Removal: Clear Command History](https://attack.mitre.org/techniques/T1070/003/) | [[SIM-MP-024]] |
+| [`T1070.006` Indicator Removal: Timestomp](https://attack.mitre.org/techniques/T1070/006/) | [[SIM-EDR-014]] [[SIM-MP-024]] |
+| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-EDR-014]] [[SIM-MP-023]] [[SIM-MP-024]] |
+| [`T1071.004` Application Layer Protocol: DNS](https://attack.mitre.org/techniques/T1071/004/) | [[SIM-MP-023]] |
 | [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-CDR-018]] [[SIM-ITDR-014]] |
+| [`T1082` System Information Discovery](https://attack.mitre.org/techniques/T1082/) | [[SIM-MP-023]] |
 | [`T1087.004` Account Discovery: Cloud Account](https://attack.mitre.org/techniques/T1087/004/) | [[SIM-ITDR-014]] |
+| [`T1090` Proxy](https://attack.mitre.org/techniques/T1090/) | [[SIM-MP-024]] |
+| [`T1095` Non-Application Layer Protocol](https://attack.mitre.org/techniques/T1095/) | [[SIM-MP-023]] |
 | [`T1098.001` Account Manipulation: Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001/) | [[SIM-CDR-018]] |
 | [`T1098.004` Account Manipulation: SSH Authorized Keys](https://attack.mitre.org/techniques/T1098/004/) | [[SIM-EDR-003]] |
 | [`T1098.005` Account Manipulation: Device Registration](https://attack.mitre.org/techniques/T1098/005/) | [[SIM-ITDR-014]] |
+| [`T1102` Web Service](https://attack.mitre.org/techniques/T1102/) | [[SIM-MP-023]] |
+| [`T1114.001` Email Collection: Local Email Collection](https://attack.mitre.org/techniques/T1114/001/) | [[SIM-MP-024]] |
+| [`T1127` Trusted Developer Utilities Proxy Execution](https://attack.mitre.org/techniques/T1127/) | [[SIM-MP-023]] |
 | [`T1136.001` Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001/) | [[SIM-EDR-003]] |
+| [`T1140` Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140/) | [[SIM-MP-023]] |
 | [`T1176` Browser Extensions](https://attack.mitre.org/techniques/T1176/) | [[SIM-BROWSER-003]] |
-| [`T1505.003` Server Software Component: Web Shell](https://attack.mitre.org/techniques/T1505/003/) | [[SIM-EDR-014]] |
-| [`T1543.002` Create or Modify System Process: Systemd Service](https://attack.mitre.org/techniques/T1543/002/) | [[SIM-CDR-006]] [[SIM-EDR-003]] |
+| [`T1505.003` Server Software Component: Web Shell](https://attack.mitre.org/techniques/T1505/003/) | [[SIM-EDR-014]] [[SIM-MP-023]] [[SIM-MP-024]] |
+| [`T1518.001` Software Discovery: Security Software Discovery](https://attack.mitre.org/techniques/T1518/001/) | [[SIM-MP-024]] |
+| [`T1543.002` Create or Modify System Process: Systemd Service](https://attack.mitre.org/techniques/T1543/002/) | [[SIM-CDR-006]] [[SIM-EDR-003]] [[SIM-MP-024]] |
+| [`T1546.004` Event Triggered Execution: Unix Shell Configuration Modification](https://attack.mitre.org/techniques/T1546/004/) | [[SIM-MP-024]] |
 | [`T1550.001` Use Alternate Authentication Material: Application Access Token](https://attack.mitre.org/techniques/T1550/001/) | [[SIM-CDR-018]] [[SIM-ITDR-014]] |
+| [`T1552.001` Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | [[SIM-MP-024]] |
 | [`T1552.004` Unsecured Credentials: Private Keys](https://attack.mitre.org/techniques/T1552/004/) | [[SIM-CDR-018]] |
+| [`T1560.001` Archive Collected Data: Archive via Utility](https://attack.mitre.org/techniques/T1560/001/) | [[SIM-MP-024]] |
 | [`T1562.001` Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/) | [[SIM-EDR-014]] |
+| [`T1567` Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/) | [[SIM-MP-024]] |
+| [`T1570` Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570/) | [[SIM-MP-023]] |
 | [`T1580` Cloud Infrastructure Discovery](https://attack.mitre.org/techniques/T1580/) | [[SIM-CDR-018]] |
 | [`T1620` Reflective Code Loading](https://attack.mitre.org/techniques/T1620/) | [[SIM-EDR-014]] |
 
@@ -156,13 +214,13 @@
 
 ## TA0005 Defense Evasion
 
-45 techniques · 57 scenario bindings
+58 techniques · 76 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
 | [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-MP-012]] |
 | [`T1027` Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027/) | [[SIM-EDR-013]] |
-| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-EDR-004]] |
+| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-EDR-004]] [[SIM-MP-025]] |
 | [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | [[SIM-EDR-021]] |
 | [`T1048` Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048/) | [[SIM-MP-012]] |
 | [`T1053.005` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/005/) | [[SIM-EDR-021]] |
@@ -170,16 +228,23 @@
 | [`T1068` Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068/) | [[SIM-EDR-021]] [[SIM-MP-012]] |
 | [`T1070` Indicator Removal](https://attack.mitre.org/techniques/T1070/) | [[SIM-CLOUD-007]] |
 | [`T1070.002` Indicator Removal: Clear Linux or Mac System Logs](https://attack.mitre.org/techniques/T1070/002/) | [[SIM-EDR-004]] |
+| [`T1070.004` Indicator Removal: File Deletion](https://attack.mitre.org/techniques/T1070/004/) | [[SIM-MP-026]] |
 | [`T1070.006` Indicator Removal: Timestomp](https://attack.mitre.org/techniques/T1070/006/) | [[SIM-EDR-004]] |
-| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-012]] [[SIM-NDR-010]] |
+| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-012]] [[SIM-MP-026]] [[SIM-NDR-010]] |
 | [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-MP-016]] |
-| [`T1090` Proxy](https://attack.mitre.org/techniques/T1090/) | [[SIM-AIACC-005]] [[SIM-CLOUD-004]] |
+| [`T1090` Proxy](https://attack.mitre.org/techniques/T1090/) | [[SIM-AIACC-005]] [[SIM-CLOUD-004]] [[SIM-MP-025]] |
 | [`T1095` Non-Application Layer Protocol](https://attack.mitre.org/techniques/T1095/) | [[SIM-NDR-010]] |
+| [`T1102` Web Service](https://attack.mitre.org/techniques/T1102/) | [[SIM-MP-026]] |
+| [`T1102.002` Web Service: Bidirectional Communication](https://attack.mitre.org/techniques/T1102/002/) | [[SIM-MP-025]] |
+| [`T1105` Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | [[SIM-MP-026]] |
 | [`T1106` Native API](https://attack.mitre.org/techniques/T1106/) | [[SIM-EDR-013]] |
+| [`T1119` Automated Collection](https://attack.mitre.org/techniques/T1119/) | [[SIM-MP-026]] |
+| [`T1127` Trusted Developer Utilities Proxy Execution](https://attack.mitre.org/techniques/T1127/) | [[SIM-MP-025]] |
 | [`T1140` Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140/) | [[SIM-EDR-013]] |
 | [`T1190` Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | [[SIM-NDR-010]] |
 | [`T1199` Trusted Relationship](https://attack.mitre.org/techniques/T1199/) | [[SIM-CLOUD-007]] |
 | [`T1204` User Execution](https://attack.mitre.org/techniques/T1204/) | [[SIM-CDR-012]] |
+| [`T1204.002` User Execution: Malicious File](https://attack.mitre.org/techniques/T1204/002/) | [[SIM-MP-025]] |
 | [`T1484.002` Domain or Tenant Policy Modification: Trust Modification](https://attack.mitre.org/techniques/T1484/002/) | [[SIM-MP-016]] |
 | [`T1485` Data Destruction](https://attack.mitre.org/techniques/T1485/) | [[SIM-EDR-021]] |
 | [`T1490` Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) | [[SIM-EDR-021]] |
@@ -188,15 +253,21 @@
 | [`T1530` Data from Cloud Storage](https://attack.mitre.org/techniques/T1530/) | [[SIM-CSPM-002]] [[SIM-MP-016]] |
 | [`T1535` Unused/Unsupported Cloud Regions](https://attack.mitre.org/techniques/T1535/) | [[SIM-CDR-024]] |
 | [`T1537` Transfer Data to Cloud Account](https://attack.mitre.org/techniques/T1537/) | [[SIM-MP-016]] |
-| [`T1543.003` Create or Modify System Process: Windows Service](https://attack.mitre.org/techniques/T1543/003/) | [[SIM-EDR-021]] |
+| [`T1543.003` Create or Modify System Process: Windows Service](https://attack.mitre.org/techniques/T1543/003/) | [[SIM-EDR-021]] [[SIM-MP-026]] |
+| [`T1547.001` Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/) | [[SIM-MP-025]] |
 | [`T1550.001` Use Alternate Authentication Material: Application Access Token](https://attack.mitre.org/techniques/T1550/001/) | [[SIM-CLOUD-004]] [[SIM-CLOUD-007]] |
 | [`T1556.006` Modify Authentication Process: Multi-Factor Authentication](https://attack.mitre.org/techniques/T1556/006/) | [[SIM-MP-016]] |
+| [`T1560.001` Archive Collected Data: Archive via Utility](https://attack.mitre.org/techniques/T1560/001/) | [[SIM-MP-026]] |
 | [`T1562.001` Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/) | [[SIM-EDR-004]] [[SIM-EDR-021]] [[SIM-MP-012]] |
-| [`T1562.006` Impair Defenses: Indicator Blocking](https://attack.mitre.org/techniques/T1562/006/) | [[SIM-NDR-010]] |
+| [`T1562.006` Impair Defenses: Indicator Blocking](https://attack.mitre.org/techniques/T1562/006/) | [[SIM-MP-025]] [[SIM-NDR-010]] |
 | [`T1562.008` Impair Defenses: Disable or Modify Cloud Logs](https://attack.mitre.org/techniques/T1562/008/) | [[SIM-CSPM-002]] |
+| [`T1566.003` Phishing: Spearphishing via Service](https://attack.mitre.org/techniques/T1566/003/) | [[SIM-MP-025]] |
 | [`T1567` Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/) | [[SIM-AIACC-005]] [[SIM-CLOUD-007]] |
+| [`T1567.002` Exfiltration to Cloud Storage](https://attack.mitre.org/techniques/T1567/002/) | [[SIM-MP-026]] |
 | [`T1571` Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | [[SIM-EDR-021]] |
-| [`T1574.002` Hijack Execution Flow: DLL Side-Loading](https://attack.mitre.org/techniques/T1574/002/) | [[SIM-EDR-013]] |
+| [`T1572` Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | [[SIM-MP-025]] |
+| [`T1574.002` Hijack Execution Flow: DLL Side-Loading](https://attack.mitre.org/techniques/T1574/002/) | [[SIM-EDR-013]] [[SIM-MP-026]] |
+| [`T1574.014` Hijack Execution Flow: AppDomainManager](https://attack.mitre.org/techniques/T1574/014/) | [[SIM-MP-025]] |
 | [`T1578` Modify Cloud Compute Infrastructure](https://attack.mitre.org/techniques/T1578/) | [[SIM-CSPM-002]] |
 | [`T1578.001` Modify Cloud Compute Infrastructure: Create Snapshot](https://attack.mitre.org/techniques/T1578/001/) | [[SIM-MP-016]] |
 | [`T1578.002` Modify Cloud Compute Infrastructure: Create Cloud Instance](https://attack.mitre.org/techniques/T1578/002/) | [[SIM-CDR-024]] |
@@ -208,43 +279,56 @@
 
 ## TA0006 Credential Access
 
-68 techniques · 103 scenario bindings
+85 techniques · 129 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
 | [`T1003` OS Credential Dumping](https://attack.mitre.org/techniques/T1003/) | [[SIM-EDR-001]] [[SIM-EDR-006]] |
 | [`T1003.001` OS Credential Dumping: LSASS Memory](https://attack.mitre.org/techniques/T1003/001/) | [[SIM-EDR-006]] [[SIM-EDR-020]] |
 | [`T1003.002` OS Credential Dumping: Security Account Manager](https://attack.mitre.org/techniques/T1003/002/) | [[SIM-EDR-020]] |
+| [`T1003.003` OS Credential Dumping: NTDS](https://attack.mitre.org/techniques/T1003/003/) | [[SIM-MP-036]] |
 | [`T1003.006` OS Credential Dumping: DCSync](https://attack.mitre.org/techniques/T1003/006/) | [[SIM-MP-002]] [[SIM-MP-020]] |
 | [`T1003.008` OS Credential Dumping: /etc/passwd and /etc/shadow](https://attack.mitre.org/techniques/T1003/008/) | [[SIM-EDR-001]] |
-| [`T1005` Data from Local System](https://attack.mitre.org/techniques/T1005/) | [[SIM-MP-011]] |
+| [`T1005` Data from Local System](https://attack.mitre.org/techniques/T1005/) | [[SIM-MP-011]] [[SIM-MP-035]] |
+| [`T1006` Direct Volume Access](https://attack.mitre.org/techniques/T1006/) | [[SIM-MP-036]] |
+| [`T1018` Remote System Discovery](https://attack.mitre.org/techniques/T1018/) | [[SIM-MP-036]] |
 | [`T1020` Automated Exfiltration](https://attack.mitre.org/techniques/T1020/) | [[SIM-MP-020]] |
-| [`T1021.001` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/001/) | [[SIM-MP-020]] |
-| [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-MP-002]] |
+| [`T1021.001` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/001/) | [[SIM-MP-020]] [[SIM-MP-036]] |
+| [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-MP-002]] [[SIM-MP-036]] |
+| [`T1021.004` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/004/) | [[SIM-MP-036]] |
 | [`T1021.006` Remote Services: Windows Remote Management](https://attack.mitre.org/techniques/T1021/006/) | [[SIM-ITDR-015]] |
 | [`T1027` Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027/) | [[SIM-AISPM-004]] [[SIM-EDR-020]] |
+| [`T1041` Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041/) | [[SIM-MP-035]] |
+| [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | [[SIM-MP-036]] |
 | [`T1047` Windows Management Instrumentation](https://attack.mitre.org/techniques/T1047/) | [[SIM-MP-011]] |
 | [`T1053.005` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/005/) | [[SIM-MP-020]] |
 | [`T1059` Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/) | [[SIM-EDR-020]] |
-| [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-MP-004]] |
+| [`T1059.001` Command and Scripting Interpreter: PowerShell](https://attack.mitre.org/techniques/T1059/001/) | [[SIM-MP-035]] |
+| [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-MP-004]] [[SIM-MP-035]] |
+| [`T1059.005` Command and Scripting Interpreter: Visual Basic](https://attack.mitre.org/techniques/T1059/005/) | [[SIM-MP-035]] |
 | [`T1069.003` Permission Groups Discovery: Cloud Groups](https://attack.mitre.org/techniques/T1069/003/) | [[SIM-MP-014]] |
 | [`T1070.006` Indicator Removal: Timestomp](https://attack.mitre.org/techniques/T1070/006/) | [[SIM-MP-011]] |
 | [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-011]] [[SIM-MP-014]] |
-| [`T1078` Valid Accounts](https://attack.mitre.org/techniques/T1078/) | [[SIM-ITDR-015]] [[SIM-MP-020]] |
+| [`T1078` Valid Accounts](https://attack.mitre.org/techniques/T1078/) | [[SIM-ITDR-015]] [[SIM-MP-020]] [[SIM-MP-035]] |
 | [`T1078.002` Valid Accounts: Domain Accounts](https://attack.mitre.org/techniques/T1078/002/) | [[SIM-ITDR-017]] |
 | [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-AIACC-006]] [[SIM-CDR-023]] [[SIM-CSPM-005]] [[SIM-ITDR-004]] [[SIM-ITDR-018]] [[SIM-MP-004]] [[SIM-MP-014]] |
 | [`T1087.002` Account Discovery: Domain Account](https://attack.mitre.org/techniques/T1087/002/) | [[SIM-ITDR-006]] [[SIM-ITDR-015]] [[SIM-ITDR-017]] |
 | [`T1087.004` Account Discovery: Cloud Account](https://attack.mitre.org/techniques/T1087/004/) | [[SIM-CSPM-005]] [[SIM-MP-014]] |
+| [`T1090` Proxy](https://attack.mitre.org/techniques/T1090/) | [[SIM-MP-035]] |
 | [`T1098.003` Account Manipulation: Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003/) | [[SIM-CSPM-005]] |
-| [`T1110.001` Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | [[SIM-ITDR-005]] |
+| [`T1110.001` Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | [[SIM-ITDR-005]] [[SIM-MP-035]] |
 | [`T1110.002` Brute Force: Password Cracking](https://attack.mitre.org/techniques/T1110/002/) | [[SIM-ITDR-015]] |
 | [`T1110.003` Brute Force: Password Spraying](https://attack.mitre.org/techniques/T1110/003/) | [[SIM-ITDR-005]] |
 | [`T1110.004` Brute Force: Credential Stuffing](https://attack.mitre.org/techniques/T1110/004/) | [[SIM-ITDR-003]] |
 | [`T1114.002` Email Collection: Remote Email Collection](https://attack.mitre.org/techniques/T1114/002/) | [[SIM-EMAIL-005]] |
 | [`T1114.003` Email Collection: Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) | [[SIM-ITDR-019]] |
-| [`T1135` Network Share Discovery](https://attack.mitre.org/techniques/T1135/) | [[SIM-ITDR-015]] |
+| [`T1133` External Remote Services](https://attack.mitre.org/techniques/T1133/) | [[SIM-MP-036]] |
+| [`T1135` Network Share Discovery](https://attack.mitre.org/techniques/T1135/) | [[SIM-ITDR-015]] [[SIM-MP-036]] |
+| [`T1190` Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | [[SIM-MP-036]] |
 | [`T1199` Trusted Relationship](https://attack.mitre.org/techniques/T1199/) | [[SIM-AISPM-007]] |
+| [`T1213` Data from Information Repositories](https://attack.mitre.org/techniques/T1213/) | [[SIM-MP-035]] |
 | [`T1218.011` System Binary Proxy Execution: Rundll32](https://attack.mitre.org/techniques/T1218/011/) | [[SIM-EDR-006]] |
+| [`T1219` Remote Access Software](https://attack.mitre.org/techniques/T1219/) | [[SIM-MP-036]] |
 | [`T1485` Data Destruction](https://attack.mitre.org/techniques/T1485/) | [[SIM-CSPM-005]] |
 | [`T1486` Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486/) | [[SIM-MP-020]] |
 | [`T1496` Resource Hijacking](https://attack.mitre.org/techniques/T1496/) | [[SIM-AIACC-006]] |
@@ -263,20 +347,24 @@
 | [`T1552.005` Unsecured Credentials: Cloud Instance Metadata API](https://attack.mitre.org/techniques/T1552/005/) | [[SIM-AISPM-007]] [[SIM-CDR-023]] |
 | [`T1552.007` Unsecured Credentials: Container API](https://attack.mitre.org/techniques/T1552/007/) | [[SIM-CDR-026]] |
 | [`T1555` Credentials from Password Stores](https://attack.mitre.org/techniques/T1555/) | [[SIM-CDR-020]] |
-| [`T1556` Modify Authentication Process](https://attack.mitre.org/techniques/T1556/) | [[SIM-ITDR-017]] [[SIM-ITDR-019]] |
+| [`T1556` Modify Authentication Process](https://attack.mitre.org/techniques/T1556/) | [[SIM-ITDR-017]] [[SIM-ITDR-019]] [[SIM-MP-036]] |
 | [`T1556.006` Modify Authentication Process: Multi-Factor Authentication](https://attack.mitre.org/techniques/T1556/006/) | [[SIM-ITDR-002]] |
 | [`T1556.008` Modify Authentication Process: Network Provider DLL](https://attack.mitre.org/techniques/T1556/008/) | [[SIM-MP-011]] |
 | [`T1557` Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557/) | [[SIM-EMAIL-005]] |
 | [`T1557.001` Adversary-in-the-Middle: LLMNR/NBT-NS Poisoning and SMB Relay](https://attack.mitre.org/techniques/T1557/001/) | [[SIM-ITDR-015]] |
 | [`T1558.003` Steal or Forge Kerberos Tickets: Kerberoasting](https://attack.mitre.org/techniques/T1558/003/) | [[SIM-ITDR-006]] [[SIM-ITDR-020]] [[SIM-MP-002]] |
 | [`T1558.004` Steal or Forge Kerberos Tickets: AS-REP Roasting](https://attack.mitre.org/techniques/T1558/004/) | [[SIM-ITDR-006]] |
+| [`T1560.001` Archive Collected Data: Archive via Utility](https://attack.mitre.org/techniques/T1560/001/) | [[SIM-MP-035]] |
+| [`T1562.001` Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/) | [[SIM-MP-036]] |
 | [`T1565.001` Data Manipulation: Stored Data Manipulation](https://attack.mitre.org/techniques/T1565/001/) | [[SIM-AISPM-004]] |
 | [`T1566.002` Phishing: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | [[SIM-EMAIL-005]] |
-| [`T1567` Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/) | [[SIM-AIACC-002]] |
+| [`T1567` Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/) | [[SIM-AIACC-002]] [[SIM-MP-035]] |
 | [`T1570` Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570/) | [[SIM-MP-020]] |
 | [`T1572` Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | [[SIM-EDR-020]] |
 | [`T1574.001` Hijack Execution Flow: DLL Side-Loading](https://attack.mitre.org/techniques/T1574/001/) | [[SIM-EDR-020]] |
 | [`T1580` Cloud Infrastructure Discovery](https://attack.mitre.org/techniques/T1580/) | [[SIM-MP-004]] [[SIM-MP-014]] |
+| [`T1589.002` Gather Victim Identity Information: Email Addresses](https://attack.mitre.org/techniques/T1589/002/) | [[SIM-MP-035]] |
+| [`T1595.002` Active Scanning: Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | [[SIM-MP-035]] |
 | [`T1621` Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621/) | [[SIM-ITDR-002]] |
 | [`T1649` Steal or Forge Authentication Certificates](https://attack.mitre.org/techniques/T1649/) | [[SIM-ITDR-017]] |
 | [`T1657` Financial Theft](https://attack.mitre.org/techniques/T1657/) | [[SIM-CSPM-005]] |
@@ -310,28 +398,34 @@
 
 ## TA0008 Lateral Movement
 
-19 techniques · 25 scenario bindings
+25 techniques · 36 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
+| [`T1003` OS Credential Dumping](https://attack.mitre.org/techniques/T1003/) | [[SIM-MP-030]] |
+| [`T1003.002` OS Credential Dumping: Security Account Manager](https://attack.mitre.org/techniques/T1003/002/) | [[SIM-MP-030]] |
 | [`T1003.003` OS Credential Dumping: NTDS](https://attack.mitre.org/techniques/T1003/003/) | [[SIM-MP-013]] |
 | [`T1018` Remote System Discovery](https://attack.mitre.org/techniques/T1018/) | [[SIM-EDR-005]] |
 | [`T1021.001` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/001/) | [[SIM-CDR-004]] [[SIM-EDR-015]] [[SIM-MP-013]] |
-| [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-EDR-015]] [[SIM-MP-013]] |
+| [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-EDR-015]] [[SIM-MP-013]] [[SIM-MP-030]] |
 | [`T1021.004` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/004/) | [[SIM-EDR-005]] [[SIM-EDR-015]] |
+| [`T1036.003` Masquerading: Rename System Utilities](https://attack.mitre.org/techniques/T1036/003/) | [[SIM-MP-030]] |
 | [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | [[SIM-EDR-005]] |
 | [`T1053.005` Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/005/) | [[SIM-CDR-004]] |
 | [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-MP-005]] |
-| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-005]] |
-| [`T1078` Valid Accounts](https://attack.mitre.org/techniques/T1078/) | [[SIM-MP-005]] [[SIM-MP-013]] |
+| [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-MP-005]] [[SIM-MP-030]] |
+| [`T1078` Valid Accounts](https://attack.mitre.org/techniques/T1078/) | [[SIM-MP-005]] [[SIM-MP-013]] [[SIM-MP-030]] |
 | [`T1087.002` Account Discovery: Domain Account](https://attack.mitre.org/techniques/T1087/002/) | [[SIM-MP-013]] |
 | [`T1110.003` Brute Force: Password Spraying](https://attack.mitre.org/techniques/T1110/003/) | [[SIM-MP-005]] |
-| [`T1136.001` Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001/) | [[SIM-MP-013]] |
+| [`T1136.001` Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001/) | [[SIM-MP-013]] [[SIM-MP-030]] |
+| [`T1486` Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486/) | [[SIM-MP-030]] |
 | [`T1537` Transfer Data to Cloud Account](https://attack.mitre.org/techniques/T1537/) | [[SIM-MP-013]] |
 | [`T1550.003` Use Alternate Authentication Material: Pass the Ticket](https://attack.mitre.org/techniques/T1550/003/) | [[SIM-MP-013]] |
 | [`T1552.001` Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | [[SIM-CDR-004]] |
+| [`T1562.001` Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/) | [[SIM-MP-030]] |
 | [`T1564.006` Hide Artifacts: Run Virtual Instance](https://attack.mitre.org/techniques/T1564/006/) | [[SIM-MP-013]] |
-| [`T1570` Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570/) | [[SIM-EDR-015]] |
+| [`T1569.002` System Services: Service Execution](https://attack.mitre.org/techniques/T1569/002/) | [[SIM-MP-030]] |
+| [`T1570` Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570/) | [[SIM-EDR-015]] [[SIM-MP-030]] |
 | [`T1572` Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | [[SIM-EDR-005]] [[SIM-MP-013]] |
 
 ## TA0009 Collection
@@ -396,54 +490,72 @@
 
 ## TA0011 Command and Control
 
-21 techniques · 33 scenario bindings
+29 techniques · 46 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
-| [`T1021.004` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/004/) | [[SIM-NDR-007]] |
-| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-NDR-011]] |
+| [`T1021.004` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/004/) | [[SIM-MP-033]] [[SIM-NDR-007]] |
+| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-MP-033]] [[SIM-NDR-011]] |
 | [`T1048` Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048/) | [[SIM-NDR-012]] |
 | [`T1048.003` Exfiltration Over Unencrypted Non-C2 Protocol](https://attack.mitre.org/techniques/T1048/003/) | [[SIM-NDR-006]] [[SIM-TIM-003]] |
 | [`T1059.003` Command and Scripting Interpreter: Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) | [[SIM-NDR-011]] |
 | [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-EDR-002]] [[SIM-MP-001]] |
 | [`T1059.006` Command and Scripting Interpreter: Python](https://attack.mitre.org/techniques/T1059/006/) | [[SIM-EDR-002]] |
+| [`T1068` Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068/) | [[SIM-MP-033]] |
+| [`T1070.002` Indicator Removal: Clear Linux or Mac System Logs](https://attack.mitre.org/techniques/T1070/002/) | [[SIM-MP-033]] |
+| [`T1070.003` Indicator Removal: Clear Command History](https://attack.mitre.org/techniques/T1070/003/) | [[SIM-MP-033]] |
+| [`T1070.006` Indicator Removal: Timestomp](https://attack.mitre.org/techniques/T1070/006/) | [[SIM-MP-033]] |
 | [`T1071` Application Layer Protocol](https://attack.mitre.org/techniques/T1071/) | [[SIM-NDR-006]] |
 | [`T1071.001` Application Layer Protocol: Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | [[SIM-EDR-002]] [[SIM-MP-001]] [[SIM-MP-006]] [[SIM-NDR-001]] [[SIM-NDR-008]] [[SIM-NDR-011]] [[SIM-NDR-012]] [[SIM-TIM-001]] [[SIM-TIM-007]] |
-| [`T1071.004` Application Layer Protocol: DNS](https://attack.mitre.org/techniques/T1071/004/) | [[SIM-TIM-003]] |
+| [`T1071.004` Application Layer Protocol: DNS](https://attack.mitre.org/techniques/T1071/004/) | [[SIM-MP-033]] [[SIM-TIM-003]] |
+| [`T1095` Non-Application Layer Protocol](https://attack.mitre.org/techniques/T1095/) | [[SIM-MP-033]] |
 | [`T1102.002` Web Service: Bidirectional Communication](https://attack.mitre.org/techniques/T1102/002/) | [[SIM-NDR-011]] |
-| [`T1105` Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | [[SIM-MP-001]] |
+| [`T1105` Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | [[SIM-MP-001]] [[SIM-MP-033]] |
+| [`T1110.001` Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | [[SIM-MP-033]] |
+| [`T1205` Traffic Signaling](https://attack.mitre.org/techniques/T1205/) | [[SIM-MP-033]] |
 | [`T1534` Internal Spearphishing](https://attack.mitre.org/techniques/T1534/) | [[SIM-EMAIL-003]] |
+| [`T1556.003` Modify Authentication Process: Pluggable Authentication Modules](https://attack.mitre.org/techniques/T1556/003/) | [[SIM-MP-033]] |
 | [`T1567` Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/) | [[SIM-NDR-012]] |
 | [`T1568` Dynamic Resolution](https://attack.mitre.org/techniques/T1568/) | [[SIM-MP-006]] [[SIM-NDR-001]] [[SIM-TIM-001]] |
 | [`T1568.002` Dynamic Resolution: Domain Generation Algorithms](https://attack.mitre.org/techniques/T1568/002/) | [[SIM-TIM-003]] |
 | [`T1571` Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | [[SIM-NDR-008]] |
-| [`T1572` Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | [[SIM-NDR-007]] |
+| [`T1572` Protocol Tunneling](https://attack.mitre.org/techniques/T1572/) | [[SIM-MP-033]] [[SIM-NDR-007]] |
 | [`T1573.002` Encrypted Channel: Asymmetric Cryptography](https://attack.mitre.org/techniques/T1573/002/) | [[SIM-NDR-011]] |
 | [`T1583.001` Acquire Infrastructure: Domains](https://attack.mitre.org/techniques/T1583/001/) | [[SIM-TIM-003]] |
 | [`T1656` Impersonation](https://attack.mitre.org/techniques/T1656/) | [[SIM-EMAIL-003]] |
 
 ## TA0040 Impact
 
-17 techniques · 25 scenario bindings
+27 techniques · 37 scenario bindings
 
 | Technique | Scenarios |
 |---|---|
 | [`T1003.003` OS Credential Dumping: NTDS](https://attack.mitre.org/techniques/T1003/003/) | [[SIM-EDR-019]] |
 | [`T1006` Direct Volume Access](https://attack.mitre.org/techniques/T1006/) | [[SIM-EDR-019]] |
+| [`T1021.002` Remote Services: SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) | [[SIM-MP-031]] |
 | [`T1021.004` Remote Services: SSH](https://attack.mitre.org/techniques/T1021/004/) | [[SIM-EDR-007]] |
+| [`T1036.005` Masquerading: Match Legitimate Name or Location](https://attack.mitre.org/techniques/T1036/005/) | [[SIM-MP-031]] |
+| [`T1048` Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048/) | [[SIM-MP-031]] |
 | [`T1059` Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/) | [[SIM-EDR-019]] |
 | [`T1059.004` Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | [[SIM-EDR-007]] |
+| [`T1070.001` Indicator Removal: Clear Windows Event Logs](https://attack.mitre.org/techniques/T1070/001/) | [[SIM-MP-031]] |
+| [`T1070.002` Indicator Removal: Clear Linux or Mac System Logs](https://attack.mitre.org/techniques/T1070/002/) | [[SIM-MP-031]] |
+| [`T1078` Valid Accounts](https://attack.mitre.org/techniques/T1078/) | [[SIM-MP-031]] |
 | [`T1078.004` Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | [[SIM-ITDR-011]] |
 | [`T1083` File and Directory Discovery](https://attack.mitre.org/techniques/T1083/) | [[SIM-EDR-008]] [[SIM-EDR-011]] |
 | [`T1105` Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | [[SIM-CDR-002]] |
+| [`T1135` Network Share Discovery](https://attack.mitre.org/techniques/T1135/) | [[SIM-MP-031]] |
 | [`T1485` Data Destruction](https://attack.mitre.org/techniques/T1485/) | [[SIM-ITDR-011]] |
-| [`T1486` Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486/) | [[SIM-CDR-010]] [[SIM-EDR-007]] [[SIM-EDR-008]] [[SIM-EDR-011]] [[SIM-EDR-019]] |
-| [`T1490` Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) | [[SIM-EDR-007]] [[SIM-EDR-008]] [[SIM-EDR-011]] |
+| [`T1486` Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486/) | [[SIM-CDR-010]] [[SIM-EDR-007]] [[SIM-EDR-008]] [[SIM-EDR-011]] [[SIM-EDR-019]] [[SIM-MP-031]] |
+| [`T1489` Service Stop](https://attack.mitre.org/techniques/T1489/) | [[SIM-MP-031]] |
+| [`T1490` Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/) | [[SIM-EDR-007]] [[SIM-EDR-008]] [[SIM-EDR-011]] [[SIM-MP-031]] |
 | [`T1496` Resource Hijacking](https://attack.mitre.org/techniques/T1496/) | [[SIM-CDR-002]] [[SIM-NDR-003]] |
 | [`T1499` Endpoint Denial of Service](https://attack.mitre.org/techniques/T1499/) | [[SIM-AIRS-005]] |
 | [`T1529` System Shutdown/Reboot](https://attack.mitre.org/techniques/T1529/) | [[SIM-EDR-019]] |
 | [`T1562.006` Impair Defenses: Indicator Blocking](https://attack.mitre.org/techniques/T1562/006/) | [[SIM-EDR-019]] |
 | [`T1566` Phishing](https://attack.mitre.org/techniques/T1566/) | [[SIM-ITDR-011]] |
+| [`T1567.002` Exfiltration to Cloud Storage](https://attack.mitre.org/techniques/T1567/002/) | [[SIM-MP-031]] |
+| [`T1570` Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570/) | [[SIM-MP-031]] |
 | [`T1611` Escape to Host](https://attack.mitre.org/techniques/T1611/) | [[SIM-CDR-010]] |
 
 ## TA0042 Resource Development

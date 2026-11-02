@@ -4,14 +4,14 @@
 
 **Cortex engine:** Agentic endpoint / supply chain
 
-**8 scenarios · 27 steps · 49 expected detections**
+**9 scenarios · 33 steps · 56 expected detections**
 
 | Detection type | Scenarios |
 |---|---:|
-| `BIOC` | 8 |
-| `XQL` | 8 |
-| `Correlation` | 3 |
-| `ABIOC` | 2 |
+| `BIOC` | 9 |
+| `XQL` | 9 |
+| `Correlation` | 4 |
+| `ABIOC` | 3 |
 
 **MITRE tactics exercised**
 
@@ -30,6 +30,7 @@
 | [[SIM-KOI-006]] | KOI — MCP Runtime Tool-Response Poisoning | [`T1656`](https://attack.mitre.org/techniques/T1656/) | 3 | ↓↑ |
 | [[SIM-KOI-007]] | MCP Sampling Abuse — Server-Initiated Inference for Quota Theft and Covert Tool Invocation | [`T1656`](https://attack.mitre.org/techniques/T1656/) | 3 | ↓↑ |
 | [[SIM-KOI-008]] | KOI — Shai-Hulud Self-Replicating npm Worm (preinstall hook → detached child → TruffleHog scrape → exfil → token republish → self-hosted-runner persistence) | [`T1195`](https://attack.mitre.org/techniques/T1195/) | 6 | ↓↑ |
+| [[SIM-KOI-009]] | KOI — GlassWorm Poisoned IDE Extension on a macOS Developer Endpoint (install → activation → Keychain → LaunchAgent → credential staging → send) | [`T1195`](https://attack.mitre.org/techniques/T1195/) | 6 | ↓↑ |
 
 `↓` pull (agent)  ·  `↑` push (bundle)
 

@@ -4,20 +4,22 @@
 
 **Cortex engine:** XSIAM Correlation Engine
 
-**23 scenarios · 116 steps · 188 expected detections**
+**38 scenarios · 239 steps · 442 expected detections**
 
 | Detection type | Scenarios |
 |---|---:|
-| `XQL` | 23 |
-| `Correlation` | 22 |
-| `BIOC` | 16 |
-| `ABIOC` | 14 |
-| `IOC` | 6 |
-| `Analytics` | 4 |
+| `XQL` | 38 |
+| `Correlation` | 37 |
+| `BIOC` | 30 |
+| `ABIOC` | 27 |
+| `IOC` | 19 |
+| `Analytics` | 5 |
 
 **MITRE tactics exercised**
 
 - `TA0001` Initial Access
+- `TA0002` Execution
+- `TA0003` Persistence
 - `TA0004` Privilege Escalation
 - `TA0005` Defense Evasion
 - `TA0006` Credential Access
@@ -25,6 +27,7 @@
 - `TA0009` Collection
 - `TA0010` Exfiltration
 - `TA0011` Command and Control
+- `TA0040` Impact
 
 ## Scenarios
 
@@ -53,6 +56,21 @@
 | [[SIM-MP-020]] | Ransomware Precursor Auto-Containment — BlackSuit DCSync-to-ESXi Kill Chain Fires an XSOAR Response & Remediation Playbook Before Encryption | [`T1003.006`](https://attack.mitre.org/techniques/T1003/006/) | 6 | ↓↑ |
 | [[SIM-MP-021]] | AI SOC at Volume — 800-Alert Labelled Corpus Measures Grouping Collapse, Triage Precision/Recall and Disposition Latency | [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) | 7 | ↓↑ |
 | [[SIM-MP-022]] | Encryption-Less Extortion — Mass Staging, Chunked Egress and a Ransom Note With No Data-Encrypted-For-Impact Event | [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) | 6 | ↓↑ |
+| [[SIM-MP-023]] | Squidoor (CL-STA-0049) Web Shell to Renamed-Debugger Backdoor with Multi-Protocol C2 — EDR + NGFW Stitch | [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) | 8 | ↓↑ |
+| [[SIM-MP-024]] | CL-UNK-1211 AI-Driven Linux Espionage - Web Shell to Mailbox Theft (Endpoint + NGFW Stitch) | [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) | 11 | ↓↑ |
+| [[SIM-MP-025]] | Blinder Tunnel (CL-STA-1178) — Developer-Lure MSBuild Execution, GitHub-as-C2 and Chisel Tunnel | [`T1127`](https://attack.mitre.org/techniques/T1127/) | 9 | ↓↑ |
+| [[SIM-MP-026]] | CL-STA-1020 HazyBeacon — mscorsvw.exe DLL Side-Load, AWS Lambda-URL C2 and Tariff-Document Cloud-Storage Exfil | [`T1574.002`](https://attack.mitre.org/techniques/T1574/002/) | 9 | ↓↑ |
+| [[SIM-MP-027]] | Slow Pisces Coding-Challenge Lure to RN Loader / RN Stealer — Developer Workstation EDR + NGFW Stitch | [`T1204.002`](https://attack.mitre.org/techniques/T1204/002/) | 6 | ↓↑ |
+| [[SIM-MP-028]] | ChainDrop npm Worm — CI-Runner Preinstall Lineage to Runner.Worker Memory Scrape, IMDS Harvest, C2 Exfil and STS Reuse | [`T1195.002`](https://attack.mitre.org/techniques/T1195/002/) | 8 | ↓↑ |
+| [[SIM-MP-029]] | TGR-STA-1030 Shadow Campaigns — Diaoyu Lure to Cobalt Strike C2 and ShadowGuard eBPF Rootkit (Unit 42) | [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) | 7 | ↓↑ |
+| [[SIM-MP-030]] | Jumpy Pisces to Play Ransomware Hand-off — SMB Tool Transfer, Sliver C2, EDR Removal, Impact (Unit 42) | [`T1021.002`](https://attack.mitre.org/techniques/T1021/002/) | 8 | ↓ |
+| [[SIM-MP-031]] | Repellent Scorpius Cicada3301 - Share Enum, PsExec Spread, Rclone Exfil, Hypervisor-Shaped Encryption (Unit 42) | [`T1486`](https://attack.mitre.org/techniques/T1486/) | 7 | ↓ |
+| [[SIM-MP-032]] | BeyondTrust RS CVE-2026-1731 Post-Exploitation to SparkRAT / VShell — Appliance EDR + NGFW Stitch | [`T1190`](https://attack.mitre.org/techniques/T1190/) | 9 | ↓↑ |
+| [[SIM-MP-033]] | CL-STA-0969 Telecom Intrusion — AuthDoor PAM Backdoor, GTPDoor / EchoBackdoor Covert C2 and Reverse SSH Tunnels | [`T1572`](https://attack.mitre.org/techniques/T1572/) | 10 | ↓↑ |
+| [[SIM-MP-034]] | Jingle Thief (CL-CRI-1032) — M365/Entra Account Takeover to SharePoint Recon and Mailbox Forwarding (Unit 42) | [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) | 6 | ↓ |
+| [[SIM-MP-035]] | BUGSTER AI-Assisted WordPress Brute Force to MongoDB Exfil and PowerShell C2 — EDR + NGFW + AI Access Stitch | [`T1110.001`](https://attack.mitre.org/techniques/T1110/001/) | 9 | ↓↑ |
+| [[SIM-MP-036]] | PAN-OS CVE-2026-0257 Post-Exploitation — GlobalProtect Bypass Foothold to RMM Recon, RDP/SMB, vCenter/ESXi and VMDK Credential Theft (Unit 42) | [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) | 9 | ↓↑ |
+| [[SIM-MP-037]] | PHP2Shell PHP-Worker Post-Exploitation - Unit 42 MTH Hunting Queries (Endpoint + NGFW Stitch) | [`T1190`](https://attack.mitre.org/techniques/T1190/) | 7 | ↓↑ |
 
 `↓` pull (agent)  ·  `↑` push (bundle)
 
