@@ -19,7 +19,7 @@
 | **Execution identity** | default `root` |
 | **Methodology** | `F1` Endpoint Signal Injection & Incident Grouping |
 | **Primary KPI** | Detection Accuracy |
-| **Threshold** | kpi: `Detection Accuracy`, op: `≥`, value: `62.5`, unit: `%` |
+| **Threshold** | kpi: `Detection Accuracy`, op: `≥`, value: `83.3`, unit: `%` |
 | **Moat tier** | `MOAT` |
 | **Causality group owner** | `sshd` as `root` |
 | **Threat report** | [Unit42 - TeamTNT Targets Exposed Docker APIs](https://unit42.paloaltonetworks.com/teamtnt-cryptojacking-watchdog-operations/) |
@@ -35,7 +35,7 @@ WildFire test ELF (HIGH, observed in this lab on 2026-11-11 as case 51877)
 and three custom BIOCs plus one correlation rule that the operator installs
 at Medium before the run (the install list is on TTP-2026-0198 and in
 docs/lab/2026-11-11-persistence-grouping-lab-run.md).
-PASS: Detection Accuracy of at least 62.5% (5 of the eight declared
+PASS: Detection Accuracy of at least 83.3% (5 of the six alert-backed
 step-detections observed), AND
 every Medium+ issue the run raises on the endpoint carries ONE case_id. The
 case is the beacon-chain issues (Local Analysis, cron drop-in, timestomp)
@@ -44,13 +44,14 @@ The ABIOC is a built-in Low "XDR Analytics BIOC" alert. It is scored for
 detection but never expected inside the case.
 Rarity caveat: the built-in ABIOC judges rarity, and this host already
 reached wildfire.paloaltonetworks.com on 2026-11-11, so it may read missed
-while the tenant is healthy. The 62.5% bar allows that one miss (5 of 8).
+while the tenant is healthy. The 83.3% bar allows that one miss (5 of 6).
 The two XQL rows are checked by Tier-2 verify
 (`POST /api/runs/{id}/verify`), which looks back one hour from when it runs:
-verify within the hour. verify sets only their KPI verdict, so they never raise Detection
-Accuracy, and a reconcile that finds no alert for them writes them missed.
-Detection Accuracy counts only alert-backed observations, so its ceiling is
-75% (6 of 8), reached only with the three BIOCs and CR-EDR-0023 installed.
+verify within the hour. verify sets only their KPI verdict, and a reconcile
+that finds no alert for them writes them missed. Detection Accuracy leaves
+those two rows out while no alert has matched them, so it is measured over
+the six alert-backed rows and reaches 100% only with the three BIOCs and
+CR-EDR-0023 installed.
 Dedup caveat: Local Analysis issues are deduplicated over one hour. Do not
 run this within an hour of any other execution of the same test ELF on the
 host. The cron job re-runs the ELF for 45 minutes, so a block-mode paired
