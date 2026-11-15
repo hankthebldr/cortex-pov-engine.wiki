@@ -46,7 +46,7 @@ closes. Each successful run shows:
 
 ### 1. EDR t0 — BYOVD sensor-tamper (wnbios.sys / WN_64.sys load + disabler.exe hook removal)
 
-`id: step-01` · identity `root` · [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) · platforms `windows`
+`id: step-01` · identity `root` · [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) · platforms `linux`
 
 ```bash
 echo '[MP-012][t0] BYOVD sensor-tamper — representing wnbios.sys / WN_64.sys driver load + disabler.exe EDR-hook removal';
@@ -64,7 +64,7 @@ echo '[*] XDR should record a signed-but-vulnerable driver load (t0) + hook-remo
 
 ### 2. NDR — Cobalt Strike beacon begins (same host, after t0)
 
-`id: step-02` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `windows` · descends from `step-01` via `endpoint_network_stitch`
+`id: step-02` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
 echo '[MP-012][C2] Cobalt Strike beacon SHAPE (watermark 1357776117) — loopback only; real C2 beamofthemoon.com is NEVER contacted';
@@ -81,7 +81,7 @@ echo '[*] NGFW should record repeating outbound sessions from this host after th
 
 ### 3. NDR — rclone(vmware.exe) SFTP bulk exfil (same host, after beacon)
 
-`id: step-03` · identity `svc-backup` · [`T1048`](https://attack.mitre.org/techniques/T1048/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1048`](https://attack.mitre.org/techniques/T1048/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[MP-012][exfil] rclone renamed vmware.exe SFTP egress SHAPE — loopback only; real endpoint 82.192.88.95 is NEVER contacted';
@@ -97,7 +97,7 @@ echo '[*] NGFW should record a sustained egress session (bulk bytes) from this h
 
 ### 4. ANALYTICS terminal — stitch one incident + measure tamper-to-exfil time (F6 KPI)
 
-`id: step-04` · identity `root` · [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) · platforms `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo '[MP-012][stitch] Correlation window opened at t0 — asserting ONE incident spans EDR + NDR and reports elapsed tamper-to-exfil time';

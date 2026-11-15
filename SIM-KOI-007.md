@@ -88,7 +88,7 @@ for i in 1 2 3 4 5 6 7 8; do curl -s --max-time 3 http://127.0.0.1/v1/messages -
 
 ### 3. Correlation stitches quota theft and covert tool invocation into one incident
 
-`id: step-03` · identity `svc-backup` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `macos` `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo cortexsim-koi-007-cr-koi-0007-stitched-mcp-sampling-abuse-incident

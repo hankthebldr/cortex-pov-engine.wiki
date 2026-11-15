@@ -206,10 +206,18 @@ sc.exe create $svc binPath= "cmd.exe /c whoami > C:\Users\Public\Music\cortexsim
 sc.exe start $svc
 Start-Sleep -Seconds 3
 sc.exe delete $svc
-$pw = 'Cx!' + [guid]::NewGuid().ToString('N').Substring(0,16)
+# 14 characters on purpose: net.exe asks (Y/N) about a longer password,
+# which hangs a non-interactive step. The group is resolved by its
+# well-known SID so a non-English OS works.
+$pw = 'Cx!' + [guid]::NewGuid().ToString('N').Substring(0, 9) + 'Q7'
+$admins = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value.Split('\')[-1]
 net.exe user cortexsim-mp030-adm $pw /add
-net.exe localgroup administrators cortexsim-mp030-adm /add
+net.exe localgroup $admins cortexsim-mp030-adm /add
 Get-Content 'C:\Users\Public\Music\cortexsim-mp030-system.txt' -ErrorAction SilentlyContinue
+# SIM-MP-030 is pull-only and the beacon never runs scenario cleanup, so
+# the new administrator is removed here, in the step that created it.
+net.exe user cortexsim-mp030-adm /delete
+$global:LASTEXITCODE = 0
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -246,6 +254,12 @@ New-Item -ItemType Directory -Force -Path $canary | Out-Null
 Get-ChildItem $canary -Filter *.txt | Rename-Item -NewName { $_.Name + '.PLAY' }
 Set-Content -Path (Join-Path $canary 'ReadMe.txt') -Value 'cortexsim-mp030 canary ransom-note stand-in'
 Get-ChildItem $canary | Measure-Object | Select-Object Count
+# Last Windows step of a pull-only chain: the beacon never runs scenario
+# cleanup, so the chain's own residue goes here — the canary, the staged
+# recon/system output, the KB0722.log stand-in, the transferred stand-ins.
+$t = if ($env:STAGE_HOST) { $env:STAGE_HOST } else { '127.0.0.1' }
+Remove-Item -Force -Recurse -ErrorAction SilentlyContinue -Path 'C:\Users\Public\Music\cortexsim-mp030*', "$env:SystemRoot\Temp\KB0722.log", "$env:TEMP\cortexsim-mp030*", "\\$t\C$\Users\Public\Music\cortexsim-mp030-*"
+Write-Output 'cortexsim-mp-030-chain-residue-removed'
 ```
 
 | Expected detection | Plane | Type | Card |

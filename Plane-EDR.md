@@ -4,20 +4,22 @@
 
 **Cortex engine:** Cortex XDR Agent
 
-**22 scenarios · 97 steps · 171 expected detections**
+**29 scenarios · 119 steps · 206 expected detections**
 
 | Detection type | Scenarios |
 |---|---:|
-| `XQL` | 22 |
-| `Correlation` | 17 |
-| `BIOC` | 14 |
-| `ABIOC` | 11 |
+| `XQL` | 28 |
+| `Correlation` | 21 |
+| `BIOC` | 16 |
+| `ABIOC` | 15 |
 | `IOC` | 8 |
+| `Prevention` | 1 |
 
 **MITRE tactics exercised**
 
 - `TA0002` Execution
 - `TA0003` Persistence
+- `TA0004` Privilege Escalation
 - `TA0005` Defense Evasion
 - `TA0006` Credential Access
 - `TA0007` Discovery
@@ -43,16 +45,23 @@
 | [[SIM-EDR-010]] | Hands-on-Keyboard Behavioral Anomaly — Automation Account (Cortex ABIOC) | [`T1059.004`](https://attack.mitre.org/techniques/T1059/004/) | 3 | ↓↑ |
 | [[SIM-EDR-011]] | Ransomware Pre-Encryption Behavioral Anomaly — Host File-I/O Baseline (Cortex ABIOC) | [`T1486`](https://attack.mitre.org/techniques/T1486/) | 4 | ↓↑ |
 | [[SIM-EDR-012]] | Collection and Data-Staging Behavioral Anomaly — Service Process (Cortex ABIOC) | [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) | 3 | ↓↑ |
-| [[SIM-EDR-013]] | UUID-String Shellcode Staging with Enum-Callback Fileless Execution (Bookworm / ToneShell) | [`T1620`](https://attack.mitre.org/techniques/T1620/) | 3 | ↓↑ |
+| [[SIM-EDR-013]] | UUID-String Shellcode Staging with Enum-Callback Fileless Execution (Bookworm / ToneShell) | [`T1620`](https://attack.mitre.org/techniques/T1620/) | 1 | ↓↑ |
 | [[SIM-EDR-014]] | ASPX Web Shell Reflectively Loads a Fileless .NET IIS Backdoor into w3wp.exe (Phantom Taurus NET-STAR) | [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) | 5 | ↓↑ |
 | [[SIM-EDR-015]] | Lateral Tool Transfer + Chisel Tunnel + PsExec Fan-Out (Muddled Libra Playbook) — First T1570 ABIOC | [`T1570`](https://attack.mitre.org/techniques/T1570/) | 4 | ↓↑ |
 | [[SIM-EDR-016]] | ClickFix Pastejacking: RunMRU -> explorer.exe-Parented Interpreter -> LOLBin Remote Fetch (First Endpoint User-Execution ABIOC) | [`T1204.004`](https://attack.mitre.org/techniques/T1204/004/) | 4 | ↓↑ |
-| [[SIM-EDR-017]] | ClickFix Interpreter-Depth Loader Chain: mshta -> extrac32 CAB Unpack -> Masqueraded Signed AutoIt3 (Lumma Stealer) | [`T1059.003`](https://attack.mitre.org/techniques/T1059/003/) | 4 | ↓↑ |
+| [[SIM-EDR-017]] | ClickFix Interpreter-Depth Loader Chain: mshta -> extrac32 CAB Unpack -> Masqueraded Signed AutoIt3 (Lumma Stealer) | [`T1059.003`](https://attack.mitre.org/techniques/T1059/003/) | 3 | ↓↑ |
 | [[SIM-EDR-018]] | AI SOC Summarization Accuracy & Latency — 72-Minute Identity-to-Exfil Narrative Reconstruction | [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) | 4 | ↓↑ |
 | [[SIM-EDR-019]] | Akira (Howling Scorpius) vCenter-to-ESXi Kill Chain — VMDK-Copy Offline Credential Theft to Akira_v2 Encryption | [`T1486`](https://attack.mitre.org/techniques/T1486/) | 7 | ↓↑ |
 | [[SIM-EDR-020]] | CL-UNK-1068 Web-Shell (w3wp) to python.exe DLL Side-Load In-Memory Mimikatz, SAM-Hive Theft and FRP Lateral Tunnel | [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) | 6 | ↓↑ |
-| [[SIM-EDR-021]] | The Gentlemen GentleKiller — ThrottleStop.sys BYOVD EDR-Kill Behavioral Anomaly (Cortex EDR ABIOC) | [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) | 7 | ↓↑ |
+| [[SIM-EDR-021]] | The Gentlemen GentleKiller — ThrottleStop.sys BYOVD EDR-Kill Behavioral Anomaly (Cortex EDR ABIOC) | [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) | 3 | ↓↑ |
 | [[SIM-EDR-022]] | Shelf-Staged Privilege-Escalation Enumeration Under a Service Identity | [`T1082`](https://attack.mitre.org/techniques/T1082/) | 5 | ↓↑ |
+| [[SIM-EDR-023]] | Linux Cron Foothold — WildFire Test ELF Dropper Re-Executed on a Schedule, Grouped Into One Case | [`T1053.003`](https://attack.mitre.org/techniques/T1053/003/) | 4 | ↓ |
+| [[SIM-EDR-024]] | Linux Identity Persistence — Sudo Backdoor Account, SSH Key and a Systemd Timer Re-Executing on a Schedule, Grouped Into One Case | [`T1053.006`](https://attack.mitre.org/techniques/T1053/006/) | 4 | ↓ |
+| [[SIM-EDR-025]] | Akira (Howling Scorpius) Linux-Host Kill Chain — Defense Evasion, Shadow/Key Theft, Staging and Real On-Host File Encryption | [`T1486`](https://attack.mitre.org/techniques/T1486/) | 6 | ↓↑ |
+| [[SIM-EDR-026]] | Linux crond Masquerade — the Shell Copied and Renamed to crond in a Scratch Directory, Then Run From That Path | [`T1036.004`](https://attack.mitre.org/techniques/T1036/004/) | 4 | ↓↑ |
+| [[SIM-EDR-027]] | Linux Archive-Then-SSH Exfiltration Attempt — Decoy Tree Archived With tar and gzip, Handed to scp and Piped to ssh at a .invalid Host (the transfer fails by design) | [`T1048`](https://attack.mitre.org/techniques/T1048/) | 5 | ↓↑ |
+| [[SIM-EDR-028]] | Linux Sudoedit Execution Burst — the CVE-2021-3156 Probe Form (sudoedit -s /) Run Sixty Times in About a Minute | [`T1068`](https://attack.mitre.org/techniques/T1068/) | 3 | ↓↑ |
+| [[SIM-EDR-029]] | sshpass Credential-Stuffing Burst Against an Unreachable Host — Six Real sshpass Runs Around the OpenSSH Client (-p and -f forms) at One .invalid Name | [`T1110.004`](https://attack.mitre.org/techniques/T1110/004/) | 3 | ↓↑ |
 
 `↓` pull (agent)  ·  `↑` push (bundle)
 

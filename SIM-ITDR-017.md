@@ -93,7 +93,7 @@ Certify.exe request /ca:CORP-CA /template:VulnUserTemplate /altname:administrato
 
 ### 3. CA issues certificate with requester != subject SAN mismatch (Security 4887)
 
-`id: step-03` · identity `svc-backup` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` `windows` · descends from `step-02` via `temporal`
+`id: step-03` · identity `svc-backup` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` · descends from `step-02` via `temporal`
 
 ```bash
 printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d requester=svc-backup subject/SAN=administrator@corp.local (requester!=subject)\n' | tee /tmp/cortexsim-itdr-017/4887-san-mismatch-issuance.marker; echo cortexsim-itdr-017-san-mismatch-issuance
@@ -151,7 +151,7 @@ Whisker.exe add /target:targetuser
 
 ### 6. Correlation-terminal — assert one stitched ITDR ESC1 incident with citable evidence
 
-`id: step-06` · identity `svc-backup` · [`T1078.002`](https://attack.mitre.org/techniques/T1078/002/) · platforms `linux` `windows` · descends from `step-05` via `shared_entity`
+`id: step-06` · identity `svc-backup` · [`T1078.002`](https://attack.mitre.org/techniques/T1078/002/) · platforms `linux` · descends from `step-05` via `shared_entity`
 
 ```bash
 echo '[SIM-ITDR-017] Polling XSIAM for the single stitched ESC1 incident'; sleep "${CORTEXSIM_STITCH_WAIT_SECONDS:-60}"; echo '[*] CR-ITDR-0017 should fuse LDAP recon + 4886/4887 SAN-mismatch issuance (requester=svc-backup) with the 4768 PKINIT as administrator@corp.local (joined on impersonated principal) and the optional 5136 shadow credential into ONE incident_id carrying the certificate serials, template and impersonated UPN'; echo cortexsim-itdr-017-cr-itdr-0017-single-incident-stitched

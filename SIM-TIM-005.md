@@ -53,7 +53,7 @@ echo '[SAFE-MODE] cortexsim-tim-005 arming rogue Authenticode thumbprint ab92f73
 
 ### 2. Signed-binary execution: the rogue-signed loader runs, carrying the fabricated thumbprint
 
-`id: step-02` · identity `svc-backup` · [`T1036.001`](https://attack.mitre.org/techniques/T1036/001/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1036.001`](https://attack.mitre.org/techniques/T1036/001/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo '[SAFE-MODE] cortexsim-tim-005 rogue-signer execution marker: MicrosoftUpdate.exe signed by rogue cert CN=justwatch.com issuer=WR3 (CA:TRUE, chain untrusted)' || true
@@ -66,7 +66,7 @@ echo '[SAFE-MODE] cortexsim-tim-005 rogue-signer execution marker: MicrosoftUpda
 
 ### 3. Outbound C2 session to the Vidar exfil IP on 443 (telemetry marker)
 
-`id: step-03` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `windows` `linux` · descends from `step-02` via `endpoint_network_stitch`
+`id: step-03` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-02` via `endpoint_network_stitch`
 
 ```bash
 echo '[SAFE-MODE] cortexsim-tim-005 outbound C2 session marker to 136.243.203.109:443 (Vidar exfil) — destination NOT contacted; telemetry-only' || true
@@ -78,7 +78,7 @@ echo '[SAFE-MODE] cortexsim-tim-005 outbound C2 session marker to 136.243.203.10
 
 ### 4. Correlation stitches the rogue-signer match and the C2 session into one incident
 
-`id: step-04` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `windows` · descends from `step-03` via `temporal`
+`id: step-04` · identity `svc-backup` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-03` via `temporal`
 
 ```bash
 echo '[SAFE-MODE] cortexsim-tim-005 correlation CR-TIM-0005 stitch marker: rogue-signer execution match + Vidar C2 session -> one malvertising-loader incident' || true

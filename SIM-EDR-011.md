@@ -88,7 +88,10 @@ rm -f /tmp/cortexsim_snapshot_baseline.img /tmp/cortexsim_backup_baseline.tar 2>
 **windows**
 
 ```bash
-vssadmin delete shadows /all /quiet; wbadmin delete catalog -quiet; bcdedit /set {default} recoveryenabled no
+vssadmin.exe list shadows
+vssadmin.exe delete shadows '/shadow={00000000-0000-0000-0000-000000000000}' /quiet
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-preenc-recovery-inhibition-issued'
 ```
 
 </details>

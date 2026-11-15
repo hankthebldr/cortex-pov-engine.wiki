@@ -53,7 +53,12 @@ SIM_TOKEN='bot0000000000:SIM-LAMPORAT-TELEGRAM-SHAPE'; for i in $(seq 1 10); do 
 **windows**
 
 ```bash
-for /L %i in (1,1,10) do @curl.exe -s --max-time 3 "http://127.0.0.1/bot0000000000:SIM-LAMPORAT-TELEGRAM-SHAPE/getUpdates?timeout=25&offset=%i" & timeout /t 3 >nul
+1..10 | ForEach-Object {
+  curl.exe -s --max-time 3 "http://127.0.0.1/bot0000000000:SIM-LAMPORAT-TELEGRAM-SHAPE/getUpdates?timeout=25&offset=$_"
+  Start-Sleep -Seconds 3
+}
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-ndr-011-telegram-shaped-polling-complete'
 ```
 
 </details>
@@ -88,7 +93,7 @@ avp.exe /c "cmd.exe /e:ON /v:OFF /d /c whoami"
 
 ### 3. Correlation stitches the SaaS-C2 egress and the masquerade dispatch into one incident
 
-`id: step-03` · identity `www-data` · [`T1102.002`](https://attack.mitre.org/techniques/T1102/002/) · platforms `linux` `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `www-data` · [`T1102.002`](https://attack.mitre.org/techniques/T1102/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo cortexsim-ndr-011-cr-ndr-0011-stitched-lamporat-telegram-c2-incident

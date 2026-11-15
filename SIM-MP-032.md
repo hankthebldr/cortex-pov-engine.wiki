@@ -51,6 +51,7 @@ is within the MTTD budget.
 `id: step-01` · identity `www-data` · [`T1190`](https://attack.mitre.org/techniques/T1190/) · platforms `linux`
 
 ```bash
+rm -rf /tmp/cortexsim-mp-032 && mkdir -m 700 /tmp/cortexsim-mp-032 || { echo "sandbox /tmp/cortexsim-mp-032 could not be created fresh: something else is at that path" >&2; exit 1; }
 mkdir -p /tmp/cortexsim-mp-032/bin /tmp/cortexsim-mp-032/stage
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 [ -x "$BSCC" ] || cp "$(command -v bash)" "$BSCC"
@@ -76,6 +77,7 @@ SCC
 `id: step-02` · identity `www-data` · [`T1071.004`](https://attack.mitre.org/techniques/T1071/004/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-032; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 "$BSCC" -s <<'SCC'
 # The report sends the labels to Burp-Collaborator/interactsh hosts; the lab sends them to a
@@ -99,6 +101,7 @@ SCC
 `id: step-03` · identity `www-data` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-032; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 mkdir -p /tmp/cortexsim-mp-032/appliance/db
 "$BSCC" -s <<'SCC'
@@ -134,6 +137,7 @@ SCC
 `id: step-04` · identity `www-data` · [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-032; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 mkdir -p /tmp/cortexsim-mp-032/appliance/www /tmp/cortexsim-mp-032/appliance/apache
 "$BSCC" -s <<'SCC'
@@ -169,6 +173,7 @@ SCC
 `id: step-05` · identity `www-data` · [`T1620`](https://attack.mitre.org/techniques/T1620/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-032; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 # Resolved at step level: a DNS-lookup line inside a heredoc is not S-25-exempt.
 dig +short aliyundunupdate.xyz @${LAB_RESOLVER:-127.0.0.53}
@@ -205,6 +210,7 @@ SCC
 `id: step-06` · identity `www-data` · [`T1219`](https://attack.mitre.org/techniques/T1219/) · platforms `linux` · descends from `step-05` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-032; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 "$BSCC" -s <<'SCC'
 cd /tmp/cortexsim-mp-032/stage
@@ -231,6 +237,7 @@ SCC
 `id: step-07` · identity `www-data` · [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) · platforms `linux` · descends from `step-06` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-032; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 BSCC=/tmp/cortexsim-mp-032/bin/bomgar-scc
 "$BSCC" -s <<'SCC'
 A=/tmp/cortexsim-mp-032/appliance

@@ -60,7 +60,7 @@ which field it is missing, so the finding is actionable rather than a score.
 
 ### 1. Trigger arm 1/3 (identity) — privileged principal signs in off its learned access baseline, expecting an autonomous account disable
 
-`id: step-01` · identity `www-data` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `windows` `macos`
+`id: step-01` · identity `www-data` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `macos`
 
 ```bash
 set -u
@@ -102,7 +102,7 @@ powershell.exe -NoProfile -Command "Write-Output 'cortexsim-apb001 SAFE-MODE: w3
 
 ### 3. Trigger arm 3/3 (cloud) — application access token used from an unseen calling location, expecting an autonomous token revocation
 
-`id: step-03` · identity `svc-backup` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` `macos` · descends from `step-01` via `temporal`
+`id: step-03` · identity `svc-backup` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `macos` · descends from `step-01` via `temporal`
 
 ```bash
 set -u
@@ -118,7 +118,7 @@ echo cortexsim-apb001-cloud-arm-emitted
 
 ### 4. Coverage guard — three structurally different autonomous action classes actually executed in this run
 
-`id: step-04` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 set -u
@@ -135,7 +135,7 @@ echo cortexsim-apb001-action-coverage-checked
 
 ### 5. TERMINAL AUDIT — every executed action reconstructs to triggering input, reasoning trace, policy decision, approver identity and an observable change
 
-`id: step-05` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `windows` · descends from `step-04` via `shared_entity`
+`id: step-05` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` · descends from `step-04` via `shared_entity`
 
 ```bash
 set -u

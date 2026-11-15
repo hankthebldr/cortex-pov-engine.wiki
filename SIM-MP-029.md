@@ -76,6 +76,21 @@ chmod +x "$D/run/$LURE"
 echo cortexsim-mp-029-lure-executed
 ```
 
+**windows**
+
+```bash
+$d = Join-Path $env:TEMP 'cortexsim-mp-029'
+$lure = 'Politsei- ja Piirivalveameti organisatsiooni struktuuri muudatused'
+New-Item -ItemType Directory -Force -Path "$d\stage" | Out-Null
+Copy-Item -Path "$env:WINDIR\System32\whoami.exe" -Destination "$d\stage\$lure.exe" -Force
+New-Item -ItemType File -Force -Path "$d\stage\pic1.png" | Out-Null
+Compress-Archive -Path "$d\stage\*" -DestinationPath "$d\$lure.zip" -Force
+Expand-Archive -Path "$d\$lure.zip" -DestinationPath "$d\run" -Force
+Start-Process -FilePath "$d\run\$lure.exe" -ArgumentList '/all' -WorkingDirectory "$d\run" -Wait -NoNewWindow
+$global:LASTEXITCODE = 0
+Write-Output cortexsim-mp-029-lure-executed
+```
+
 </details>
 
 | Expected detection | Plane | Type | Card |
@@ -109,6 +124,18 @@ pgrep -l -f 'SentinelUI|NortonSecurity|EPSecurityService' >> "$D/edr-check.txt" 
 cat /sys/class/graphics/fb0/virtual_size > "$D/res.txt" 2>/dev/null || true
 test -f "$D/pic1.png" && echo decoy-present > "$D/decoy.txt"
 echo cortexsim-mp-029-environment-checks-done
+```
+
+**windows**
+
+```bash
+$d = Join-Path $env:TEMP 'cortexsim-mp-029\run'
+foreach ($p in 'Avp','SentryEye','EPSecurityService','SentinelUI','NortonSecurity') { Get-Process -Name $p -ErrorAction SilentlyContinue | Out-Null }
+tasklist.exe /FI "IMAGENAME eq SentinelUI.exe" /NH | Out-File -FilePath "$d\edr-check.txt"
+Get-CimInstance -ClassName Win32_VideoController | Select-Object CurrentHorizontalResolution | Out-File -FilePath "$d\res.txt"
+Test-Path -Path "$d\pic1.png" | Out-File -FilePath "$d\decoy.txt"
+$global:LASTEXITCODE = 0
+Write-Output cortexsim-mp-029-environment-checks-done
 ```
 
 </details>
@@ -145,6 +172,19 @@ sha256sum "$D/Linux.bin" > "$D/stage.sha256"
 echo cortexsim-mp-029-stages-written
 ```
 
+**windows**
+
+```bash
+if (-not $env:STAGE_HOST) { $env:STAGE_HOST = '127.0.0.1' }
+$d = Join-Path $env:TEMP 'cortexsim-mp-029\run'
+$base = "http://$($env:STAGE_HOST)/padeqav/WordPress/refs/heads/master/wp-includes/images"
+foreach ($f in 'admin-bar-sprite.png','Windows.jpg') { try { Invoke-WebRequest -Uri "$base/$f" -OutFile (Join-Path $d $f) -UseBasicParsing -TimeoutSec 5 } catch { Set-Content -Path (Join-Path $d $f) -Value 'cortexsim-mp-029-stage-placeholder' } }
+Copy-Item -Path (Join-Path $d 'Windows.jpg') -Destination (Join-Path $d 'Windows.bin') -Force
+Get-FileHash -Algorithm SHA256 -Path (Join-Path $d 'Windows.bin') | Out-File -FilePath (Join-Path $d 'stage.sha256')
+$global:LASTEXITCODE = 0
+Write-Output cortexsim-mp-029-stages-written
+```
+
 </details>
 
 | Expected detection | Plane | Type | Card |
@@ -163,6 +203,9 @@ nslookup servgate.me $env:LAB_RESOLVER
 nslookup zamstats.me $env:LAB_RESOLVER
 $global:LASTEXITCODE = 0
 Write-Output cortexsim-mp-029-c2-domains-looked-up
+# Last Windows step: a pull run never executes scenario cleanup, so the
+# lure/stage directory steps 01-03 wrote is removed here.
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path (Join-Path $env:TEMP 'cortexsim-mp-029')
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -175,6 +218,21 @@ dig +short msonline.help @${LAB_RESOLVER:-127.0.0.53}
 dig +short servgate.me @${LAB_RESOLVER:-127.0.0.53}
 dig +short zamstats.me @${LAB_RESOLVER:-127.0.0.53}
 echo cortexsim-mp-029-c2-domains-looked-up
+```
+
+**windows**
+
+```bash
+if (-not $env:LAB_RESOLVER) { $env:LAB_RESOLVER = '127.0.0.1' }
+nslookup abwxjp5.me $env:LAB_RESOLVER
+nslookup msonline.help $env:LAB_RESOLVER
+nslookup servgate.me $env:LAB_RESOLVER
+nslookup zamstats.me $env:LAB_RESOLVER
+$global:LASTEXITCODE = 0
+Write-Output cortexsim-mp-029-c2-domains-looked-up
+# Last Windows step: a pull run never executes scenario cleanup, so the
+# lure/stage directory steps 01-03 wrote is removed here.
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path (Join-Path $env:TEMP 'cortexsim-mp-029')
 ```
 
 </details>
@@ -364,8 +422,8 @@ echo cortexsim-mp-029-c2-and-relay-emitted
 ## Cleanup
 
 ```bash
-command -v pwsh >/dev/null 2>&1 && pwsh -NoProfile -Command 'Remove-Item -Recurse -Force -Path (Join-Path $env:TEMP '\''cortexsim-mp-029'\'') -ErrorAction SilentlyContinue' || true
 rm -rf /tmp/cortexsim-mp-029 /tmp/mp-029-delivery.yml /tmp/mp-029-c2.yml
+cmd.exe /c if exist "%TEMP%\cortexsim-mp-029" rd /s /q "%TEMP%\cortexsim-mp-029"
 ```
 
 ---

@@ -41,32 +41,35 @@ does not assert they fire under SAFE-MODE. Every binary that does run is
 legitimate (tasklist, findstr, makecab, extrac32), so the proof is that
 behavioral-ML catches the chain a static per-binary BIOC would miss.
 
-## Steps (4)
+## Steps (3)
 
-### 1. mshta remote fetch of the loader stager (SAFE-MODE model + egress shape)
+### 1. mshta stager model + AV/EDR product discovery via tasklist piped to findstr (real benign LOLBins)
 
-`id: step-01` · identity `user` · [`T1218.014`](https://attack.mitre.org/techniques/T1218/014/) · platforms `windows`
+`id: step-01` · identity `user` · [`T1518.001`](https://attack.mitre.org/techniques/T1518/001/) · platforms `windows`
 
 ```bash
 $s = Join-Path $env:TEMP 'cortexsim-edr-017'
 New-Item -ItemType Directory -Force -Path $s | Out-Null
 Set-Content -Path (Join-Path $s 'SAFE-MODE-mshta-fetch.marker') -Value 'CortexSim SIM-EDR-017 SAFE-MODE marker: models mshta.exe proxying a remote fetch of an encoded PowerShell downloader (mshta hxxps://iplogger[.]co/xxxxx =+) that hands off to a cmd.exe loader. No fetch performed and mshta is not invoked.'
-$h = if ($env:CORTEXSIM_C2_HOST) { $env:CORTEXSIM_C2_HOST } else { '127.0.0.1' }
-try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri ("http://{0}/party" -f $h) | Out-Null } catch {}
+# The egress leg runs only against an operator-named lab host. It used to
+# default to 127.0.0.1 inside an empty catch {}: loopback never crosses
+# the NGFW and a failure read as success. A named host that does not
+# answer now fails the step.
+$h = $env:CORTEXSIM_C2_HOST
+if ($h) {
+  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri ("http://{0}/party" -f $h) -ErrorAction Stop | Out-Null }
+  catch { Write-Error ("stager egress to {0} failed: {1}" -f $h, $_.Exception.Message); exit 1 }
+  Write-Host ("cortexsim-edr-017-stager-egress-sent host={0}" -f $h)
+} else {
+  Write-Host 'cortexsim-edr-017 egress leg NOT exercised: CORTEXSIM_C2_HOST is unset (point it at a lab host whose name the NDR hunt matches, e.g. a sinkholed pub-<x>.r2.dev)'
+}
 Write-Host 'cortexsim-edr-017-mshta-fetch-modelled'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| Network-plane hunt surfaces the loader stager fetch (pub-*.r2.dev) and Lumma C2 egress (sumeriavgv[.]digital) — the modelled egress shape observable to the NGFW / NDR plane. | `NDR` | `XQL` | `TTP-2026-0129`<br/>`xql-loader-stager-fetch-and-lumma-c2-egress-on-the-network-plane` |
-
-### 2. AV/EDR product discovery via tasklist piped to findstr (real benign LOLBins)
-
-`id: step-02` · identity `user` · [`T1518.001`](https://attack.mitre.org/techniques/T1518/001/) · platforms `windows` · descends from `step-01` via `process_lineage`
-
-```bash
 cmd.exe /c "tasklist | findstr /I ""opssvc wrsa"""
 cmd.exe /c "tasklist | findstr /I ""bdservicehost SophosHealth AvastUI AVGUI nsWscSvc ekrn"""
+# findstr exits 1 on no match — the expected result on a clean host —
+# and fail-fast read that as a failed step, killing the rest of the
+# chain. The probe is the TTP; its exit code is not (SIM-MP-029 precedent).
+$global:LASTEXITCODE = 0
 Write-Host 'cortexsim-edr-017-av-edr-discovery-probe-complete'
 ```
 
@@ -75,13 +78,16 @@ Write-Host 'cortexsim-edr-017-av-edr-discovery-probe-complete'
 | The loader lineage runs tasklist piped to findstr filtering on security-product process names (opssvc/wrsa/SophosHealth/AvastUI/...) — auto-tuned ABIOC fires on the security-software-discovery intent inside a loader lineage. Every command is a legitimate admin tool. | `EDR` | `ABIOC` | `TTP-2026-0129`<br/>`abioc-av-and-edr-product-discovery-via-tasklist-piped-to-findstr-in-a-loader-lineage` |
 | Validation query confirms the tasklist/findstr security-product discovery command line surfaced in xdr_data within the run window. | `EDR` | `XQL` | `TTP-2026-0129`<br/>`xql-tasklist-to-findstr-security-product-discovery-command-line` |
 
-### 3. extrac32 CAB unpack (real benign) + masqueraded signed AutoIt3 (SAFE-MODE model)
+### 2. extrac32 CAB unpack (real benign) + masqueraded signed AutoIt3 (SAFE-MODE model)
 
-`id: step-03` · identity `user` · [`T1036.005`](https://attack.mitre.org/techniques/T1036/005/) · platforms `windows` · descends from `step-02` via `process_lineage`
+`id: step-02` · identity `user` · [`T1036.005`](https://attack.mitre.org/techniques/T1036/005/) · platforms `windows` · descends from `step-01` via `process_lineage`
 
 ```bash
 $s = Join-Path $env:TEMP 'cortexsim-edr-017'
-cmd.exe /c "md $s\386354" 2>$null
+# cmd redirects its own stderr: a PowerShell `2>$null` on a native command
+# turns stderr into a terminating error under Windows PowerShell 5.1 with
+# ErrorActionPreference=Stop (the push bundle's setting).
+cmd.exe /c "md $s\386354 2>nul"
 # REAL but BENIGN: author a local CAB then unpack it with extrac32 for
 # genuine unpack telemetry (extrac32 reads the archive by header, not
 # extension — exactly the tradecraft). No malicious archive is fetched.
@@ -99,9 +105,9 @@ Write-Host 'cortexsim-edr-017-extrac32-unpacked-benign-autoit3-modelled'
 |---|---|---|---|
 | Validation query confirms the REAL benign extrac32 unpack surfaced in xdr_data within the run window (the query's OR branch also covers the renamed signer=AutoIt, image!=autoit3.exe interpreter that a full detonation would add). | `EDR` | `XQL` | `TTP-2026-0129`<br/>`xql-extrac32-unpack-and-renamed-autoit3-interpreter-execution-surfaced` |
 
-### 4. Correlation stitches the loader chain into one Lumma-loader incident spanning EDR + NDR
+### 3. Correlation stitches the loader chain into one Lumma-loader incident spanning EDR + NDR
 
-`id: step-04` · identity `user` · [`T1059.003`](https://attack.mitre.org/techniques/T1059/003/) · platforms `windows` · descends from `step-03` via `endpoint_network_stitch`
+`id: step-03` · identity `user` · [`T1059.003`](https://attack.mitre.org/techniques/T1059/003/) · platforms `windows` · descends from `step-02` via `endpoint_network_stitch`
 
 ```bash
 Write-Host '[SIM-EDR-017] Stitch verification — allow the XSIAM correlation engine to converge'
@@ -109,6 +115,9 @@ $w = if ($env:CORTEXSIM_STITCH_WAIT_SECONDS) { [int]$env:CORTEXSIM_STITCH_WAIT_S
 Start-Sleep -Seconds $w
 Write-Host '[*] Expected: CR-EDR-0017 raises ONE incident whose causality chain spans EDR (LOLBin lineage) + NDR (stager/C2 egress)'
 Write-Host 'cortexsim-edr-017-cr-edr-0017-stitched-lumma-loader-incident'
+# Last step: a pull run never executes scenario cleanup, so the stage
+# directory steps 01-02 wrote is removed here.
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path (Join-Path $env:TEMP 'cortexsim-edr-017')
 ```
 
 | Expected detection | Plane | Type | Card |

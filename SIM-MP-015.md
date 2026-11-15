@@ -45,7 +45,7 @@ run batch).
 
 ### 1. Malicious signal 1/3 — impossible-travel privileged sign-in (two geographies, one window)
 
-`id: step-01` · identity `www-data` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` `linux` `macos`
+`id: step-01` · identity `www-data` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `macos`
 
 ```bash
 P="${COMPROMISED_PRINCIPAL:-jdoe-admin@corp.local}"; D=/tmp/cortexsim-mp015; mkdir -p "$D"
@@ -61,7 +61,7 @@ echo cortexsim-mp015-impossible-travel-signin-emitted
 
 ### 2. Malicious signal 2/3 — abnormal PowerShell chain from an Office parent
 
-`id: step-02` · identity `www-data` · [`T1059.001`](https://attack.mitre.org/techniques/T1059/001/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `www-data` · [`T1059.001`](https://attack.mitre.org/techniques/T1059/001/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 P="${COMPROMISED_PRINCIPAL:-jdoe-admin@corp.local}"; D=/tmp/cortexsim-mp015; mkdir -p "$D"
@@ -78,7 +78,7 @@ echo cortexsim-mp015-abnormal-powershell-chain-emitted
 
 ### 3. Malicious signal 3/3 — rapid privilege escalation within minutes of access
 
-`id: step-03` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` · descends from `step-02` via `process_lineage`
+`id: step-03` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
 P="${COMPROMISED_PRINCIPAL:-jdoe-admin@corp.local}"; D=/tmp/cortexsim-mp015; mkdir -p "$D"
@@ -96,7 +96,7 @@ echo cortexsim-mp015-rapid-privesc-emitted
 
 ### 4. Benign decoy singletons — cron backup, sanctioned admin PowerShell, authenticated scanner (must NOT be merged)
 
-`id: step-04` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `windows` · descends from `step-01` via `temporal`
+`id: step-04` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` · descends from `step-01` via `temporal`
 
 ```bash
 D=/tmp/cortexsim-mp015; mkdir -p "$D"
@@ -116,7 +116,7 @@ echo cortexsim-mp015-benign-decoys-emitted
 
 ### 5. Terminal stitch — assert one incident_id spans identity + endpoint, decoys deprioritized
 
-`id: step-05` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` `linux` · descends from `step-03` via `shared_entity`
+`id: step-05` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo '[MP-015] Terminal stitch — waiting for AI triage / correlation to converge';

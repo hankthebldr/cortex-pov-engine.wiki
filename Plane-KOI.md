@@ -4,14 +4,15 @@
 
 **Cortex engine:** Agentic endpoint / supply chain
 
-**9 scenarios · 33 steps · 56 expected detections**
+**12 scenarios · 53 steps · 77 expected detections**
 
 | Detection type | Scenarios |
 |---|---:|
-| `BIOC` | 9 |
-| `XQL` | 9 |
-| `Correlation` | 4 |
-| `ABIOC` | 3 |
+| `XQL` | 12 |
+| `BIOC` | 10 |
+| `Correlation` | 7 |
+| `ABIOC` | 5 |
+| `Prevention` | 1 |
 
 **MITRE tactics exercised**
 
@@ -31,6 +32,9 @@
 | [[SIM-KOI-007]] | MCP Sampling Abuse — Server-Initiated Inference for Quota Theft and Covert Tool Invocation | [`T1656`](https://attack.mitre.org/techniques/T1656/) | 3 | ↓↑ |
 | [[SIM-KOI-008]] | KOI — Shai-Hulud Self-Replicating npm Worm (preinstall hook → detached child → TruffleHog scrape → exfil → token republish → self-hosted-runner persistence) | [`T1195`](https://attack.mitre.org/techniques/T1195/) | 6 | ↓↑ |
 | [[SIM-KOI-009]] | KOI — GlassWorm Poisoned IDE Extension on a macOS Developer Endpoint (install → activation → Keychain → LaunchAgent → credential staging → send) | [`T1195`](https://attack.mitre.org/techniques/T1195/) | 6 | ↓↑ |
+| [[SIM-KOI-010]] | KOI — npm Supply-Chain Compromise on a Linux Developer Endpoint (phantom-squat install → preinstall lifecycle hook → node credential harvest → base64 stage → archive → dead-drop) | [`T1195`](https://attack.mitre.org/techniques/T1195/) | 7 | ↓↑ |
+| [[SIM-KOI-011]] | KOI — OpenClaw Marketplace Malicious Skill Dropper on a Linux Dev Endpoint (padded-README skill → base64 prerequisite decode → curl\|bash dropper → developer-credential theft → stage/archive → beacon) | [`T1195`](https://attack.mitre.org/techniques/T1195/) | 6 | ↓↑ |
+| [[SIM-KOI-012]] | KOI — Axios npm Supply Chain: plain-crypto-js Postinstall Dropper to a Python RAT on a Linux Dev Endpoint (string decode → /tmp/ld.py → rundir / runscript → peinject WildFire test ELF → kill) | [`T1195.001`](https://attack.mitre.org/techniques/T1195/001/) | 7 | ↓↑ |
 
 `↓` pull (agent)  ·  `↑` push (bundle)
 

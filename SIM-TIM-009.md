@@ -63,7 +63,7 @@ scenario has failed at its own premise.
 
 ### 1. Adversary develops capability — a phishing-kit builder staged on acquired infrastructure
 
-`id: step-01` · identity `container-runtime` · [`T1587.001`](https://attack.mitre.org/techniques/T1587/001/) · platforms `linux` `windows` `macos`
+`id: step-01` · identity `container-runtime` · [`T1587.001`](https://attack.mitre.org/techniques/T1587/001/) · platforms `linux` `macos`
 
 ```bash
 set -u
@@ -80,7 +80,7 @@ echo cortexsim-tim009-kit-staging-emitted
 
 ### 2. Adversary obtains capability — a commodity prompt-farm tool for lure mass-production
 
-`id: step-02` · identity `container-runtime` · [`T1588.002`](https://attack.mitre.org/techniques/T1588/002/) · platforms `linux` `windows` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `container-runtime` · [`T1588.002`](https://attack.mitre.org/techniques/T1588/002/) · platforms `linux` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 set -u
@@ -96,7 +96,7 @@ echo cortexsim-tim009-tool-obtained-emitted
 
 ### 3. Intel lands FIRST via TAXII — with a deliberate low-confidence control indicator in the same batch
 
-`id: step-03` · identity `container-runtime` · [`T1583.001`](https://attack.mitre.org/techniques/T1583/001/) · platforms `linux` `windows` `macos` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `container-runtime` · [`T1583.001`](https://attack.mitre.org/techniques/T1583/001/) · platforms `linux` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 set -u
@@ -144,7 +144,7 @@ powershell.exe -NoProfile -Command "Write-Output 'cortexsim-tim009 SAFE-MODE: fi
 
 ### 5. TERMINAL — sequencing asserted numerically, attribution attached, retro-hunt reported
 
-`id: step-05` · identity `root` · [`T1587.001`](https://attack.mitre.org/techniques/T1587/001/) · platforms `linux` `windows` `macos` · descends from `step-04` via `shared_entity`
+`id: step-05` · identity `root` · [`T1587.001`](https://attack.mitre.org/techniques/T1587/001/) · platforms `linux` `macos` · descends from `step-04` via `shared_entity`
 
 ```bash
 set -u

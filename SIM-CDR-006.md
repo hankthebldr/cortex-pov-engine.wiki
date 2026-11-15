@@ -40,12 +40,37 @@ focused systemd variant distinct from the multi-mechanism SIM-EDR-003.
 `id: step-01` · identity `root` · [`T1543.002`](https://attack.mitre.org/techniques/T1543/002/) · platforms `linux` `container`
 
 ```bash
-# SAFE-MODE: ExecStart references an inert marker, no payload runs.
+set -eu
+# SAFE-MODE: ExecStart runs an inert marker that only sleeps; no payload runs.
+N=/tmp/.cortexsim-node
+# A unit or watchdog left by an earlier run must not fire while $N is
+# replaced: stop and disable the unit and drop the watchdog first.
+systemctl disable --now cortexsim-node.service >/dev/null 2>&1 || true
+if crontab -l 2>/dev/null | grep -q cortexsim-node.service; then
+  crontab -l 2>/dev/null | grep -v cortexsim-node.service | crontab -
+fi
+rm -rf "$N"
+mkdir -m 700 "$N"
+expr "$(date +%s)" + 2700 > "$N/expires-at"
+cat > "$N/.cortexsim_node_beacon" <<'EOF'
+#!/bin/sh
+# CortexSim SIM-CDR-006 SAFE-MODE marker: no network, no payload; it sleeps.
+# 45 minutes after install it drops the cron watchdog and disables its unit.
+N=/tmp/.cortexsim-node
+if [ "$(date +%s)" -ge "$(cat "$N/expires-at" 2>/dev/null || echo 0)" ]; then
+  crontab -l 2>/dev/null | grep -v cortexsim-node.service | crontab - 2>/dev/null || true
+  systemctl disable --now cortexsim-node.service >/dev/null 2>&1 || true
+  exit 0
+fi
+exec sleep 300
+EOF
+chmod 700 "$N/.cortexsim_node_beacon"
 cat > /etc/systemd/system/cortexsim-node.service <<'EOF'
 [Unit]
 Description=cortexsim node beacon (SAFE-MODE)
 [Service]
-ExecStart=/tmp/.cortexsim_node_beacon
+# Runs only while /tmp/.cortexsim-node is root's own 0700 directory; otherwise it disables itself
+ExecStart=/bin/sh -c '[ "$$(stat -c %%F:%%u:%%a /tmp/.cortexsim-node 2>/dev/null)" = "directory:0:700" ] && /bin/sh /tmp/.cortexsim-node/.cortexsim_node_beacon || systemctl disable --now cortexsim-node.service'
 Restart=always
 RestartSec=10
 [Install]
@@ -82,9 +107,12 @@ systemctl enable --now cortexsim-node.service 2>/dev/null || true
 `id: step-03` · identity `root` · [`T1053.003`](https://attack.mitre.org/techniques/T1053/003/) · platforms `linux` `container` · descends from `step-02` via `process_lineage`
 
 ```bash
+N=/tmp/.cortexsim-node
+[ "$(stat -c %F:%u:%a "$N" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $N is missing or not ours: step-01 did not complete" >&2; exit 1; }
 # Self-healing cron watchdog that re-installs/re-enables the unit after
-# eviction — defeats a single cleanup.
-(crontab -l 2>/dev/null; echo '*/10 * * * * systemctl is-enabled cortexsim-node.service || systemctl enable --now cortexsim-node.service') | crontab -
+# eviction — defeats a single cleanup. It does so only while the marker's
+# directory is root's own 0700 directory, and otherwise removes itself.
+(crontab -l 2>/dev/null; printf '%s\n' '*/10 * * * * if [ "$(stat -c \%F:\%u:\%a /tmp/.cortexsim-node 2>/dev/null)" = "directory:0:700" ]; then systemctl is-enabled cortexsim-node.service || systemctl enable --now cortexsim-node.service; else crontab -l | grep -v cortexsim-node.service | crontab -; fi') | crontab -
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -100,6 +128,7 @@ systemctl disable --now cortexsim-node.service 2>/dev/null || true
 rm -f /etc/systemd/system/cortexsim-node.service
 systemctl daemon-reload 2>/dev/null || true
 crontab -l 2>/dev/null | grep -v cortexsim-node.service | crontab - 2>/dev/null || true
+rm -rf /tmp/.cortexsim-node
 echo '[CortexSim] SIM-CDR-006 cleanup complete — unit disabled+removed, cron watchdog stripped, daemon reloaded'
 ```
 

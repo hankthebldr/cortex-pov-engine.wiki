@@ -68,7 +68,25 @@ echo '[*] XDR should record a /proc/*/mem read by the scanner-owned child (share
 **windows**
 
 ```bash
-rundll32.exe C:\Windows\System32\comsvcs.dll MiniDump <RunnerWorkerPID> C:\Windows\Temp\rw.dmp full
+$p = Get-Process -Name Runner.Worker -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $p) { Write-Error 'no Runner.Worker process on this host: step-02 needs an Actions runner job in flight, so it did not run'; exit 1 }
+$dmp = Join-Path $env:SystemRoot 'Temp\cortexsim-mp018-rw.dmp'
+Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $dmp
+$rd = Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" -ArgumentList ('{0}\System32\comsvcs.dll, MiniDump {1} {2} full' -f $env:SystemRoot, $p.Id, $dmp) -NoNewWindow -Wait -PassThru
+$len = -1
+for ($i = 0; $i -lt 30; $i++) {
+  if (Test-Path -LiteralPath $dmp) {
+    $now = (Get-Item -LiteralPath $dmp).Length
+    if ($now -gt 0 -and $now -eq $len) { break }
+    $len = $now
+  } elseif ($i -ge 4) { break }
+  Start-Sleep -Milliseconds 500
+}
+Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $dmp
+if (Test-Path -LiteralPath $dmp) { Write-Error "could not delete $dmp, which holds Runner.Worker memory (CI secrets): remove it by hand"; exit 1 }
+if ($len -le 0) { Write-Error ('comsvcs MiniDump left no dump after rundll32 exited (exit code {0}). This step cannot tell why: an endpoint-agent block and a host that is not elevated look the same from here' -f $rd.ExitCode); exit 1 }
+$global:LASTEXITCODE = 0
+Write-Output "cortexsim-mp018-runner-worker-minidump-written-and-deleted bytes=$len"
 ```
 
 </details>

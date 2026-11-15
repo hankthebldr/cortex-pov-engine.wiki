@@ -66,7 +66,7 @@ Two controls decide whether the result means anything:
 
 ### 1. Trusted access — the consented integration presents its app-only token (no new consent, no interactive sign-in)
 
-`id: step-01` · identity `www-data` · [`T1199`](https://attack.mitre.org/techniques/T1199/) · platforms `linux` `windows` `macos`
+`id: step-01` · identity `www-data` · [`T1199`](https://attack.mitre.org/techniques/T1199/) · platforms `linux` `macos`
 
 ```bash
 set -u
@@ -84,7 +84,7 @@ echo cortexsim-cloud010-app-only-token-presented
 
 ### 2. Call-rate and scope-usage deviation — the integration exercises scopes consented long ago and never used
 
-`id: step-02` · identity `www-data` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `www-data` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 set -u
@@ -107,7 +107,7 @@ echo cortexsim-cloud010-call-rate-and-scope-deviation-emitted
 
 ### 3. Object-class novelty — the integration reads record types it has never touched in its operating history
 
-`id: step-03` · identity `www-data` · [`T1114.002`](https://attack.mitre.org/techniques/T1114/002/) · platforms `linux` `windows` `macos` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `www-data` · [`T1114.002`](https://attack.mitre.org/techniques/T1114/002/) · platforms `linux` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 set -u
@@ -126,7 +126,7 @@ echo cortexsim-cloud010-object-class-novelty-emitted
 
 ### 4. Exfiltration — integration egress to a destination outside its publisher's declared endpoints
 
-`id: step-04` · identity `svc-backup` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `windows` `macos` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `svc-backup` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `macos` · descends from `step-03` via `shared_entity`
 
 ```bash
 set -u
@@ -143,7 +143,7 @@ echo cortexsim-cloud010-non-publisher-egress-emitted
 
 ### 5. BLAST-RADIUS CONTROL — a peer integration with comparable scopes behaves normally and must NOT be swept in
 
-`id: step-05` · identity `www-data` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` `macos` · descends from `step-01` via `temporal`
+`id: step-05` · identity `www-data` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `macos` · descends from `step-01` via `temporal`
 
 ```bash
 set -u
@@ -159,7 +159,7 @@ echo cortexsim-cloud010-peer-integration-control-emitted
 
 ### 6. TERMINAL — one trusted-relationship incident attributed to the integration identity, both controls asserted
 
-`id: step-06` · identity `root` · [`T1199`](https://attack.mitre.org/techniques/T1199/) · platforms `linux` `windows` `macos` · descends from `step-04` via `shared_entity`
+`id: step-06` · identity `root` · [`T1199`](https://attack.mitre.org/techniques/T1199/) · platforms `linux` `macos` · descends from `step-04` via `shared_entity`
 
 ```bash
 set -u

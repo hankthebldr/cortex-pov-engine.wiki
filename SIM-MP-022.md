@@ -83,7 +83,7 @@ powershell.exe -NoProfile -Command "'finance-archive','hr-records','legal-hold',
 
 ### 2. Mass staging — bulk read across the enumerated shares into one local staging path (no rename, no encryption)
 
-`id: step-02` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `windows` `linux` · descends from `step-01` via `process_lineage`
+`id: step-02` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
 set -u
@@ -104,7 +104,7 @@ echo "cortexsim-mp022-mass-staging-emitted files=40"
 
 ### 3. Chunked egress deliberately held below the per-session volume alert floor
 
-`id: step-03` · identity `svc-backup` · [`T1030`](https://attack.mitre.org/techniques/T1030/) · platforms `windows` `linux` · descends from `step-02` via `endpoint_network_stitch`
+`id: step-03` · identity `svc-backup` · [`T1030`](https://attack.mitre.org/techniques/T1030/) · platforms `linux` · descends from `step-02` via `endpoint_network_stitch`
 
 ```bash
 set -u
@@ -127,7 +127,7 @@ echo "cortexsim-mp022-chunked-egress-emitted sessions=8 chunk_bytes=$CHUNK"
 
 ### 4. BENIGN COMPARISON ARM — legitimate quarterly archive job with the same bulk-read / compress / upload I/O shape
 
-`id: step-04` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `linux` `windows` · descends from `step-01` via `temporal`
+`id: step-04` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `linux` · descends from `step-01` via `temporal`
 
 ```bash
 set -u
@@ -150,7 +150,7 @@ echo cortexsim-mp022-benign-archive-arm-emitted
 
 ### 5. Ransom note written to the staged share set — no rename, no extension change, no encryption
 
-`id: step-05` · identity `svc-backup` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `windows` `linux` · descends from `step-03` via `process_lineage`
+`id: step-05` · identity `svc-backup` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
 set -u
@@ -166,7 +166,7 @@ echo cortexsim-mp022-ransom-note-written
 
 ### 6. TERMINAL — one extortion incident with the negative control asserted: no encryption event anywhere in the run
 
-`id: step-06` · identity `root` · [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) · platforms `windows` `linux` · descends from `step-05` via `exploit_impact`
+`id: step-06` · identity `root` · [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) · platforms `linux` · descends from `step-05` via `exploit_impact`
 
 ```bash
 set -u

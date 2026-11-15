@@ -7,7 +7,7 @@
 | **Plane** | [[Plane-EDR\|EDR]] — Cortex XDR Agent |
 | **Status** | `active` |
 | **Version** | `1.0` |
-| **Detection types** | `BIOC` · `ABIOC` · `XQL` · `Correlation` |
+| **Detection types** | `BIOC` · `XQL` |
 | **MITRE tactic** | `TA0005` Defense Evasion |
 | **Primary technique** | [`T1562.001` Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/) |
 | **Additional techniques** | [`T1543.003` Create or Modify System Process: Windows Service](https://attack.mitre.org/techniques/T1543/003/), [`T1068` Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068/), [`T1053.005` Scheduled Task/Job: Scheduled Task](https://attack.mitre.org/techniques/T1053/005/), [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/), [`T1571` Non-Standard Port](https://attack.mitre.org/techniques/T1571/), [`T1490` Inhibit System Recovery](https://attack.mitre.org/techniques/T1490/), [`T1485` Data Destruction](https://attack.mitre.org/techniques/T1485/) |
@@ -38,97 +38,75 @@ task -> recon + C2 -> shadow-copy deletion into a single incident. The incident'
 ordered evidence graph — registry ImagePath write, signed-driver load, telemetry
 gap, _gentlemen task, scanner + beacon, vssadmin/wmic deletion — is exported
 verbatim as the POV's citable forensic packet.
+In THIS lab only the registry ImagePath write, the _gentlemen task and the
+vssadmin command line are executed (and scored); the driver load, telemetry
+gap and scanner + beacon burst are narrated, so their ABIOCs and CR-EDR-0021
+are not declared and cannot be claimed from a lab run.
 
-## Steps (7)
+## Steps (3)
 
 ### 1. Register a kernel-driver service / registry ImagePath for the signed-vulnerable ThrottleStop.sys
 
 `id: step-01` · identity `administrator` · [`T1543.003`](https://attack.mitre.org/techniques/T1543/003/) · platforms `windows`
 
 ```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-021'; New-Item -ItemType Directory -Force -Path $stage | Out-Null; Set-Content -Path (Join-Path $stage 'SAFE-MODE-throttlestop-driver-service.marker') -Value 'CortexSim SIM-EDR-021 SAFE-MODE marker: models a kernel-driver service and registry ImagePath created for the signed-but-vulnerable ThrottleStop.sys (CVE-2025-7771). No driver is registered or loaded.'; Write-Host 'cortexsim-edr-021-driver-service-created'
+$svc = 'cortexsim-edr021'
+# A path no file is ever written to (the cortexsim-edr021 directory does
+# not exist): only the registry ImagePath carries it.
+$sys = Join-Path $env:SystemRoot 'System32\drivers\cortexsim-edr021\ThrottleStop.sys'
+sc.exe create $svc type= kernel start= demand binPath= $sys DisplayName= 'CortexSim EDR-021 BYOVD stand-in (never started)'
+$rc = $LASTEXITCODE
+sc.exe qc $svc
+sc.exe delete $svc
+if ($rc -ne 0) { Write-Error "sc.exe create exited $rc"; exit $rc }
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr-021-driver-service-created-and-deleted'
+Write-Output 'SAFE-MODE: the ThrottleStop.sys (CVE-2025-7771) load and the sensor telemetry gap that follows are narrated only; no driver is loaded and the Cortex agent is untouched.'
 ```
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
 | A kernel-driver service registry ImagePath is written pointing at ThrottleStop.sys — the earliest citable forensic artifact of the BYOVD chain, before the driver is loaded. | `EDR` | `BIOC` | `TTP-2026-0144`<br/>`bioc-gentlekiller-vulnerable-driver-service-created-throttlestop-sys-byovd` |
 
-### 2. Load the signed-but-vulnerable ThrottleStop.sys driver into the kernel (BYOVD)
+### 2. Create a _gentlemen*-named scheduled task for persistence on the blinded host
 
-`id: step-02` · identity `administrator` · [`T1068`](https://attack.mitre.org/techniques/T1068/) · platforms `windows` · descends from `step-01` via `process_lineage`
-
-```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-021'; Set-Content -Path (Join-Path $stage 'SAFE-MODE-byovd-driver-load.marker') -Value 'CortexSim SIM-EDR-021 SAFE-MODE marker: models loading the signed vulnerable ThrottleStop.sys into the kernel for an arbitrary read/write primitive. Telemetry-shape marker only; no driver is loaded.'; Write-Host 'cortexsim-edr-021-vulnerable-driver-loaded'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| The signed but vulnerable OEM driver ThrottleStop.sys (CVE-2025-7771) — validly code-signed, so no known-bad-hash IOC applies — is loaded by a non-standard loader on a host whose learned driver-load baseline never carried it. The terminal auto-tuned ABIOC fires on the deviation and anchors it to the driver-service-create -> vulnerable-driver-load -> sensor-telemetry-loss causality chain. | `EDR` | `ABIOC` | `TTP-2026-0144`<br/>`abioc-byovd-edr-kill-behavioral-anomaly-anomalous-signed-vulnerable-driver-load-gentlekiller` |
-
-### 3. Sensor telemetry gap — the t0 tamper immediately follows the driver load
-
-`id: step-03` · identity `administrator` · [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) · platforms `windows` · descends from `step-02` via `temporal`
+`id: step-02` · identity `administrator` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `windows` · descends from `step-01` via `process_lineage`
 
 ```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-021'; Set-Content -Path (Join-Path $stage 'SAFE-MODE-sensor-telemetry-gap.marker') -Value 'CortexSim SIM-EDR-021 SAFE-MODE marker: models the EDR sensor telemetry gap that follows the BYOVD load (t0 tamper). The Cortex agent is untouched.'; Write-Host 'cortexsim-edr-021-sensor-telemetry-gap-modeled'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| Validation query confirms the ThrottleStop.sys driver load is observable in xdr_data within the run window — the load that immediately precedes the sensor-telemetry gap. | `EDR` | `XQL` | `TTP-2026-0144`<br/>`xql-gentlekiller-vulnerable-driver-load-preceding-edr-telemetry-loss` |
-
-### 4. Create a _gentlemen*-named scheduled task for persistence on the blinded host
-
-`id: step-04` · identity `administrator` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `windows` · descends from `step-03` via `process_lineage`
-
-```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-021'; Set-Content -Path (Join-Path $stage 'SAFE-MODE-gentlemen-scheduled-task.marker') -Value 'CortexSim SIM-EDR-021 SAFE-MODE marker: models a scheduled task created with the _gentlemen naming convention (schtasks /create). No task is registered.'; Write-Host 'cortexsim-edr-021-gentlemen-scheduled-task-modeled'
+$tn = '_gentlemen-cortexsim'
+$tr = Join-Path $env:SystemRoot 'System32\whoami.exe'
+schtasks.exe /create /tn $tn /tr $tr /sc minute /mo 60 /f
+$rc = $LASTEXITCODE
+schtasks.exe /delete /tn $tn /f
+if ($rc -ne 0) { Write-Error "schtasks /create exited $rc"; exit $rc }
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr-021-gentlemen-scheduled-task-created-and-deleted'
 ```
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
 | Hunt query surfaces scheduled-task creation matching the actor's _gentlemen* naming convention in xdr_data. | `EDR` | `XQL` | `TTP-2026-0144`<br/>`xql-gentlekiller-named-scheduled-task-creation-gentlemen-pattern` |
 
-### 5. Advanced IP Scanner internal recon and SystemBC C2 beacon over a non-standard port
+### 3. Delete Volume Shadow Copies via vssadmin/wmic to inhibit recovery
 
-`id: step-05` · identity `administrator` · [`T1046`](https://attack.mitre.org/techniques/T1046/) · platforms `windows` · descends from `step-04` via `endpoint_network_stitch`
-
-```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-021'; Set-Content -Path (Join-Path $stage 'SAFE-MODE-recon-and-systembc-c2.marker') -Value ('CortexSim SIM-EDR-021 SAFE-MODE marker: models Advanced IP Scanner internal sweeps and a SystemBC beacon to {0} on a non-standard port. No packet is sent.' -f $env:STAGE_HOST); Write-Host 'cortexsim-edr-021-recon-and-systembc-c2-modeled'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| After the telemetry gap, the blinded host produces a rapid out-of-baseline burst — Advanced IP Scanner recon plus a non-standard-port SystemBC beacon — whose breadth and cadence exceed the learned per-host profile. The auto-tuned ABIOC fires on the deviation, anchored to the causality process spawned after the BYOVD tamper. No single tool is a known-bad IOC. | `EDR` | `ABIOC` | `TTP-2026-0144`<br/>`abioc-post-byovd-hands-on-keyboard-burst-on-a-blinded-host-recon-and-systembc-c2` |
-
-### 6. Delete Volume Shadow Copies via vssadmin/wmic to inhibit recovery
-
-`id: step-06` · identity `administrator` · [`T1490`](https://attack.mitre.org/techniques/T1490/) · platforms `windows` · descends from `step-05` via `process_lineage`
+`id: step-03` · identity `administrator` · [`T1490`](https://attack.mitre.org/techniques/T1490/) · platforms `windows` · descends from `step-02` via `process_lineage`
 
 ```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-021'; Set-Content -Path (Join-Path $stage 'SAFE-MODE-shadow-copy-deletion.marker') -Value 'CortexSim SIM-EDR-021 SAFE-MODE marker: models vssadmin/wmic Volume Shadow Copy deletion (delete shadows) ahead of encryption. No shadow copies are deleted.'; Write-Host 'cortexsim-edr-021-shadow-copy-deletion-modeled'
+Write-Output 'SAFE-MODE: the Advanced IP Scanner sweep and SystemBC beacon that precede impact are narrated only; no packet is sent.'
+vssadmin.exe delete shadows '/shadow={00000000-0000-0000-0000-000000000000}' /quiet
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr-021-shadow-copy-delete-issued-against-nil-id'
 ```
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
 | vssadmin/wmic delete or resize Volume Shadow Copies — the destructive impact stage that follows recon and C2 in The Gentlemen chain, a high-fidelity citable artifact for the POV report. | `EDR` | `BIOC` | `TTP-2026-0144`<br/>`bioc-volume-shadow-copy-deletion-via-vssadmin-wmic-pre-encryption` |
 
-### 7. Correlation stitches the full BYOVD ransomware chain into one incident
-
-`id: step-07` · identity `administrator` · [`T1485`](https://attack.mitre.org/techniques/T1485/) · platforms `windows` · descends from `step-06` via `shared_entity`
-
-```bash
-Write-Host 'cortexsim-edr-021-cr-edr-0021-stitched-gentlemen-byovd-incident'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| Correlation rule fuses the driver-service-create BIOC, the terminal BYOVD driver-load ABIOC, the post-tamper burst ABIOC, and the shadow-copy-deletion BIOC on the same host into a single Gentlemen-BYOVD-ransomware incident whose ordered evidence graph is exported as the POV forensic packet. | `EDR` | `Correlation` | `TTP-2026-0144`<br/>`CR-EDR-0021` |
-
 ## Cleanup
 
 ```bash
-Remove-Item -Recurse -Force (Join-Path $env:TEMP 'cortexsim-edr-021') -ErrorAction SilentlyContinue
+cmd.exe /c sc.exe delete cortexsim-edr021
+schtasks.exe /delete /tn _gentlemen-cortexsim /f
 Write-Host 'cortexsim-edr-021-cleanup-complete'
 ```
 

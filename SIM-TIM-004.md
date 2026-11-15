@@ -73,7 +73,15 @@ echo 'cortexsim-tim-004-first-armed-cert-handshake-observed'
 **windows**
 
 ```bash
-$h="tu-node-a.cortexsim-tim.internal"; try { $c=[Net.Sockets.TcpClient]::new($h,443); $s=[Net.Security.SslStream]::new($c.GetStream(),$false,({$true})); $s.AuthenticateAsClient($h); $s.RemoteCertificate.GetCertHashString() } catch { $_ }
+$h = 'tu-node-a.cortexsim-tim.internal'
+try {
+  $c = [Net.Sockets.TcpClient]::new($h, 443)
+  $s = [Net.Security.SslStream]::new($c.GetStream(), $false, ({ $true }))
+  $s.AuthenticateAsClient($h)
+  Write-Output $s.RemoteCertificate.GetCertHashString()
+  $s.Dispose()
+  $c.Dispose()
+} catch { Write-Error ("TLS fingerprint probe of {0}:443 failed: {1}" -f $h, $_.Exception.Message); exit 1 }
 ```
 
 </details>

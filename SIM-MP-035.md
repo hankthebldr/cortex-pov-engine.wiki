@@ -50,6 +50,7 @@ within the MTTD budget.
 `id: step-01` · identity `www-data` · [`T1595.002`](https://attack.mitre.org/techniques/T1595/002/) · platforms `linux`
 
 ```bash
+rm -rf /tmp/cortexsim-mp-035 && mkdir -m 700 /tmp/cortexsim-mp-035 || { echo "sandbox /tmp/cortexsim-mp-035 could not be created fresh: something else is at that path" >&2; exit 1; }
 mkdir -p /tmp/cortexsim-mp-035/recon /tmp/cortexsim-mp-035/tools
 cat > /tmp/cortexsim-mp-035/tools/wp_recon.py <<'PY'
 # Stand-in for the Hermes-generated recon script; every request goes to the lab stage host.
@@ -87,6 +88,7 @@ STAGE_HOST="${STAGE_HOST:-127.0.0.1}" python3 /tmp/cortexsim-mp-035/tools/wp_rec
 `id: step-02` · identity `www-data` · [`T1110.001`](https://attack.mitre.org/techniques/T1110/001/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-035; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 mkdir -p /tmp/cortexsim-mp-035/brute
 cat > /tmp/cortexsim-mp-035/tools/wp_brute.py <<'PY'
 # Stand-in for the generated tool (report: 117 users x 28 passwords); capped at 60 attempts.
@@ -171,6 +173,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-035-ngfw-proxy.yml --live
 `id: step-04` · identity `www-data` · [`T1213`](https://attack.mitre.org/techniques/T1213/) · platforms `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-035; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 mkdir -p /tmp/cortexsim-mp-035/dump
 cat > /tmp/cortexsim-mp-035/tools/mongo_exfil.py <<'PY'
 # Stand-in for the generated exfiltration tool; it talks only to the lab stage host and writes
@@ -216,6 +219,7 @@ STAGE_HOST="${STAGE_HOST:-127.0.0.1}" python3 /tmp/cortexsim-mp-035/tools/mongo_
 `id: step-05` · identity `www-data` · [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+D=/tmp/cortexsim-mp-035; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }
 mkdir -p /tmp/cortexsim-mp-035/exfil
 python3 - <<'PY'
 import subprocess

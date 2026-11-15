@@ -41,7 +41,7 @@ the chain's signals folded into that one incident (target ≥ 80%).
 
 ### 1. roadtx acquires OAuth tokens from Entra ID using phished/sprayed credentials (programmatic sign-in)
 
-`id: step-01` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `windows`
+`id: step-01` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux`
 
 ```bash
 MARK=/tmp/cortexsim-itdr-014
@@ -55,7 +55,7 @@ echo "[CortexSim] SAFE-MODE stage-1: roadtx programmatic sign-in as ada.lovelace
 
 ### 2. roadtx registers a rogue device against the Azure Device Registration Service to mint a PRT
 
-`id: step-02` · identity `container-runtime` · [`T1098.005`](https://attack.mitre.org/techniques/T1098/005/) · platforms `linux` `windows` · descends from `step-01` via `exposure_exploit`
+`id: step-02` · identity `container-runtime` · [`T1098.005`](https://attack.mitre.org/techniques/T1098/005/) · platforms `linux` · descends from `step-01` via `exposure_exploit`
 
 ```bash
 MARK=/tmp/cortexsim-itdr-014
@@ -68,7 +68,7 @@ printf 'SAFE-MODE stage-2 DRS device register name=%s os=10.0.19041.928\n' "DESK
 
 ### 3. roadtx reuses the PRT to silently mint access tokens (MFA satisfied by the refresh token)
 
-`id: step-03` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 MARK=/tmp/cortexsim-itdr-014
@@ -104,7 +104,7 @@ roadrecon.exe dump  # roadtx (CGO) -> roadrecon child on Windows
 
 ### 5. roadrecon bulk-enumerates Microsoft Graph and the chain is stitched into one incident
 
-`id: step-05` · identity `container-runtime` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `linux` `windows` · descends from `step-04` via `endpoint_network_stitch`
+`id: step-05` · identity `container-runtime` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `linux` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
 MARK=/tmp/cortexsim-itdr-014

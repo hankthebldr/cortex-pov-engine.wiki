@@ -46,7 +46,7 @@ reconstructs. Over a 5-run batch, ≥ 80 % must produce one stitched incident_id
 
 ### 1. EDR — w3wp.exe IIS worker runs NET-STAR in-memory backdoor child
 
-`id: step-01` · identity `www-data` · [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) · platforms `windows`
+`id: step-01` · identity `www-data` · [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) · platforms `linux`
 
 ```bash
 WORK="${WORK_DIR:-/tmp/cortexsim-mp011}"; mkdir -p "$WORK"
@@ -62,7 +62,7 @@ echo '[*] Real telemetry: xdr_data process lineage w3wp.exe -> (cmd|powershell|p
 
 ### 2. Identity — Ntospy malicious network-provider DLL intercepts credentials
 
-`id: step-02` · identity `www-data` · [`T1556.008`](https://attack.mitre.org/techniques/T1556/008/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `www-data` · [`T1556.008`](https://attack.mitre.org/techniques/T1556/008/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 WORK="${WORK_DIR:-/tmp/cortexsim-mp011}"; mkdir -p "$WORK"
@@ -77,7 +77,7 @@ echo '[*] Real telemetry: xdr_data ENUM.REGISTRY write to NetworkProvider\Provid
 
 ### 3. Endpoint — WMI-spawned mssq.bat exports SQL 'sa' data to CSV
 
-`id: step-03` · identity `www-data` · [`T1047`](https://attack.mitre.org/techniques/T1047/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `www-data` · [`T1047`](https://attack.mitre.org/techniques/T1047/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 WORK="${WORK_DIR:-/tmp/cortexsim-mp011}"; mkdir -p "$WORK"
@@ -92,7 +92,7 @@ echo '[*] Real telemetry: xdr_data process lineage WmiPrvSE.exe -> (cmd|sqlcmd) 
 
 ### 4. NDR — STAR-delimited AES/gzip data egresses over HTTPS from w3wp.exe
 
-`id: step-04` · identity `www-data` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `windows` · descends from `step-03` via `endpoint_network_stitch`
+`id: step-04` · identity `www-data` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-03` via `endpoint_network_stitch`
 
 ```bash
 WORK="${WORK_DIR:-/tmp/cortexsim-mp011}"; mkdir -p "$WORK"
@@ -107,7 +107,7 @@ echo '[*] Real telemetry: xdr_data ENUM.NETWORK tcp/443 initiated by w3wp.exe wi
 
 ### 5. ANALYTICS — correlation stitches the four stages into one incident
 
-`id: step-05` · identity `root` · [`T1556.008`](https://attack.mitre.org/techniques/T1556/008/) · platforms `windows` · descends from `step-04` via `shared_entity`
+`id: step-05` · identity `root` · [`T1556.008`](https://attack.mitre.org/techniques/T1556/008/) · platforms `linux` · descends from `step-04` via `shared_entity`
 
 ```bash
 echo '[MP-011] stitch verification: CR-MP-0017 fuses EDR (w3wp backdoor) + identity (Ntospy) + endpoint (SQL sa CSV) + NDR (STAR HTTPS egress) on one agent_hostname into ONE Phantom Taurus credential-access incident_id'

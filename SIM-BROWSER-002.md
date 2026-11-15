@@ -48,7 +48,7 @@ python3 -m scripts.eal_simulator.cli describe browser_attack_runner \
 
 ### 2. Drive Prisma Browser to phishing page; expect auto-download
 
-`id: step-02` · identity `container-runtime` · [`T1189`](https://attack.mitre.org/techniques/T1189/) · platforms `linux` `container` `windows` `macos` · descends from `step-01` via `process_lineage`
+`id: step-02` · identity `container-runtime` · [`T1189`](https://attack.mitre.org/techniques/T1189/) · platforms `linux` `container` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
 cat > /tmp/sim-browser-002-eal.yml <<'YML'
@@ -79,12 +79,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-002-eal.yml --live
 
 ```bash
 python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-002-eal.yml --live  # browser_channel: prisma -> managed Prisma Browser on macOS (application/x-mach-binary)
-```
-
-**windows**
-
-```bash
-python -m scripts.eal_simulator.cli run %TEMP%\sim-browser-002-eal.yml --live  # browser_channel: prisma -> managed Prisma Browser on Windows (application/x-msdownload)
 ```
 
 </details>

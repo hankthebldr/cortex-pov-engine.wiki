@@ -163,7 +163,10 @@ ssh -N -D 1080 localhost
 **windows**
 
 ```bash
-ssh -N -L 8443:127.0.0.1:443 localhost
+$p = Start-Process -FilePath ssh.exe -ArgumentList '-o','BatchMode=yes','-o','ConnectTimeout=3','-o','StrictHostKeyChecking=no','-N','-L','8443:127.0.0.1:443','localhost' -PassThru -NoNewWindow
+Wait-Process -Id $p.Id -Timeout 5 -ErrorAction SilentlyContinue
+Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+Write-Output 'cortexsim-edr-005-ssh-local-forward-attempted'
 ```
 
 </details>

@@ -87,7 +87,7 @@ powershell.exe -NoProfile -Command "1..5 | ForEach-Object { Write-Output 'cortex
 
 ### 2. ANOMALOUS ARM — the same key replayed from infrastructure absent from its calling history
 
-`id: step-02` · identity `www-data` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `macos` `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `www-data` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 set -u
@@ -108,7 +108,7 @@ echo cortexsim-aiacc006-anomalous-arm-emitted
 
 ### 3. Unauthorized compute — sustained inference on models this key has never called
 
-`id: step-03` · identity `www-data` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `macos` `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `www-data` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 set -u
@@ -128,7 +128,7 @@ echo cortexsim-aiacc006-unauthorized-compute-emitted
 
 ### 4. TERMINAL — one incident about one credential, with the baseline arm asserted and the unauthorized spend quantified
 
-`id: step-04` · identity `root` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `macos` `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `macos` · descends from `step-03` via `shared_entity`
 
 ```bash
 set -u

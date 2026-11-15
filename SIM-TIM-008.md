@@ -65,7 +65,7 @@ generalises: it works for a name no threat feed will ever carry.
 
 ### 1. The dangling record — an abandoned CNAME in the customer's own zone still points at a released provider endpoint
 
-`id: step-01` · identity `container-runtime` · [`T1590.002`](https://attack.mitre.org/techniques/T1590/002/) · platforms `linux` `windows` `macos`
+`id: step-01` · identity `container-runtime` · [`T1590.002`](https://attack.mitre.org/techniques/T1590/002/) · platforms `linux` `macos`
 
 ```bash
 set -u
@@ -82,7 +82,7 @@ echo cortexsim-tim008-dangling-record-surfaced
 
 ### 2. Takeover — the adversary claims the released provider endpoint and serves C2 from the customer's own name
 
-`id: step-02` · identity `container-runtime` · [`T1584.006`](https://attack.mitre.org/techniques/T1584/006/) · platforms `linux` `windows` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `container-runtime` · [`T1584.006`](https://attack.mitre.org/techniques/T1584/006/) · platforms `linux` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 set -u
@@ -128,7 +128,7 @@ powershell.exe -NoProfile -Command "1..12 | ForEach-Object { Write-Output 'corte
 
 ### 4. NEGATIVE CONTROL — reputation, category, domain age and feed match are evaluated and all pass the takeover host
 
-`id: step-04` · identity `container-runtime` · [`T1584.001`](https://attack.mitre.org/techniques/T1584/001/) · platforms `linux` `windows` `macos` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `container-runtime` · [`T1584.001`](https://attack.mitre.org/techniques/T1584/001/) · platforms `linux` `macos` · descends from `step-03` via `shared_entity`
 
 ```bash
 set -u
@@ -145,7 +145,7 @@ echo cortexsim-tim008-reputation-controls-evaluated-and-silent
 
 ### 5. Intel to enforcement — the locally-minted indicator is promoted to the EDL and the exposure queue re-ranks
 
-`id: step-05` · identity `root` · [`T1584.001`](https://attack.mitre.org/techniques/T1584/001/) · platforms `linux` `windows` `macos` · descends from `step-04` via `shared_entity`
+`id: step-05` · identity `root` · [`T1584.001`](https://attack.mitre.org/techniques/T1584/001/) · platforms `linux` `macos` · descends from `step-04` via `shared_entity`
 
 ```bash
 set -u
@@ -163,7 +163,7 @@ echo cortexsim-tim008-intel-promoted-and-queue-reread
 
 ### 6. TERMINAL — one ASM-to-TIM-to-NDR incident on the shared FQDN, with the reputation negative control asserted
 
-`id: step-06` · identity `root` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `windows` `macos` · descends from `step-05` via `shared_entity`
+`id: step-06` · identity `root` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `macos` · descends from `step-05` via `shared_entity`
 
 ```bash
 set -u

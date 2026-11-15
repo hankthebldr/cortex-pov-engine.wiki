@@ -39,7 +39,7 @@ cloud audit telemetry.
 `id: step-01` · identity `container-runtime` · [`T1105`](https://attack.mitre.org/techniques/T1105/) · platforms `container` `linux`
 
 ```bash
-mkdir -p /tmp/wf_sim && \
+rm -rf /tmp/wf_sim && mkdir -m 755 /tmp/wf_sim || { echo "sandbox /tmp/wf_sim could not be created fresh: something else is at that path" >&2; exit 1; }; \
 echo '[*] Downloading WildFire test file (known-bad signature)...' && \
 curl -sSL "https://wildfire.paloaltonetworks.com/publicapi/test/elf" \
   -o /tmp/wf_sim/wildfire_test.elf 2>/dev/null || \
@@ -70,6 +70,7 @@ ls -la /tmp/wf_sim/
 `id: step-02` · identity `www-data` · [`T1059.004`](https://attack.mitre.org/techniques/T1059/004/) · platforms `container` `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+D=/tmp/wf_sim; s=$(stat -c %F:%u:%a "$D" 2>/dev/null); [ "$s" = "directory:0:755" ] || [ "$s" = "directory:$(id -u):755" ] || { echo "sandbox $D is missing or not owned by root: step-01 did not complete" >&2; exit 1; }; \
 echo '[*] Executing WildFire test binary...' && \
 timeout 5 /tmp/wf_sim/test_backdoor.elf 2>/dev/null; \
 echo "[*] Exit code: $?" && \
@@ -109,6 +110,7 @@ echo '[*] C2 beacon simulation complete (3 intervals)'
 `id: step-04` · identity `container-runtime` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `container` `linux` · descends from `step-02` via `exploit_impact`
 
 ```bash
+D=/tmp/wf_sim; [ "$(stat -c %F:%u:%a "$D" 2>/dev/null)" = "directory:$(id -u):755" ] || { echo "sandbox $D is missing or not ours: step-01 did not complete" >&2; exit 1; }; \
 echo '[*] Simulating ransomware-style file encryption on /tmp staging area...' && \
 mkdir -p /tmp/wf_sim/targets && \
 for i in $(seq 1 5); do echo "SIM-TARGET-FILE-${i}" > /tmp/wf_sim/targets/file_${i}.txt; done && \

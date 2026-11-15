@@ -167,6 +167,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-036-gp-ips.yml --live
 ```bash
 LAB=/tmp/cortexsim-mp-036
 H="${STAGE_HOST:-127.0.0.1}"
+rm -rf "$LAB" && mkdir -m 700 "$LAB" || { echo "sandbox $LAB could not be created fresh: something else is at that path" >&2; exit 1; }
 mkdir -p "$LAB/rmm"
 curl -sSf -m 5 -o "$LAB/rmm/ScreenConnect.ClientSetup.sh" "http://$H:${STAGE_PORT:-8080}/Bin/ScreenConnect.ClientSetup.sh" || true
 # The lab stub always replaces whatever came back, so nothing fetched is ever executed.
@@ -213,6 +214,7 @@ Get-Item $exe | Select-Object FullName, Length
 
 ```bash
 LAB=/tmp/cortexsim-mp-036
+[ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
 mkdir -p "$LAB/recon"
 { ip neigh show; arp -an; getent hosts "$H"; } > "$LAB/recon/neighbours.txt" 2>&1 || true
@@ -247,6 +249,7 @@ Get-ChildItem $d | Select-Object Name, Length
 
 ```bash
 LAB=/tmp/cortexsim-mp-036
+[ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
 mkdir -p "$LAB/lateral"
 if command -v smbclient >/dev/null 2>&1; then smbclient "//$H/C\$" -N -c ls > "$LAB/lateral/c-share.txt" 2>&1 || true; else nc -zv -w 3 "$H" 445 > "$LAB/lateral/c-share.txt" 2>&1 || true; fi
@@ -327,6 +330,7 @@ Remove-Item -Recurse -Force (Join-Path $env:TEMP 'cortexsim-mp-036') -ErrorActio
 
 ```bash
 LAB=/tmp/cortexsim-mp-036
+[ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
 mkdir -p "$LAB/vcenter"
 curl -sk -m 5 -X POST "https://$H/rest/com/vmware/cis/session" -o "$LAB/vcenter/session.json" -w '%{http_code}\n' || true
@@ -392,6 +396,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-036-vcenter.yml --live
 
 ```bash
 LAB=/tmp/cortexsim-mp-036
+[ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
 V="$LAB/vmdk"
 mkdir -p "$V"
@@ -424,6 +429,7 @@ ls -l "$V"
 
 ```bash
 LAB=/tmp/cortexsim-mp-036
+[ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
 mkdir -p "$LAB/veeam"
 nc -zv -w 3 "$H" 9401 > "$LAB/veeam/probe.txt" 2>&1 || true
@@ -473,6 +479,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-036-veeam.yml --live
 
 ```bash
 LAB=/tmp/cortexsim-mp-036
+[ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 SRC_IP=$(hostname -I | awk '{print $1}')
 find "$LAB" -type f | sort | xargs -r sha256sum > /tmp/cortexsim-mp-036-manifest.txt
 printf 'stitch entity src_ip=%s host=%s\n' "$SRC_IP" "$(hostname -s)" >> /tmp/cortexsim-mp-036-manifest.txt

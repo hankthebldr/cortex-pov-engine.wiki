@@ -68,7 +68,8 @@ nuclei -target http://${ASM_TARGET_HOST} -severity low,medium,high,critical \
 **windows**
 
 ```bash
-nuclei -target http://%ASM_TARGET_HOST% -severity low,medium,high,critical -t cves,exposures,default-logins,exposed-panels -o nuclei-asm-002.json -j -rate-limit 200
+$h = if ($env:ASM_TARGET_HOST) { $env:ASM_TARGET_HOST } else { '127.0.0.1' }
+nuclei -target "http://$h" -severity low,medium,high,critical -t cves,exposures,default-logins,exposed-panels -o nuclei-asm-002.json -j -rate-limit 200
 ```
 
 </details>
@@ -97,7 +98,16 @@ done
 **windows**
 
 ```bash
-'/.git/config','/.env','/admin','/wp-login.php','/server-status','/phpinfo.php','/.aws/credentials','/backup.zip','/config.php.bak' | ForEach-Object { try { Invoke-WebRequest -UseBasicParsing -UserAgent 'Mozilla/5.0 (Nikto/2.5.0)' -Uri ("http://%ASM_TARGET_HOST%" + $_) } catch { $_.Exception.Response.StatusCode.value__ } }
+$h = if ($env:ASM_TARGET_HOST) { $env:ASM_TARGET_HOST } else { '127.0.0.1' }
+foreach ($p in '/.git/config','/.env','/admin','/wp-login.php','/server-status','/phpinfo.php','/.aws/credentials','/backup.zip','/config.php.bak') {
+  try {
+    $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -UserAgent 'Mozilla/5.0 (Nikto/2.5.0)' -Uri ("http://$h" + $p) -ErrorAction Stop
+    Write-Output ('{0} {1}' -f [int]$r.StatusCode, $p)
+  } catch {
+    if ($_.Exception.Response) { Write-Output ('{0} {1}' -f [int]$_.Exception.Response.StatusCode, $p) }
+    else { Write-Error ("probe of {0}{1} got no HTTP response: {2}" -f $h, $p, $_.Exception.Message); exit 1 }
+  }
+}
 ```
 
 </details>

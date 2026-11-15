@@ -47,7 +47,7 @@ python3 -m scripts.eal_simulator.cli describe browser_attack_runner \
 
 ### 2. Drive Prisma Browser to sensitive page and attempt screen captures
 
-`id: step-02` · identity `container-runtime` · [`T1113`](https://attack.mitre.org/techniques/T1113/) · platforms `windows` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `container-runtime` · [`T1113`](https://attack.mitre.org/techniques/T1113/) · platforms `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 cat > /tmp/sim-browser-005-eal.yml <<'YML'
@@ -79,7 +79,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-005-eal.yml --live
 
 ### 3. Confirm repeat-capture risk-score elevation
 
-`id: step-03` · identity `container-runtime` · [`T1113`](https://attack.mitre.org/techniques/T1113/) · platforms `windows` `macos` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `container-runtime` · [`T1113`](https://attack.mitre.org/techniques/T1113/) · platforms `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo "[CortexSim] Confirm XSIAM: user risk score elevated after repeat screen-capture attempt."

@@ -46,7 +46,7 @@ catch comes from WHO/WHERE plus the lineage, not a known-bad signature.
 
 ### 1. dMSA object created outside CN=Managed Service Accounts (Security 5137)
 
-`id: step-01` · identity `svc-backup` · [`T1136.002`](https://attack.mitre.org/techniques/T1136/002/) · platforms `windows`
+`id: step-01` · identity `svc-backup` · [`T1136.002`](https://attack.mitre.org/techniques/T1136/002/) · platforms `linux`
 
 ```bash
 mkdir -p /tmp/cortexsim-itdr-013 && echo '[SIM-ITDR-013] SAFE-MODE 5137: SharpSuccessor would create dMSA CN=websvc-dmsa outside CN=Managed Service Accounts as a non-privileged identity' | tee /tmp/cortexsim-itdr-013/5137-dmsa-create.marker; echo cortexsim-itdr-013-dmsa-object-created
@@ -59,7 +59,7 @@ mkdir -p /tmp/cortexsim-itdr-013 && echo '[SIM-ITDR-013] SAFE-MODE 5137: SharpSu
 
 ### 2. Dual privileged-attribute write in one logon session (paired Security 5136 + 4662)
 
-`id: step-02` · identity `svc-backup` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 printf '[SIM-ITDR-013] SAFE-MODE 5136 msDS-DelegatedMSAState=2\n[SIM-ITDR-013] SAFE-MODE 5136 msDS-ManagedAccountPrecededByLink=CN=Administrator,CN=Users,DC=corp,DC=local\n' | tee /tmp/cortexsim-itdr-013/5136-dual-attr-write.marker; echo cortexsim-itdr-013-dual-privileged-attribute-write
@@ -73,7 +73,7 @@ printf '[SIM-ITDR-013] SAFE-MODE 5136 msDS-DelegatedMSAState=2\n[SIM-ITDR-013] S
 
 ### 3. dMSA privileged TGT minted and inherited-privilege logon (Security 2946 / 4624)
 
-`id: step-03` · identity `svc-backup` · [`T1550.003`](https://attack.mitre.org/techniques/T1550/003/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1550.003`](https://attack.mitre.org/techniques/T1550/003/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[SIM-ITDR-013] SAFE-MODE 2946/4624: Rubeus would request the dMSA TGT (inheriting Administrator privileges) and authenticate as the privilege-inherited dMSA' | tee /tmp/cortexsim-itdr-013/2946-4624-inherited-priv.marker; echo cortexsim-itdr-013-privileged-tgt-and-logon
@@ -85,7 +85,7 @@ echo '[SIM-ITDR-013] SAFE-MODE 2946/4624: Rubeus would request the dMSA TGT (inh
 
 ### 4. Correlation-terminal — assert one stitched ITDR privilege-escalation incident
 
-`id: step-04` · identity `svc-backup` · [`T1078.002`](https://attack.mitre.org/techniques/T1078/002/) · platforms `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `svc-backup` · [`T1078.002`](https://attack.mitre.org/techniques/T1078/002/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo '[SIM-ITDR-013] Polling XSIAM for the single stitched BadSuccessor incident'; sleep "${CORTEXSIM_STITCH_WAIT_SECONDS:-60}"; echo '[*] CR-ITDR-0013 should fuse the 5137 create + dual 5136 write (one host_name+subject_logon_id) with the 2946 TGT + 4624 logon (joined on the created-dMSA identity websvc-dmsa$, which run under the dMSA own session) into ONE incident_id'; echo cortexsim-itdr-013-cr-itdr-0013-single-incident-stitched

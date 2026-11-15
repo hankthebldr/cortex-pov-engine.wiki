@@ -58,7 +58,15 @@ rm -f ~/.zsh_history && unset HISTFILE && history -c
 **windows**
 
 ```bash
-wevtutil cl Security & wevtutil cl System & Clear-History
+Clear-History
+Remove-EventLog -LogName CortexSim-EDR004 -ErrorAction SilentlyContinue
+New-EventLog -LogName CortexSim-EDR004 -Source CortexSim-EDR004
+Write-EventLog -LogName CortexSim-EDR004 -Source CortexSim-EDR004 -EventId 1000 -EntryType Information -Message 'CortexSim SIM-EDR-004 lab-owned event, cleared next'
+wevtutil.exe cl CortexSim-EDR004
+$rc = $LASTEXITCODE
+Remove-EventLog -LogName CortexSim-EDR004
+if ($rc -ne 0) { Write-Error "wevtutil cl exited $rc"; exit $rc }
+Write-Output 'cortexsim-edr004-history-and-lab-log-cleared'
 ```
 
 </details>
@@ -85,7 +93,15 @@ echo '[*] Log tampering simulation complete — real logs NOT modified'
 **windows**
 
 ```bash
-wevtutil cl Security & wevtutil cl "Windows PowerShell"
+Remove-EventLog -LogName CortexSim-EDR004 -ErrorAction SilentlyContinue
+New-EventLog -LogName CortexSim-EDR004 -Source CortexSim-EDR004
+Write-EventLog -LogName CortexSim-EDR004 -Source CortexSim-EDR004 -EventId 1000 -EntryType Information -Message 'CortexSim SIM-EDR-004 lab-owned audit stand-in, cleared next'
+wevtutil.exe gli CortexSim-EDR004
+wevtutil.exe cl CortexSim-EDR004
+$rc = $LASTEXITCODE
+Remove-EventLog -LogName CortexSim-EDR004
+if ($rc -ne 0) { Write-Error "wevtutil cl exited $rc"; exit $rc }
+Write-Output 'cortexsim-edr004-lab-log-tampered'
 ```
 
 </details>
@@ -118,7 +134,18 @@ touch -t 202301010000 /tmp/cortexsim_timestomp_test; touch -r /bin/ls /tmp/corte
 **windows**
 
 ```bash
-$f=Get-Item C:\Windows\Temp\beacon.exe; $f.CreationTime=$f.LastWriteTime="01/01/2023 00:00"
+$d = Join-Path $env:TEMP 'cortexsim-edr004'
+New-Item -ItemType Directory -Force -Path $d | Out-Null
+$f = Join-Path $d 'beacon.exe'
+Copy-Item -Force -Path (Join-Path $env:SystemRoot 'System32\whoami.exe') -Destination $f
+$t = [datetime]'2023-01-01T00:00:00'
+$i = Get-Item $f
+$i.CreationTime = $t
+$i.LastWriteTime = $t
+$i.LastAccessTime = $t
+Get-Item $f | Select-Object FullName, CreationTime, LastWriteTime
+Remove-Item -Recurse -Force $d
+Write-Output 'cortexsim-edr004-timestomp-complete'
 ```
 
 </details>
@@ -147,7 +174,9 @@ echo '[*] Process masquerading simulation complete'
 **windows**
 
 ```bash
-copy C:\Windows\System32\cmd.exe C:\Windows\Temp\svchost.exe
+copy /Y "%SystemRoot%\System32\cmd.exe" "%SystemRoot%\Temp\svchost.exe"
+dir "%SystemRoot%\Temp\svchost.exe"
+del /F /Q "%SystemRoot%\Temp\svchost.exe"
 ```
 
 </details>
@@ -181,7 +210,9 @@ ps aux | grep -E "cortex|falcon|sentinel|carbon" | grep -v grep
 **windows**
 
 ```bash
-tasklist | findstr /I "cortex traps falcon sentinel cylance carbon defender"
+tasklist.exe | findstr.exe /I "cortex traps falcon sentinel cylance carbon defender"
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr004-security-tool-discovery-complete'
 ```
 
 </details>
@@ -202,6 +233,9 @@ tasklist | findstr /I "cortex traps falcon sentinel cylance carbon defender"
 ```bash
 rm -f /tmp/cortexsim_auth_backup /tmp/cortexsim_fake_auth.log /tmp/cortexsim_timestomp_test
 rm -f '/tmp/[kworker/0:1]' '/tmp/systemd-journald' /tmp/cortexsim_masq*
+Remove-EventLog -LogName CortexSim-EDR004 -ErrorAction SilentlyContinue
+del /F /Q %SystemRoot%\Temp\svchost.exe
+cmd.exe /c if exist "%TEMP%\cortexsim-edr004" rd /s /q "%TEMP%\cortexsim-edr004"
 echo '[CortexSim] SIM-EDR-004 cleanup complete'
 ```
 

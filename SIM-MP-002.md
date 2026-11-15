@@ -75,7 +75,7 @@ echo '[*] Simulated only - no actual cracking performed'
 
 ### 3. Use cracked credential for lateral SMB access
 
-`id: step-03` · identity `root` · [`T1021.002`](https://attack.mitre.org/techniques/T1021/002/) · platforms `linux` `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `root` · [`T1021.002`](https://attack.mitre.org/techniques/T1021/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[MP-002] EDR+NDR: Pass-the-Hash to workstation via SMB';

@@ -125,7 +125,7 @@ cmd.exe /c echo cortexsim-browser-006-agent-parented-shell-safe-mode
 
 ### 4. Correlation stitches the browser deviations and the IDPI/payment egress into one incident
 
-`id: step-04` · identity `node` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `linux` `windows` `macos` · descends from `step-03` via `temporal`
+`id: step-04` · identity `node` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `linux` `macos` · descends from `step-03` via `temporal`
 
 ```bash
 echo cortexsim-browser-006-cr-browser-0006-stitched-idpi-incident

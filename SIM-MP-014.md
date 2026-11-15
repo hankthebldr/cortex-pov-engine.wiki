@@ -77,7 +77,7 @@ Copy-Item "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Network\Cookies" "$
 
 ### 2. Cloud identity — non-interactive Entra ID sign-in from unusual geo (SAFE-MODE marker)
 
-`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` `linux` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `svc-backup` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo '[MP-014] ITDR signal: modelled non-interactive Entra sign-in from unusual geo (impossible travel)';
@@ -93,7 +93,7 @@ echo '[*] Entra non-interactive sign-in log should carry an out-of-region (impos
 
 ### 3. Cloud audit — AzureHound bulk Microsoft Graph enumeration burst (SAFE-MODE artifacts)
 
-`id: step-03` · identity `svc-backup` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `windows` `linux` `macos` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `svc-backup` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `linux` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[MP-014] CLOUD_APP signal: modelling azurehound list against Graph';

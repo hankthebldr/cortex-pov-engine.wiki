@@ -7,7 +7,7 @@
 | **Plane** | [[Plane-EDR\|EDR]] — Cortex XDR Agent |
 | **Status** | `active` |
 | **Version** | `1.0` |
-| **Detection types** | `ABIOC` · `XQL` · `Correlation` |
+| **Detection types** | `ABIOC` · `XQL` |
 | **MITRE tactic** | `TA0005` Defense Evasion |
 | **Primary technique** | [`T1620` Reflective Code Loading](https://attack.mitre.org/techniques/T1620/) |
 | **Additional techniques** | [`T1574.002` Hijack Execution Flow: DLL Side-Loading](https://attack.mitre.org/techniques/T1574/002/), [`T1140` Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140/), [`T1106` Native API](https://attack.mitre.org/techniques/T1106/), [`T1027` Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027/) |
@@ -36,46 +36,38 @@ incident. This is the "behavioral-ML catches the fileless chain a static BIOC
 misses" proof: there is no VirtualAlloc(RWX), no CreateThread, and no
 injection to key on, so the catch comes from the causality chain. Mean time
 from deviation to alert is within the MTTD budget.
+In THIS lab only the side-load stage is executed (and scored); the fileless
+stage and the correlation are narrated, so they are not declared and cannot be
+claimed from a lab run.
 
-## Steps (3)
+## Steps (1)
 
 ### 1. Stage a DLL side-load: unsigned module dropped in a user-writable path beside a signed host binary
 
 `id: step-01` · identity `user` · [`T1574.002`](https://attack.mitre.org/techniques/T1574/002/) · platforms `windows`
 
 ```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-013'; New-Item -ItemType Directory -Force -Path $stage | Out-Null; Set-Content -Path (Join-Path $stage 'SAFE-MODE-sideloaded-module.dll.marker') -Value 'CortexSim SIM-EDR-013 SAFE-MODE marker: models an unsigned DLL side-loaded from a user-writable path into a signed host process. No executable code is present.'; Write-Host 'cortexsim-edr-013-dll-sideload-staged'
+$stage = Join-Path $env:TEMP 'cortexsim-edr-013'
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+$cs = Join-Path $stage 'cortexsim-sideload.cs'
+$dll = Join-Path $stage 'cortexsim-sideload.dll'
+Set-Content -Path $cs -Encoding ASCII -Value 'public static class CortexSimEdr013 { public static string Id() { return "cortexsim-edr-013-inert-module"; } }'
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+if (-not (Test-Path -LiteralPath $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
+& $csc /nologo /target:library "/out:$dll" $cs
+if (-not (Test-Path -LiteralPath $dll)) { Remove-Item -Recurse -Force $stage; Write-Error 'csc.exe produced no library: the .NET Framework 4 compiler is missing, so the side-load did not run'; exit 1 }
+powershell.exe -NoProfile -NonInteractive -Command "[Reflection.Assembly]::LoadFile('$dll').GetType('CortexSimEdr013').GetMethod('Id').Invoke(`$null, `$null)"
+$rc = $LASTEXITCODE
+Write-Output 'SAFE-MODE: the UUID-string shellcode reassembly and the enumeration-callback execution that follow the side-load are narrated only; nothing is placed on, or run from, an executable heap.'
+Remove-Item -Recurse -Force $stage
+if ($rc -ne 0) { Write-Error "side-load child exited $rc"; exit $rc }
+Write-Output 'cortexsim-edr-013-unsigned-module-loaded-from-user-writable-path'
 ```
 
 | Expected detection | Plane | Type | Card |
 |---|---|---|---|
 | A signed host binary whose learned per-application baseline loads only its signed modules from trusted paths side-loads an unsigned/unknown DLL from a user-writable directory — auto-tuned ABIOC fires on the deviation, anchored to the loading process. No known-bad DLL name is required. | `EDR` | `ABIOC` | `TTP-2026-0109`<br/>`abioc-edr-013-dll-side-loaded-module-loads-from-a-user-writable-path-in-a-signed-host-process` |
 | Validation query surfaces the unsigned module-load from a user-writable path by a signed host binary in xdr_data within the run window. | `EDR` | `XQL` | `TTP-2026-0109`<br/>`xql-edr-013-unsigned-dll-side-loaded-from-a-user-writable-path-by-a-signed-host-binary` |
-
-### 2. Reassemble shellcode from UUID strings into a private executable heap and transfer control via an enumeration callback
-
-`id: step-02` · identity `user` · [`T1620`](https://attack.mitre.org/techniques/T1620/) · platforms `windows` · descends from `step-01` via `process_lineage`
-
-```bash
-$stage = Join-Path $env:TEMP 'cortexsim-edr-013'; $uuids = @('00010203-0405-0607-0809-0a0b0c0d0e0f','10111213-1415-1617-1819-1a1b1c1d1e1f'); $bytes = foreach ($u in $uuids) { ([guid]$u).ToByteArray() }; Set-Content -Path (Join-Path $stage 'SAFE-MODE-decoded-blob.marker') -Value ("CortexSim SIM-EDR-013 SAFE-MODE: reassembled {0} inert bytes from {1} benign UUID strings (models UuidFromStringA). Never placed on an executable heap and never run." -f $bytes.Count, $uuids.Count); Set-Content -Path (Join-Path $stage 'SAFE-MODE-enum-callback-exec.marker') -Value 'CortexSim SIM-EDR-013 SAFE-MODE marker: models control transfer into a private executable heap via an EnumSystemLocalesA / EnumChildWindows callback. Telemetry-shape marker only.'; Write-Host 'cortexsim-edr-013-uuid-reassembly-and-enum-callback-modeled'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| The signed host process transfers execution into a private, executable, unbacked memory region reached through a locale/window enumeration callback (EnumSystemLocalesA/EnumChildWindows) — no VirtualAlloc(RWX), no CreateThread, no injection. Auto-tuned ABIOC fires on the in-process causality deviation the learned profile has never exhibited. | `EDR` | `ABIOC` | `TTP-2026-0109`<br/>`abioc-edr-013-unbacked-private-heap-execution-reached-via-locale-or-window-enumeration-callback` |
-| Hunt query surfaces the unsigned, unbacked module load (no on-disk image) by the signed host process in xdr_data. | `EDR` | `XQL` | `TTP-2026-0109`<br/>`xql-edr-013-fileless-unbacked-unsigned-module-loaded-by-a-signed-host-process` |
-
-### 3. Correlation stitches the side-load and fileless-execution deviations into one incident
-
-`id: step-03` · identity `user` · [`T1106`](https://attack.mitre.org/techniques/T1106/) · platforms `windows` · descends from `step-02` via `shared_entity`
-
-```bash
-Write-Host 'cortexsim-edr-013-cr-edr-0013-stitched-uuid-string-staging-incident'
-```
-
-| Expected detection | Plane | Type | Card |
-|---|---|---|---|
-| Correlation rule fuses the DLL-side-load ABIOC and the unbacked enum-callback-execution ABIOC on the same host + causality process into a single UUID-string-staging intrusion incident anchored to the signed-host-binary causality chain. | `EDR` | `Correlation` | `TTP-2026-0109`<br/>`CR-EDR-0013` |
 
 ## Cleanup
 

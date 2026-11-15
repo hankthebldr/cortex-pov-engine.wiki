@@ -2,17 +2,17 @@
 
 # Scenario Index
 
-**193 loadable scenarios across 16 detection planes.** Every row below parsed clean through the engine's own loader (`core/engine/scenario_loader.py`) at publish time — a scenario the engine rejects never reaches this page.
+**205 loadable scenarios across 16 detection planes.** Every row below parsed clean through the engine's own loader (`core/engine/scenario_loader.py`) at publish time — a scenario the engine rejects never reaches this page.
 
 | Plane | Engine | Scenarios |
 |---|---|---:|
-| [[Plane-ANALYTICS\|ANALYTICS]] | XSIAM Correlation Engine | 38 |
-| [[Plane-CDR\|CDR]] | Cortex Cloud / Prisma Cloud Compute | 28 |
-| [[Plane-EDR\|EDR]] | Cortex XDR Agent | 22 |
+| [[Plane-ANALYTICS\|ANALYTICS]] | XSIAM Correlation Engine | 39 |
+| [[Plane-CDR\|CDR]] | Cortex Cloud / Prisma Cloud Compute | 29 |
+| [[Plane-EDR\|EDR]] | Cortex XDR Agent | 29 |
 | [[Plane-ITDR\|ITDR]] | Cortex ITDR | 20 |
+| [[Plane-KOI\|KOI]] | Agentic endpoint / supply chain | 12 |
 | [[Plane-NDR\|NDR]] | Network Security / Firewall Analytics | 12 |
 | [[Plane-CLOUD_APP\|CLOUD_APP]] | Cortex Cloud App Security | 10 |
-| [[Plane-KOI\|KOI]] | Agentic endpoint / supply chain | 9 |
 | [[Plane-TIM\|TIM]] | Cortex Threat Intel Management | 9 |
 | [[Plane-AI_SPM\|AI_SPM]] | Cortex AI Security Posture Management | 7 |
 | [[Plane-AI_ACCESS\|AI_ACCESS]] | Cortex AI Access Security | 6 |
@@ -22,7 +22,7 @@
 | [[Plane-CSPM\|CSPM]] | Cortex Cloud Posture Management | 5 |
 | [[Plane-DLP\|DLP]] | Enterprise DLP · DSPM · DDR · Endpoint DLP | 5 |
 | [[Plane-EMAIL\|EMAIL]] | XSIAM / NG-SIEM (Proofpoint TAP + M365 ingestion) | 5 |
-| | **Total** | **193** |
+| | **Total** | **205** |
 
 ## All scenarios
 
@@ -84,6 +84,7 @@
 | [[SIM-MP-035]] | `ANALYTICS` | BUGSTER AI-Assisted WordPress Brute Force to MongoDB Exfil and PowerShell C2 — EDR + NGFW + AI Access Stitch | `TA0006` Credential Access | [`T1110.001`](https://attack.mitre.org/techniques/T1110/001/) |
 | [[SIM-MP-036]] | `ANALYTICS` | PAN-OS CVE-2026-0257 Post-Exploitation — GlobalProtect Bypass Foothold to RMM Recon, RDP/SMB, vCenter/ESXi and VMDK Credential Theft (Unit 42) | `TA0006` Credential Access | [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) |
 | [[SIM-MP-037]] | `ANALYTICS` | PHP2Shell PHP-Worker Post-Exploitation - Unit 42 MTH Hunting Queries (Endpoint + NGFW Stitch) | `TA0001` Initial Access | [`T1190`](https://attack.mitre.org/techniques/T1190/) |
+| [[SIM-MP-038]] | `ANALYTICS` | Pink (CL-CRI-1147) — Vishing to an Attacker Passkey, SharePoint/OneDrive Exfiltration and Internal Extortion (Unit 42) | `TA0001` Initial Access | [`T1566.004`](https://attack.mitre.org/techniques/T1566/004/) |
 | [[SIM-ASM-001]] | `ASM` | ASM — Internet-Exposed Attack-Surface Discovery & Enumeration | `TA0043` Reconnaissance | [`T1595`](https://attack.mitre.org/techniques/T1595/) |
 | [[SIM-ASM-002]] | `ASM` | ASM — Inbound Vulnerability-Scanning Reconnaissance | `TA0043` Reconnaissance | [`T1595.002`](https://attack.mitre.org/techniques/T1595/002/) |
 | [[SIM-ASM-003]] | `ASM` | ASM — Passive OSINT Victim-Info Gathering Reconnaissance | `TA0043` Reconnaissance | [`T1592`](https://attack.mitre.org/techniques/T1592/) |
@@ -124,6 +125,7 @@
 | [[SIM-CDR-026]] | `CDR` | CDR — First-Time Kubernetes Secret Enumeration & Access (Kubernetes audit) | `TA0006` Credential Access | [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) |
 | [[SIM-CDR-027]] | `CDR` | RDS PostgreSQL Mass Database Dump via Compromised Web Identity | `TA0009` Collection | [`T1530`](https://attack.mitre.org/techniques/T1530/) |
 | [[SIM-CDR-028]] | `CDR` | DynamoDB NoSQL Table Scan and External Data Exfiltration | `TA0009` Collection | [`T1530`](https://attack.mitre.org/techniques/T1530/) |
+| [[SIM-CDR-030]] | `CDR` | Cloud Logging Blinded — CloudTrail and Google Cloud Logging Re-Routed, Poisoned, Stopped and Destroyed, With a Log-Bucket Hijack Leg (victim-side audit records to an HTTP collector) | `TA0005` Defense Evasion | [`T1562.008`](https://attack.mitre.org/techniques/T1562/008/) |
 | [[SIM-CLOUD-001]] | `CLOUD_APP` | Cloud App — Okta Risky OAuth Drive-Scope Grant | `TA0001` Initial Access | [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) |
 | [[SIM-CLOUD-002]] | `CLOUD_APP` | Cloud App — Microsoft Admin-Consent-Required Scope Request | `TA0001` Initial Access | [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) |
 | [[SIM-CLOUD-003]] | `CLOUD_APP` | Cloud App — Google Full-Mailbox + Offline Token Replay Risk | `TA0009` Collection | [`T1114.002`](https://attack.mitre.org/techniques/T1114/002/) |
@@ -166,6 +168,13 @@
 | [[SIM-EDR-020]] | `EDR` | CL-UNK-1068 Web-Shell (w3wp) to python.exe DLL Side-Load In-Memory Mimikatz, SAM-Hive Theft and FRP Lateral Tunnel | `TA0006` Credential Access | [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) |
 | [[SIM-EDR-021]] | `EDR` | The Gentlemen GentleKiller — ThrottleStop.sys BYOVD EDR-Kill Behavioral Anomaly (Cortex EDR ABIOC) | `TA0005` Defense Evasion | [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) |
 | [[SIM-EDR-022]] | `EDR` | Shelf-Staged Privilege-Escalation Enumeration Under a Service Identity | `TA0007` Discovery | [`T1082`](https://attack.mitre.org/techniques/T1082/) |
+| [[SIM-EDR-023]] | `EDR` | Linux Cron Foothold — WildFire Test ELF Dropper Re-Executed on a Schedule, Grouped Into One Case | `TA0003` Persistence | [`T1053.003`](https://attack.mitre.org/techniques/T1053/003/) |
+| [[SIM-EDR-024]] | `EDR` | Linux Identity Persistence — Sudo Backdoor Account, SSH Key and a Systemd Timer Re-Executing on a Schedule, Grouped Into One Case | `TA0003` Persistence | [`T1053.006`](https://attack.mitre.org/techniques/T1053/006/) |
+| [[SIM-EDR-025]] | `EDR` | Akira (Howling Scorpius) Linux-Host Kill Chain — Defense Evasion, Shadow/Key Theft, Staging and Real On-Host File Encryption | `TA0040` Impact | [`T1486`](https://attack.mitre.org/techniques/T1486/) |
+| [[SIM-EDR-026]] | `EDR` | Linux crond Masquerade — the Shell Copied and Renamed to crond in a Scratch Directory, Then Run From That Path | `TA0005` Defense Evasion | [`T1036.004`](https://attack.mitre.org/techniques/T1036/004/) |
+| [[SIM-EDR-027]] | `EDR` | Linux Archive-Then-SSH Exfiltration Attempt — Decoy Tree Archived With tar and gzip, Handed to scp and Piped to ssh at a .invalid Host (the transfer fails by design) | `TA0010` Exfiltration | [`T1048`](https://attack.mitre.org/techniques/T1048/) |
+| [[SIM-EDR-028]] | `EDR` | Linux Sudoedit Execution Burst — the CVE-2021-3156 Probe Form (sudoedit -s /) Run Sixty Times in About a Minute | `TA0004` Privilege Escalation | [`T1068`](https://attack.mitre.org/techniques/T1068/) |
+| [[SIM-EDR-029]] | `EDR` | sshpass Credential-Stuffing Burst Against an Unreachable Host — Six Real sshpass Runs Around the OpenSSH Client (-p and -f forms) at One .invalid Name | `TA0006` Credential Access | [`T1110.004`](https://attack.mitre.org/techniques/T1110/004/) |
 | [[SIM-EMAIL-001]] | `EMAIL` | EMAIL — Phishing Credential-Harvest Link (Proofpoint TAP + Microsoft 365) | `TA0001` Initial Access | [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) |
 | [[SIM-EMAIL-002]] | `EMAIL` | EMAIL — Malicious Attachment (macro / ISO / HTML-smuggling) via Proofpoint TAP + Microsoft 365 | `TA0001` Initial Access | [`T1566.001`](https://attack.mitre.org/techniques/T1566/001/) |
 | [[SIM-EMAIL-003]] | `EMAIL` | EMAIL — BEC / Executive Impersonation (Proofpoint TAP + Microsoft 365) | `TA0011` Command and Control | [`T1656`](https://attack.mitre.org/techniques/T1656/) |
@@ -200,6 +209,9 @@
 | [[SIM-KOI-007]] | `KOI` | MCP Sampling Abuse — Server-Initiated Inference for Quota Theft and Covert Tool Invocation | `TA0005` Defense Evasion | [`T1656`](https://attack.mitre.org/techniques/T1656/) |
 | [[SIM-KOI-008]] | `KOI` | KOI — Shai-Hulud Self-Replicating npm Worm (preinstall hook → detached child → TruffleHog scrape → exfil → token republish → self-hosted-runner persistence) | `TA0001` Initial Access | [`T1195`](https://attack.mitre.org/techniques/T1195/) |
 | [[SIM-KOI-009]] | `KOI` | KOI — GlassWorm Poisoned IDE Extension on a macOS Developer Endpoint (install → activation → Keychain → LaunchAgent → credential staging → send) | `TA0001` Initial Access | [`T1195`](https://attack.mitre.org/techniques/T1195/) |
+| [[SIM-KOI-010]] | `KOI` | KOI — npm Supply-Chain Compromise on a Linux Developer Endpoint (phantom-squat install → preinstall lifecycle hook → node credential harvest → base64 stage → archive → dead-drop) | `TA0001` Initial Access | [`T1195`](https://attack.mitre.org/techniques/T1195/) |
+| [[SIM-KOI-011]] | `KOI` | KOI — OpenClaw Marketplace Malicious Skill Dropper on a Linux Dev Endpoint (padded-README skill → base64 prerequisite decode → curl\|bash dropper → developer-credential theft → stage/archive → beacon) | `TA0001` Initial Access | [`T1195`](https://attack.mitre.org/techniques/T1195/) |
+| [[SIM-KOI-012]] | `KOI` | KOI — Axios npm Supply Chain: plain-crypto-js Postinstall Dropper to a Python RAT on a Linux Dev Endpoint (string decode → /tmp/ld.py → rundir / runscript → peinject WildFire test ELF → kill) | `TA0001` Initial Access | [`T1195.001`](https://attack.mitre.org/techniques/T1195/001/) |
 | [[SIM-NDR-001]] | `NDR` | NDR — C2 Beaconing EAL Validation | `TA0011` Command and Control | [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) |
 | [[SIM-NDR-002]] | `NDR` | NDR — DNS Tunneling EAL Validation | `TA0010` Exfiltration | [`T1048.003`](https://attack.mitre.org/techniques/T1048/003/) |
 | [[SIM-NDR-003]] | `NDR` | NDR — Cryptojacking Stratum App-ID Validation | `TA0040` Impact | [`T1496`](https://attack.mitre.org/techniques/T1496/) |

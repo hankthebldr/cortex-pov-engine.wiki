@@ -51,7 +51,15 @@ echo '[*] Cron persistence payload staged (NOT installed — display only for sa
 **windows**
 
 ```bash
-schtasks /create /tn "SystemHealthMonitor" /tr "C:\\Windows\\Temp\\beacon.exe" /sc minute /mo 15 /ru SYSTEM
+$tn = 'cortexsim-edr003-healthmonitor'
+$tr = Join-Path $env:SystemRoot 'System32\whoami.exe'
+schtasks.exe /create /tn $tn /tr $tr /sc minute /mo 15 /f
+$rc = $LASTEXITCODE
+schtasks.exe /query /tn $tn /fo LIST
+Unregister-ScheduledTask -TaskName $tn -Confirm:$false -ErrorAction SilentlyContinue
+if ($rc -ne 0) { Write-Error "schtasks /create exited $rc"; exit $rc }
+if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) { Write-Error "task $tn survived teardown"; exit 1 }
+Write-Output 'cortexsim-edr003-scheduled-task-created-and-deleted'
 ```
 
 </details>
@@ -96,7 +104,16 @@ sudo cp com.cortexsim.beacon.plist /Library/LaunchDaemons/ && sudo launchctl loa
 **windows**
 
 ```bash
-sc.exe create SysHealthMon binPath= "C:\\Windows\\Temp\\beacon.exe" start= auto
+$svc = 'cortexsim-edr003-syshealthmon'
+$bin = Join-Path $env:SystemRoot 'System32\whoami.exe'
+sc.exe create $svc binPath= $bin start= auto DisplayName= 'CortexSim EDR-003 SysHealthMon (lab stand-in)'
+$rc = $LASTEXITCODE
+sc.exe qc $svc
+sc.exe delete $svc
+if ($rc -ne 0) { Write-Error "sc.exe create exited $rc"; exit $rc }
+if (Get-Service -Name $svc -ErrorAction SilentlyContinue) { Write-Error "service $svc survived teardown"; exit 1 }
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr003-service-created-and-deleted'
 ```
 
 </details>
@@ -129,7 +146,16 @@ sudo sysadminctl -addUser cortexsim_testuser -password TempP@ss123 -admin
 **windows**
 
 ```bash
-net user cortexsim_testuser TempP@ss123 /add && net localgroup administrators cortexsim_testuser /add
+$u = 'cortexsim-edr003'
+$pw = 'Cx!' + [guid]::NewGuid().ToString('N').Substring(0, 9) + 'Q7'
+$admins = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value.Split('\')[-1]
+net.exe user $u $pw /add /comment:'CortexSim SIM-EDR-003 lab stand-in'
+$rc = $LASTEXITCODE
+if ($rc -eq 0) { net.exe localgroup $admins $u /add }
+net.exe user $u /delete
+if ($rc -ne 0) { Write-Error "net user /add exited $rc"; exit $rc }
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr003-local-admin-created-and-deleted'
 ```
 
 </details>
@@ -157,7 +183,27 @@ echo '[*] SSH key generated and staged at /tmp/ (NOT injected into real user acc
 **windows**
 
 ```bash
-ssh-keygen -t ed25519 -f $env:TEMP\cortexsim_key -N "" ; Add-Content $env:USERPROFILE\.ssh\authorized_keys (Get-Content $env:TEMP\cortexsim_key.pub)
+$d = Join-Path $env:TEMP 'cortexsim-edr003'
+New-Item -ItemType Directory -Force -Path $d | Out-Null
+$k = Join-Path $d 'id_ed25519'
+$kg = Get-Command ssh-keygen.exe -ErrorAction SilentlyContinue
+if (-not $kg) { Remove-Item -Recurse -Force $d; Write-Error 'ssh-keygen.exe not found: install the Windows OpenSSH client; without it this step proves nothing'; exit 1 }
+& $kg.Source -q -t ed25519 -C cortexsim-edr003 -f $k --% -N ""
+$ssh = Join-Path $env:USERPROFILE '.ssh'
+$ak = Join-Path $ssh 'authorized_keys'
+$bak = Join-Path $d 'authorized_keys.bak'
+$hadDir = Test-Path $ssh
+$hadFile = Test-Path $ak
+# The backup, or an absence marker when there was no file, is what the
+# interrupted-run cleanup lines key on to restore or remove the file.
+if ($hadFile) { Copy-Item -Force -LiteralPath $ak -Destination $bak } else { Set-Content -Path (Join-Path $d 'authorized_keys.absent') -Value $ak }
+New-Item -ItemType Directory -Force -Path $ssh | Out-Null
+Add-Content -Path $ak -Value (Get-Content "$k.pub")
+Get-Item $ak | Select-Object FullName, Length
+if ($hadFile) { [IO.File]::WriteAllBytes($ak, [IO.File]::ReadAllBytes($bak)) } else { Remove-Item -Force $ak }
+if (-not $hadDir) { Remove-Item -Recurse -Force $ssh -ErrorAction SilentlyContinue }
+Remove-Item -Recurse -Force $d
+Write-Output 'cortexsim-edr003-authorized-keys-written-and-restored'
 ```
 
 </details>
@@ -190,7 +236,15 @@ echo "nohup /tmp/.cortexsim_beacon &>/dev/null &" >> ~/.zshrc
 **windows**
 
 ```bash
-reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v SysHealth /d "C:\\Windows\\Temp\\beacon.exe" /f
+$v = 'cortexsim-edr003-syshealth'
+$exe = Join-Path $env:SystemRoot 'System32\whoami.exe'
+reg.exe add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v $v /t REG_SZ /d $exe /f
+$rc = $LASTEXITCODE
+reg.exe query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v $v
+reg.exe delete 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v $v /f
+if ($rc -ne 0) { Write-Error "reg add exited $rc"; exit $rc }
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-edr003-run-key-written-and-deleted'
 ```
 
 </details>
@@ -212,6 +266,13 @@ reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v SysHealth /
 userdel cortexsim_testuser 2>/dev/null
 rm -f /tmp/cortexsim_cron_test /tmp/cortexsim_cron_backup /tmp/cortexsim-backdoor.service /tmp/cortexsim_profile_test
 rm -rf /tmp/.cortexsim_ssh_test
+schtasks.exe /delete /tn cortexsim-edr003-healthmonitor /f
+cmd.exe /c sc.exe delete cortexsim-edr003-syshealthmon
+cmd.exe /c net.exe user cortexsim-edr003 /delete
+reg.exe delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v cortexsim-edr003-syshealth /f
+cmd.exe /c if exist "%TEMP%\cortexsim-edr003\authorized_keys.bak" copy /y /b "%TEMP%\cortexsim-edr003\authorized_keys.bak" "%USERPROFILE%\.ssh\authorized_keys"
+cmd.exe /c if exist "%TEMP%\cortexsim-edr003\authorized_keys.absent" del /f /q "%USERPROFILE%\.ssh\authorized_keys"
+cmd.exe /c if exist "%TEMP%\cortexsim-edr003" rd /s /q "%TEMP%\cortexsim-edr003"
 echo '[CortexSim] SIM-EDR-003 cleanup complete'
 ```
 

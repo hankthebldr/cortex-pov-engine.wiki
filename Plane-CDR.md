@@ -4,12 +4,12 @@
 
 **Cortex engine:** Cortex Cloud / Prisma Cloud Compute
 
-**28 scenarios · 98 steps · 158 expected detections**
+**29 scenarios · 106 steps · 167 expected detections**
 
 | Detection type | Scenarios |
 |---|---:|
-| `XQL` | 21 |
-| `Correlation` | 20 |
+| `XQL` | 22 |
+| `Correlation` | 21 |
 | `BIOC` | 16 |
 | `ABIOC` | 11 |
 | `Analytics` | 8 |
@@ -60,6 +60,7 @@
 | [[SIM-CDR-026]] | CDR — First-Time Kubernetes Secret Enumeration & Access (Kubernetes audit) | [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) | 3 | ↓↑ |
 | [[SIM-CDR-027]] | RDS PostgreSQL Mass Database Dump via Compromised Web Identity | [`T1530`](https://attack.mitre.org/techniques/T1530/) | 1 | ↓↑ |
 | [[SIM-CDR-028]] | DynamoDB NoSQL Table Scan and External Data Exfiltration | [`T1530`](https://attack.mitre.org/techniques/T1530/) | 1 | ↓↑ |
+| [[SIM-CDR-030]] | Cloud Logging Blinded — CloudTrail and Google Cloud Logging Re-Routed, Poisoned, Stopped and Destroyed, With a Log-Bucket Hijack Leg (victim-side audit records to an HTTP collector) | [`T1562.008`](https://attack.mitre.org/techniques/T1562/008/) | 8 | ↓↑ |
 
 `↓` pull (agent)  ·  `↑` push (bundle)
 

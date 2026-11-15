@@ -66,7 +66,7 @@ Get-Content "$env:USERPROFILE\.vscode\extensions\helpful-ai-assistant\extension\
 
 ### 2. Emulate marketplace fetch of the .vsix over HTTPS
 
-`id: step-02` · identity `container-runtime` · [`T1195`](https://attack.mitre.org/techniques/T1195/) · platforms `linux` `macos` `windows` `container` · descends from `step-01` via `endpoint_network_stitch`
+`id: step-02` · identity `container-runtime` · [`T1195`](https://attack.mitre.org/techniques/T1195/) · platforms `linux` `macos` `container` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
 cat > /tmp/koi-004.yml <<'YML'

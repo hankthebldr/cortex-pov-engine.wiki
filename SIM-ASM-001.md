@@ -76,7 +76,8 @@ sudo nmap -sS -sV -Pn -T4 -p 80,443,2222,6379,9001,9200 -oX /tmp/nmap-cortexsim-
 **windows**
 
 ```bash
-nmap -sT -sV -Pn -T4 -p 80,443,2222,6379,9001,9200 -oX nmap-cortexsim-asm.xml %ASM_TARGET_HOST%
+$h = if ($env:ASM_TARGET_HOST) { $env:ASM_TARGET_HOST } else { '127.0.0.1' }
+nmap -sT -sV -Pn -T4 -p 80,443,2222,6379,9001,9200 -oX nmap-cortexsim-asm.xml $h
 ```
 
 </details>
@@ -107,7 +108,11 @@ curl -sk https://${ASM_TARGET_HOST}:9200/ | head -1 || true
 **windows**
 
 ```bash
-nuclei -target http://%ASM_TARGET_HOST% -severity medium,high,critical -t exposures,misconfigurations,cves -o nuclei-cortexsim.json -j -rate-limit 150; Invoke-WebRequest -SkipCertificateCheck -Uri https://%ASM_TARGET_HOST%:9200/ | Select-Object -ExpandProperty Content
+$h = if ($env:ASM_TARGET_HOST) { $env:ASM_TARGET_HOST } else { '127.0.0.1' }
+nuclei -target "http://$h" -severity medium,high,critical -t exposures,misconfigurations,cves -o nuclei-cortexsim.json -j -rate-limit 150
+[System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 -Uri "https://${h}:9200/" -ErrorAction Stop).Content }
+catch { Write-Error ("banner probe of {0}:9200 failed: {1}" -f $h, $_.Exception.Message); exit 1 }
 ```
 
 </details>

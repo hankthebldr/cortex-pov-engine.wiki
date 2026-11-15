@@ -44,7 +44,7 @@ correctly-summarized critical incident rather than an alert storm.
 
 ### 1. Signal 1/7 — rogue vSphere VM created + local Administrator login
 
-`id: step-01` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `windows`
+`id: step-01` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux`
 
 ```bash
 mkdir -p /tmp/cortexsim-mp013 && touch /tmp/cortexsim-mp013/new-virtual-machine.SAFE-MODE && echo 'cortexsim-mp013-signal1-rogue-vsphere-vm-created-admin-login'
@@ -56,7 +56,7 @@ mkdir -p /tmp/cortexsim-mp013 && touch /tmp/cortexsim-mp013/new-virtual-machine.
 
 ### 2. Signal 2/7 — NTDS.dit + SYSTEM hive copied from mounted DC VMDK (SAFE-MODE)
 
-`id: step-02` · identity `root` · [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) · platforms `windows` · descends from `step-01` via `process_lineage`
+`id: step-02` · identity `root` · [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
 touch /tmp/cortexsim-mp013/ntds.dit.SAFE-MODE /tmp/cortexsim-mp013/result.kerb.SAFE-MODE && echo 'cortexsim-mp013-signal2-ntds-dit-copied-from-mounted-dc-vmdk-safe-mode-no-real-hive'
@@ -68,7 +68,7 @@ touch /tmp/cortexsim-mp013/ntds.dit.SAFE-MODE /tmp/cortexsim-mp013/result.kerb.S
 
 ### 3. Signal 3/7 — ADRecon domain enumeration burst (ComputerSPNs)
 
-`id: step-03` · identity `www-data` · [`T1087.002`](https://attack.mitre.org/techniques/T1087/002/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `www-data` · [`T1087.002`](https://attack.mitre.org/techniques/T1087/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo 'cortexsim-mp013-signal3-adrecon-domain-enumeration-computerspns'; ldapsearch -VV 2>/dev/null | head -1 || true
@@ -80,7 +80,7 @@ echo 'cortexsim-mp013-signal3-adrecon-domain-enumeration-computerspns'; ldapsear
 
 ### 4. Signal 4/7 — gooner local-admin account created (4720/4624 analog)
 
-`id: step-04` · identity `root` · [`T1136.001`](https://attack.mitre.org/techniques/T1136/001/) · platforms `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1136.001`](https://attack.mitre.org/techniques/T1136/001/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo 'cortexsim-mp013-signal4-local-admin-account-gooner-created-4720-4624'; touch /tmp/cortexsim-mp013/gooner-account.SAFE-MODE
@@ -92,7 +92,7 @@ echo 'cortexsim-mp013-signal4-local-admin-account-gooner-created-4720-4624'; tou
 
 ### 5. Signal 5/7 — forged Kerberos ticket pass-the-ticket auth (RDP/PsExec lateral)
 
-`id: step-05` · identity `www-data` · [`T1550.003`](https://attack.mitre.org/techniques/T1550/003/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-05` · identity `www-data` · [`T1550.003`](https://attack.mitre.org/techniques/T1550/003/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo 'cortexsim-mp013-signal5-forged-kerberos-ticket-pass-the-ticket-rdp-psexec-lateral-safe-mode'; touch /tmp/cortexsim-mp013/result.SAFE-MODE
@@ -104,7 +104,7 @@ echo 'cortexsim-mp013-signal5-forged-kerberos-ticket-pass-the-ticket-rdp-psexec-
 
 ### 6. Signal 6/7 — Chisel SSH-over-HTTPS persistent tunnel on 443
 
-`id: step-06` · identity `www-data` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `windows` · descends from `step-05` via `endpoint_network_stitch`
+`id: step-06` · identity `www-data` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `linux` · descends from `step-05` via `endpoint_network_stitch`
 
 ```bash
 echo 'cortexsim-mp013-signal6-chisel-ssh-over-https-persistent-tunnel-443'; curl -s --max-time 5 "https://${STAGE_HOST:-127.0.0.1}:443/tunnel" -o /dev/null 2>/dev/null || true
@@ -116,7 +116,7 @@ echo 'cortexsim-mp013-signal6-chisel-ssh-over-https-persistent-tunnel-443'; curl
 
 ### 7. Signal 7/7 — bulk cloud exfil attempt to S3 / Snowflake (SAFE-MODE)
 
-`id: step-07` · identity `www-data` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `windows` · descends from `step-06` via `shared_entity`
+`id: step-07` · identity `www-data` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` · descends from `step-06` via `shared_entity`
 
 ```bash
 echo 'cortexsim-mp013-signal7-bulk-cloud-exfil-s3-snowflake-safe-mode-no-real-data-moved'; touch /tmp/cortexsim-mp013/exfil-manifest.SAFE-MODE
@@ -128,7 +128,7 @@ echo 'cortexsim-mp013-signal7-bulk-cloud-exfil-s3-snowflake-safe-mode-no-real-da
 
 ### 8. Terminal — assert the seven ABIOCs collapse to ONE correctly-summarized incident
 
-`id: step-08` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `windows` · descends from `step-07` via `shared_entity`
+`id: step-08` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` · descends from `step-07` via `shared_entity`
 
 ```bash
 echo 'cortexsim-mp013-terminal-assert-single-incident';

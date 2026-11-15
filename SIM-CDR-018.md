@@ -53,7 +53,7 @@ aws rolesanywhere list-trust-anchors --region us-east-1 2>/dev/null || echo cort
 `id: step-02` · identity `container-runtime` · [`T1098.001`](https://attack.mitre.org/techniques/T1098/001/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
-mkdir -p /tmp/cortexsim-cdr-018 && openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -keyout /tmp/cortexsim-cdr-018/attacker-ca.key -out /tmp/cortexsim-cdr-018/attacker-ca.pem -subj '/CN=cortexsim-rolesanywhere-safe-marker' 2>/dev/null || true; printf 'aws rolesanywhere create-trust-anchor --name cortexsim-safe-anchor --source sourceType=CERTIFICATE_BUNDLE\n' > /tmp/cortexsim-cdr-018/SAFE-MODE-createtrustanchor.marker; echo cortexsim-cdr-018-safe-mode-trust-anchor-marked
+rm -rf /tmp/cortexsim-cdr-018 && mkdir -m 700 /tmp/cortexsim-cdr-018 || { echo 'sandbox /tmp/cortexsim-cdr-018 could not be created fresh: something else is at that path' >&2; exit 1; }; openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -keyout /tmp/cortexsim-cdr-018/attacker-ca.key -out /tmp/cortexsim-cdr-018/attacker-ca.pem -subj '/CN=cortexsim-rolesanywhere-safe-marker' 2>/dev/null || true; printf 'aws rolesanywhere create-trust-anchor --name cortexsim-safe-anchor --source sourceType=CERTIFICATE_BUNDLE\n' > /tmp/cortexsim-cdr-018/SAFE-MODE-createtrustanchor.marker; echo cortexsim-cdr-018-safe-mode-trust-anchor-marked
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -65,7 +65,7 @@ mkdir -p /tmp/cortexsim-cdr-018 && openssl req -x509 -newkey rsa:2048 -nodes -da
 `id: step-03` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-02` via `exposure_exploit`
 
 ```bash
-printf 'aws_signing_helper credential-process --role-arn %s --trust-anchor-arn ARN --profile-arn ARN\n' "${TARGET_ROLE_ARN:-arn:aws:iam::000000000000:role/cortexsim-rolesanywhere-target}" > /tmp/cortexsim-cdr-018/SAFE-MODE-createsession.marker; echo cortexsim-cdr-018-safe-mode-createsession-marked
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-cdr-018 2>/dev/null)" = "directory:$(id -u):700" ] || { echo 'sandbox /tmp/cortexsim-cdr-018 is missing or not ours: step-02 did not complete' >&2; exit 1; }; printf 'aws_signing_helper credential-process --role-arn %s --trust-anchor-arn ARN --profile-arn ARN\n' "${TARGET_ROLE_ARN:-arn:aws:iam::000000000000:role/cortexsim-rolesanywhere-target}" > /tmp/cortexsim-cdr-018/SAFE-MODE-createsession.marker; echo cortexsim-cdr-018-safe-mode-createsession-marked
 ```
 
 | Expected detection | Plane | Type | Card |

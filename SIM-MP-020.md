@@ -125,6 +125,8 @@ ss -tlpn 2>/dev/null || netstat -tlpn 2>/dev/null || true
 
 ```bash
 netstat.exe -ano | findstr.exe 3389
+$global:LASTEXITCODE = 0
+Write-Output 'cortexsim-mp-020-rdp-listener-probe-complete'
 ```
 
 </details>
@@ -146,7 +148,7 @@ mkdir -p /tmp/.cortexsim-mp020 && tar -czf /tmp/.cortexsim-mp020/stage.tgz /etc/
 **windows**
 
 ```bash
-powershell.exe -NoProfile -Command "Compress-Archive -Path $env:WINDIR\System32\drivers\etc\hosts -DestinationPath $env:TEMP\cortexsim-mp020.zip -Force"
+powershell.exe -NoProfile -Command "Compress-Archive -Path '$env:WINDIR\System32\drivers\etc\hosts' -DestinationPath '$env:TEMP\cortexsim-mp020.zip' -Force; Get-Item '$env:TEMP\cortexsim-mp020.zip' | Select-Object FullName, Length; Remove-Item -Force '$env:TEMP\cortexsim-mp020.zip'"
 ```
 
 </details>
@@ -182,6 +184,7 @@ powershell.exe -NoProfile -Command "Write-Output 'cortexsim-mp-020: CR-MP-0020 r
 
 ```bash
 rm -rf /tmp/.cortexsim-mp020
+cmd.exe /c if exist "%TEMP%\cortexsim-mp020.zip" del /f /q "%TEMP%\cortexsim-mp020.zip"
 echo 'cortexsim-mp-020 cleanup complete — exfil staging dir removed; no real DCSync/persistence/encryption performed'
 ```
 

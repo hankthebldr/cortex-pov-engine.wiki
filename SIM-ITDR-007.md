@@ -39,7 +39,7 @@ expected alert (target ≥ 90%).
 
 ### 1. LSASS memory harvest — parse credentials from a dumped LSASS image with pypykatz
 
-`id: step-01` · identity `root` · [`T1003.001`](https://attack.mitre.org/techniques/T1003/001/) · platforms `windows`
+`id: step-01` · identity `root` · [`T1003.001`](https://attack.mitre.org/techniques/T1003/001/) · platforms `linux`
 
 ```bash
 echo '[ITDR-007] LSASS credential parse via pypykatz (T1003.001)';
@@ -60,7 +60,7 @@ echo '[*] XDR should flag a non-system process opening a handle to lsass.exe (cr
 
 ### 2. AD DACL abuse — grant GenericAll on a privileged object via bloodyAD
 
-`id: step-02` · identity `root` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `windows` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `root` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
 echo '[ITDR-007] AD ACL/DACL abuse via bloodyAD (T1098 / privilege escalation)';
@@ -82,7 +82,7 @@ echo '[*] ITDR should flag an abnormal nTSecurityDescriptor / DACL write grantin
 
 ### 3. Kerberos relay local privilege escalation — KrbRelayUp against the local machine
 
-`id: step-03` · identity `root` · [`T1550`](https://attack.mitre.org/techniques/T1550/) · platforms `windows` · descends from `step-02` via `shared_entity`
+`id: step-03` · identity `root` · [`T1550`](https://attack.mitre.org/techniques/T1550/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
 echo '[ITDR-007] Kerberos relay local privesc via KrbRelayUp (T1550 / T1068)';
@@ -101,7 +101,7 @@ echo '[*] ITDR should flag a Kerberos relay from the local host to LDAP / a mach
 
 ### 4. SeImpersonate token abuse — PrintSpoofer named-pipe escalation to SYSTEM
 
-`id: step-04` · identity `root` · [`T1134`](https://attack.mitre.org/techniques/T1134/) · platforms `windows` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1134`](https://attack.mitre.org/techniques/T1134/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 echo '[ITDR-007] SeImpersonate named-pipe escalation via PrintSpoofer (T1134)';
@@ -119,7 +119,7 @@ echo '[*] XDR should flag a SeImpersonate-holding service process spawning a SYS
 
 ### 5. Access token theft — duplicate and impersonate a SYSTEM/privileged token via Tokenvator
 
-`id: step-05` · identity `root` · [`T1134`](https://attack.mitre.org/techniques/T1134/) · platforms `windows` · descends from `step-04` via `process_lineage`
+`id: step-05` · identity `root` · [`T1134`](https://attack.mitre.org/techniques/T1134/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
 echo '[ITDR-007] Access token theft and impersonation via Tokenvator (T1134)';

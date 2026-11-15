@@ -58,7 +58,7 @@ the hard positive exist to catch.
 
 ### 1. Publish the run's labelled ground-truth manifest, then fire malicious signal 1/4 — spearphishing credential link delivered and clicked
 
-`id: step-01` · identity `www-data` · [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) · platforms `windows` `linux` `macos`
+`id: step-01` · identity `www-data` · [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) · platforms `linux` `macos`
 
 ```bash
 set -u
@@ -151,7 +151,7 @@ powershell.exe -NoProfile -Command "'198.51.100.31','198.51.100.32','198.51.100.
 
 ### 4. Malicious signal 4/4 — valid-account cloud administrative role assumption (the elevation the AI must rank #1)
 
-`id: step-04` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `windows` `linux` · descends from `step-03` via `shared_entity`
+`id: step-04` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
 set -u
@@ -168,7 +168,7 @@ echo cortexsim-mp021-cloud-admin-assumption-emitted
 
 ### 5. HARD POSITIVE — backup automation identity genuinely deviates from its own learned job envelope
 
-`id: step-05` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `windows` · descends from `step-01` via `temporal`
+`id: step-05` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` · descends from `step-01` via `temporal`
 
 ```bash
 set -u
@@ -189,7 +189,7 @@ echo cortexsim-mp021-hard-positive-envelope-deviation-emitted
 
 ### 6. BENIGN NEAR-MISS FLOOR at volume — authenticated scanner sweep, sanctioned admin module load, RMM patch fan-out, in-window backup
 
-`id: step-06` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` `windows` · descends from `step-01` via `temporal`
+`id: step-06` · identity `svc-backup` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux` · descends from `step-01` via `temporal`
 
 ```bash
 set -u
@@ -214,7 +214,7 @@ echo "cortexsim-mp021-benign-floor-emitted classes=4 target=$SIZE"
 
 ### 7. TERMINAL MEASUREMENT — collapse ratio, confusion matrix against the label column, recall miss list, email disposition latency
 
-`id: step-07` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `windows` · descends from `step-04` via `shared_entity`
+`id: step-07` · identity `root` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-04` via `shared_entity`
 
 ```bash
 set -u

@@ -4,12 +4,12 @@
 
 **Cortex engine:** XSIAM Correlation Engine
 
-**38 scenarios · 239 steps · 442 expected detections**
+**39 scenarios · 243 steps · 452 expected detections**
 
 | Detection type | Scenarios |
 |---|---:|
-| `XQL` | 38 |
-| `Correlation` | 37 |
+| `XQL` | 39 |
+| `Correlation` | 38 |
 | `BIOC` | 30 |
 | `ABIOC` | 27 |
 | `IOC` | 19 |
@@ -71,6 +71,7 @@
 | [[SIM-MP-035]] | BUGSTER AI-Assisted WordPress Brute Force to MongoDB Exfil and PowerShell C2 — EDR + NGFW + AI Access Stitch | [`T1110.001`](https://attack.mitre.org/techniques/T1110/001/) | 9 | ↓↑ |
 | [[SIM-MP-036]] | PAN-OS CVE-2026-0257 Post-Exploitation — GlobalProtect Bypass Foothold to RMM Recon, RDP/SMB, vCenter/ESXi and VMDK Credential Theft (Unit 42) | [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) | 9 | ↓↑ |
 | [[SIM-MP-037]] | PHP2Shell PHP-Worker Post-Exploitation - Unit 42 MTH Hunting Queries (Endpoint + NGFW Stitch) | [`T1190`](https://attack.mitre.org/techniques/T1190/) | 7 | ↓↑ |
+| [[SIM-MP-038]] | Pink (CL-CRI-1147) — Vishing to an Attacker Passkey, SharePoint/OneDrive Exfiltration and Internal Extortion (Unit 42) | [`T1566.004`](https://attack.mitre.org/techniques/T1566/004/) | 4 | ↓ |
 
 `↓` pull (agent)  ·  `↑` push (bundle)
 

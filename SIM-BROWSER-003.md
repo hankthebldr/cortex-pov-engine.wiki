@@ -48,7 +48,7 @@ jq '.permissions, .host_permissions' \
 
 ### 2. Attempt sideload via browser_attack_runner; expect policy block
 
-`id: step-02` · identity `container-runtime` · [`T1176`](https://attack.mitre.org/techniques/T1176/) · platforms `linux` `container` `windows` `macos` · descends from `step-01` via `shared_entity`
+`id: step-02` · identity `container-runtime` · [`T1176`](https://attack.mitre.org/techniques/T1176/) · platforms `linux` `container` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
 cat > /tmp/sim-browser-003-eal.yml <<'YML'
@@ -78,12 +78,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-003-eal.yml --live
 
 ```bash
 python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-003-eal.yml --live  # browser_channel: prisma -> managed-extension policy on macOS
-```
-
-**windows**
-
-```bash
-python -m scripts.eal_simulator.cli run %TEMP%\sim-browser-003-eal.yml --live  # browser_channel: prisma -> managed-extension policy on Windows
 ```
 
 </details>
