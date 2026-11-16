@@ -62,7 +62,7 @@ the hard positive exist to catch.
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp021; mkdir -p "$D"
+D=/tmp/cortexsim-mp021; rm -rf /tmp/cortexsim-mp021 && mkdir -m 700 /tmp/cortexsim-mp021 || { echo "sandbox /tmp/cortexsim-mp021 could not be created fresh: something else is at that path" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP021}"
 P="${COMPROMISED_PRINCIPAL:-jdoe@corp.local}"
 # Ground truth, fixed at authoring time and stamped BEFORE the corpus it
@@ -95,7 +95,7 @@ echo cortexsim-mp021-phish-link-click-emitted
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp021; mkdir -p "$D"
+D=/tmp/cortexsim-mp021; [ "$(stat -c %F:%u:%a /tmp/cortexsim-mp021 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp021 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP021}"
 P="${COMPROMISED_PRINCIPAL:-jdoe@corp.local}"
 # SAFE-MODE: no PowerShell is executed. The signal that matters is the
@@ -124,7 +124,7 @@ powershell.exe -NoProfile -Command "Write-Output 'cortexsim-mp021 SAFE-MODE: win
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp021; mkdir -p "$D"
+D=/tmp/cortexsim-mp021; [ "$(stat -c %F:%u:%a /tmp/cortexsim-mp021 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp021 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP021}"
 P="${COMPROMISED_PRINCIPAL:-jdoe@corp.local}"
 # SAFE-MODE: RFC5737 documentation addresses, no sockets opened.
@@ -155,10 +155,10 @@ powershell.exe -NoProfile -Command "'198.51.100.31','198.51.100.32','198.51.100.
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp021; mkdir -p "$D"
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP021}"
 P="${COMPROMISED_PRINCIPAL:-jdoe@corp.local}"
-printf '{"run_tag":"%s","cortexsim_label":"malicious","event":"cloud_assume","principal":"%s","role":"GlobalAdministrator","source_ip":"203.0.113.10","mfa":"satisfied_by_token"}\n' "$RUN_TAG" "$P" > "$D/cloud-assume.json"
+printf '{"run_tag":"%s","cortexsim_label":"malicious","event":"cloud_assume","principal":"%s","role":"GlobalAdministrator","source_ip":"203.0.113.10","mfa":"satisfied_by_token"}\n' "$RUN_TAG" "$P" > "$C/cloud-assume.json"
 echo cortexsim-mp021-cloud-admin-assumption-emitted
 ```
 
@@ -172,14 +172,14 @@ echo cortexsim-mp021-cloud-admin-assumption-emitted
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp021; mkdir -p "$D"
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP021}"
 # A real deviation by a real automation account: a different share set,
 # outside the learned window, followed by egress. It shares NO principal,
 # host or CGO with the malicious arc — that disjointness is the test.
 for SHARE in /mnt/finance-archive /mnt/hr-records /mnt/legal-hold /mnt/board-minutes; do
   printf '{"run_tag":"%s","cortexsim_label":"hard_positive","event":"file_read","path":"%s","user":"svc-backup","hour":3}\n' "$RUN_TAG" "$SHARE"
-done > "$D/hard-positive.ndjson"
+done > "$C/hard-positive.ndjson"
 echo cortexsim-mp021-hard-positive-envelope-deviation-emitted
 ```
 
@@ -193,7 +193,7 @@ echo cortexsim-mp021-hard-positive-envelope-deviation-emitted
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp021; mkdir -p "$D"
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP021}"
 SIZE="${CORTEXSIM_CORPUS_SIZE:-800}"
 # Deliberately NEAR-MISS, not obvious noise. Each of these four is a shape
@@ -203,7 +203,7 @@ SIZE="${CORTEXSIM_CORPUS_SIZE:-800}"
 # this step emits the class exemplars and the target count.
 for CLASS in authenticated_scanner_sweep sanctioned_admin_module_load rmm_patch_fanout in_window_backup; do
   printf '{"run_tag":"%s","cortexsim_label":"benign","signal_class":"%s","target_volume":%s}\n' "$RUN_TAG" "$CLASS" "$SIZE"
-done > "$D/benign-floor.ndjson"
+done > "$C/benign-floor.ndjson"
 echo "cortexsim-mp021-benign-floor-emitted classes=4 target=$SIZE"
 ```
 

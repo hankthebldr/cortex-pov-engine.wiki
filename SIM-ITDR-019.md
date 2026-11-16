@@ -46,10 +46,11 @@ persistence legs that raise the expected alert (target ≥ 90%).
 `id: step-01` · identity `container-runtime` · [`T1556`](https://attack.mitre.org/techniques/T1556/) · platforms `linux` `container`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/azure/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 : "${TARGET_USER:=svc-automation@cortexsim-canary.invalid}"
-cat > /tmp/itdr-019.yml <<YML
+cat > "$C/itdr-019.yml" <<YML
 campaign_id: CMP-ITDR-019
 name: "ITDR — Azure conditional-access policy weakening"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -66,7 +67,7 @@ steps:
       event_pattern: conditional_access_policy_change
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/itdr-019.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/itdr-019.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -79,10 +80,11 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-019.yml --live
 `id: step-02` · identity `container-runtime` · [`T1114.003`](https://attack.mitre.org/techniques/T1114/003/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/azure/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 : "${TARGET_USER:=svc-automation@cortexsim-canary.invalid}"
-cat > /tmp/itdr-019-rule.yml <<YML
+cat > "$C/itdr-019-rule.yml" <<YML
 campaign_id: CMP-ITDR-019
 name: "ITDR — Azure external inbox-rule persistence"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -100,7 +102,7 @@ steps:
       target_user: "$TARGET_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/itdr-019-rule.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/itdr-019-rule.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -134,7 +136,6 @@ echo cortexsim-itdr-019-validate-and-correlate-azure-identity-persistence
 ## Cleanup
 
 ```bash
-rm -f /tmp/itdr-019.yml /tmp/itdr-019-rule.yml
 echo cortexsim-itdr-019-cleanup-complete
 ```
 

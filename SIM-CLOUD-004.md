@@ -38,7 +38,8 @@ the share of injected grants that raise the expected alert (target ≥ 90%).
 `id: step-01` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux`
 
 ```bash
-cat > /tmp/cloud-004-okta.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-004-okta.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-004
 name: "Cloud App — rotation step 1 Okta"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -55,7 +56,7 @@ steps:
       scope_preset: risky_drive
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-004-okta.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-004-okta.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -67,8 +68,9 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-004-okta.yml --live
 `id: step-02` · identity `container-runtime` · [`T1090`](https://attack.mitre.org/techniques/T1090/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 sleep 30
-cat > /tmp/cloud-004-ms.yml <<'YML'
+cat > "$C/cloud-004-ms.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-004
 name: "Cloud App — rotation step 2 Microsoft"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -84,7 +86,7 @@ steps:
       scope_preset: admin_consent
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-004-ms.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-004-ms.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -96,8 +98,9 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-004-ms.yml --live
 `id: step-03` · identity `container-runtime` · [`T1090`](https://attack.mitre.org/techniques/T1090/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 sleep 30
-cat > /tmp/cloud-004-google.yml <<'YML'
+cat > "$C/cloud-004-google.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-004
 name: "Cloud App — rotation step 3 Google"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -113,7 +116,7 @@ steps:
       scope_preset: risky_drive
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-004-google.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-004-google.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |

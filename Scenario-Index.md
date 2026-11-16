@@ -2,7 +2,7 @@
 
 # Scenario Index
 
-**205 loadable scenarios across 16 detection planes.** Every row below parsed clean through the engine's own loader (`core/engine/scenario_loader.py`) at publish time — a scenario the engine rejects never reaches this page.
+**187 loadable scenarios across 13 detection planes.** Every row below parsed clean through the engine's own loader (`core/engine/scenario_loader.py`) at publish time — a scenario the engine rejects never reaches this page.
 
 | Plane | Engine | Scenarios |
 |---|---|---:|
@@ -14,15 +14,12 @@
 | [[Plane-NDR\|NDR]] | Network Security / Firewall Analytics | 12 |
 | [[Plane-CLOUD_APP\|CLOUD_APP]] | Cortex Cloud App Security | 10 |
 | [[Plane-TIM\|TIM]] | Cortex Threat Intel Management | 9 |
-| [[Plane-AI_SPM\|AI_SPM]] | Cortex AI Security Posture Management | 7 |
 | [[Plane-AI_ACCESS\|AI_ACCESS]] | Cortex AI Access Security | 6 |
-| [[Plane-ASM\|ASM]] | Cortex Attack Surface Management | 6 |
 | [[Plane-BROWSER\|BROWSER]] | Prisma Browser | 6 |
 | [[Plane-AIRS\|AIRS]] | Cortex AI Runtime Security | 5 |
-| [[Plane-CSPM\|CSPM]] | Cortex Cloud Posture Management | 5 |
 | [[Plane-DLP\|DLP]] | Enterprise DLP · DSPM · DDR · Endpoint DLP | 5 |
 | [[Plane-EMAIL\|EMAIL]] | XSIAM / NG-SIEM (Proofpoint TAP + M365 ingestion) | 5 |
-| | **Total** | **205** |
+| | **Total** | **187** |
 
 ## All scenarios
 
@@ -39,13 +36,6 @@
 | [[SIM-AIACC-004]] | `AI_ACCESS` | AI Access — Jailbreak Prompt Fingerprint Detection | `TA0001` Initial Access | [`T1656`](https://attack.mitre.org/techniques/T1656/) |
 | [[SIM-AIACC-005]] | `AI_ACCESS` | AI Access — Cross-Provider Rotation (OpenAI → Gemini → Anthropic) | `TA0005` Defense Evasion | [`T1090`](https://attack.mitre.org/techniques/T1090/) |
 | [[SIM-AIACC-006]] | `AI_ACCESS` | Token Jacking — A Stolen LLM Provider API Key Replayed From Foreign Infrastructure for Unauthorized Compute | `TA0006` Credential Access | [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) |
-| [[SIM-AISPM-001]] | `AI_SPM` | AI Asset Discovery & Inventory — Shadow AI Detection | `TA0007` Discovery | [`T1526`](https://attack.mitre.org/techniques/T1526/) |
-| [[SIM-AISPM-002]] | `AI_SPM` | AI Model Security Assessment — Overprivileged Role + Misconfig Findings | `TA0001` Initial Access | [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) |
-| [[SIM-AISPM-003]] | `AI_SPM` | AI Ecosystem & Supply Chain Risk — Vulnerable ML Dependencies + EU AI Act | `TA0001` Initial Access | [`T1195.002`](https://attack.mitre.org/techniques/T1195/002/) |
-| [[SIM-AISPM-004]] | `AI_SPM` | AI Static Risk Analysis — Hardcoded Credentials + Insecure Pickle + Unvalidated Inputs | `TA0006` Credential Access | [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) |
-| [[SIM-AISPM-005]] | `AI_SPM` | AI Sensitive Data Classification — PII/PHI/PCI in Training Sets | `TA0009` Collection | [`T1530`](https://attack.mitre.org/techniques/T1530/) |
-| [[SIM-AISPM-006]] | `AI_SPM` | AI Security Dashboard & Posture — Aggregate View Across All Discovered AI Assets | `TA0007` Discovery | [`T1526`](https://attack.mitre.org/techniques/T1526/) |
-| [[SIM-AISPM-007]] | `AI_SPM` | GCP Vertex AI Double Agent — Deployed Reasoning-Engine Steals P4SA Token for Cross-Project GCS Read + Image Exfil | `TA0006` Credential Access | [`T1552.005`](https://attack.mitre.org/techniques/T1552/005/) |
 | [[SIM-APB-001]] | `ANALYTICS` | Governed Autonomy — Autonomous Action Audit-Trail Reconstruction Across Three Incident Classes (Identity Disable · Endpoint Isolate · Cloud Token Revoke) | `TA0004` Privilege Escalation | [`T1078`](https://attack.mitre.org/techniques/T1078/) |
 | [[SIM-MP-001]] | `ANALYTICS` | C2 Beacon Callback — NGFW + XDR Stitch Validation | `TA0011` Command and Control | [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) |
 | [[SIM-MP-002]] | `ANALYTICS` | Kerberoast + Pass-the-Hash Lateral Movement — ITDR + EDR + NDR Stitch | `TA0006` Credential Access | [`T1558.003`](https://attack.mitre.org/techniques/T1558/003/) |
@@ -85,12 +75,6 @@
 | [[SIM-MP-036]] | `ANALYTICS` | PAN-OS CVE-2026-0257 Post-Exploitation — GlobalProtect Bypass Foothold to RMM Recon, RDP/SMB, vCenter/ESXi and VMDK Credential Theft (Unit 42) | `TA0006` Credential Access | [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) |
 | [[SIM-MP-037]] | `ANALYTICS` | PHP2Shell PHP-Worker Post-Exploitation - Unit 42 MTH Hunting Queries (Endpoint + NGFW Stitch) | `TA0001` Initial Access | [`T1190`](https://attack.mitre.org/techniques/T1190/) |
 | [[SIM-MP-038]] | `ANALYTICS` | Pink (CL-CRI-1147) — Vishing to an Attacker Passkey, SharePoint/OneDrive Exfiltration and Internal Extortion (Unit 42) | `TA0001` Initial Access | [`T1566.004`](https://attack.mitre.org/techniques/T1566/004/) |
-| [[SIM-ASM-001]] | `ASM` | ASM — Internet-Exposed Attack-Surface Discovery & Enumeration | `TA0043` Reconnaissance | [`T1595`](https://attack.mitre.org/techniques/T1595/) |
-| [[SIM-ASM-002]] | `ASM` | ASM — Inbound Vulnerability-Scanning Reconnaissance | `TA0043` Reconnaissance | [`T1595.002`](https://attack.mitre.org/techniques/T1595/002/) |
-| [[SIM-ASM-003]] | `ASM` | ASM — Passive OSINT Victim-Info Gathering Reconnaissance | `TA0043` Reconnaissance | [`T1592`](https://attack.mitre.org/techniques/T1592/) |
-| [[SIM-ASM-004]] | `ASM` | ASM — Web-Application Attack-Surface Enumeration & Exploitation | `TA0043` Reconnaissance | [`T1595.002`](https://attack.mitre.org/techniques/T1595/002/) |
-| [[SIM-ASM-005]] | `ASM` | ASM Exposure-to-RCE: Internet-Exposed WSUS (CVE-2025-59287) → Domain Recon → Webhook Exfil | `TA0001` Initial Access | [`T1190`](https://attack.mitre.org/techniques/T1190/) |
-| [[SIM-ASM-006]] | `ASM` | ASM — Scattered Spider Pre-Attack OSINT + Help-Desk Profiling as a Vishing-Precursor Recon Correlation | `TA0043` Reconnaissance | [`T1589`](https://attack.mitre.org/techniques/T1589/) |
 | [[SIM-BROWSER-001]] | `BROWSER` | Browser — Credential Paste into Untrusted Origin | `TA0006` Credential Access | [`T1552`](https://attack.mitre.org/techniques/T1552/) |
 | [[SIM-BROWSER-002]] | `BROWSER` | Browser — Drive-by Download from Phishing Page | `TA0001` Initial Access | [`T1189`](https://attack.mitre.org/techniques/T1189/) |
 | [[SIM-BROWSER-003]] | `BROWSER` | Browser — Sideloaded Risky Chrome Extension | `TA0003` Persistence | [`T1176`](https://attack.mitre.org/techniques/T1176/) |
@@ -136,11 +120,6 @@
 | [[SIM-CLOUD-008]] | `CLOUD_APP` | Microsoft 365 Storage Exfiltration + Mailbox Enumeration by an Azure App | `TA0010` Exfiltration | [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) |
 | [[SIM-CLOUD-009]] | `CLOUD_APP` | Cloud App — Microsoft SharePoint & OneDrive Enumeration | `TA0007` Discovery | [`T1526`](https://attack.mitre.org/techniques/T1526/) |
 | [[SIM-CLOUD-010]] | `CLOUD_APP` | Trusted-Relationship Abuse — A Compromised Vendor's Consented Integration Pivots Into the Tenant With No Sign-In Anomaly | `TA0001` Initial Access | [`T1199`](https://attack.mitre.org/techniques/T1199/) |
-| [[SIM-CSPM-001]] | `CSPM` | Cloud Posture Misconfiguration Sweep — Cortex Cloud CSPM | `TA0009` Collection | [`T1530`](https://attack.mitre.org/techniques/T1530/) |
-| [[SIM-CSPM-002]] | `CSPM` | Cloud Posture Drift Correlation — Cortex Cloud CSPM | `TA0005` Defense Evasion | [`T1562.008`](https://attack.mitre.org/techniques/T1562/008/) |
-| [[SIM-CSPM-003]] | `CSPM` | IAM Trust-Policy / PassRole Posture Finding Correlated to Runtime AssumeRole + IMDS Privilege-Escalation Chain | `TA0004` Privilege Escalation | [`T1548.005`](https://attack.mitre.org/techniques/T1548/005/) |
-| [[SIM-CSPM-004]] | `CSPM` | Unencrypted-Snapshot / KMS-Gap Posture Finding Correlated to Cross-Account Snapshot Export — Cortex Cloud CSPM | `TA0010` Exfiltration | [`T1537`](https://attack.mitre.org/techniques/T1537/) |
-| [[SIM-CSPM-005]] | `CSPM` | Code-to-Cloud Extortion — Exposed IAM Key to Stolen-Key S3 Mass-Export + Ransom (Cortex Cloud CSPM) | `TA0006` Credential Access | [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) |
 | [[SIM-DLP-001]] | `DLP` | USB Removable Media Exfiltration of Sensitive Customer Records | `TA0010` Exfiltration | [`T1052.001`](https://attack.mitre.org/techniques/T1052/001/) |
 | [[SIM-DLP-002]] | `DLP` | Encrypted Archive Staging of Sensitive Corporate Data | `TA0009` Collection | [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) |
 | [[SIM-DLP-003]] | `DLP` | Unsanctioned SaaS Web Upload of Confidential Financial Data | `TA0010` Exfiltration | [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) |

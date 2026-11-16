@@ -44,11 +44,13 @@ tenant by the DC; this run does not put them on the wire.
 `id: step-01` · identity `direct` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux`
 
 ```bash
+rm -rf /tmp/cortexsim-mp-034 && mkdir -m 700 /tmp/cortexsim-mp-034 || { echo "sandbox /tmp/cortexsim-mp-034 could not be created fresh: something else is at that path" >&2; exit 1; }
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/entra/signin/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 CORTEXSIM_USER="${CORTEXSIM_USER:-cortexsim.canary@${LAB_TENANT:-cortexsim-canary.invalid}}"
-printf '%s\n' "$CORTEXSIM_USER" > /tmp/mp-034-principal
-cat > /tmp/mp-034-risky.yml <<YML
+printf '%s\n' "$CORTEXSIM_USER" > /tmp/cortexsim-mp-034/mp-034-principal
+cat > "$C/mp-034-risky.yml" <<YML
 campaign_id: CMP-MP-RISKY-034
 name: "MP-034 — Jingle Thief azure_risky_login"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -67,7 +69,7 @@ steps:
       target_user: "$CORTEXSIM_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-034-risky.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-034-risky.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -80,11 +82,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-034-risky.yml --live
 `id: step-02` · identity `direct` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-034 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-034 is missing or not ours: step-01 did not complete" >&2; exit 1; }
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/entra/signin/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-test -s /tmp/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
-CORTEXSIM_USER=$(cat /tmp/mp-034-principal)
-cat > /tmp/mp-034-travel.yml <<YML
+test -s /tmp/cortexsim-mp-034/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
+CORTEXSIM_USER=$(cat /tmp/cortexsim-mp-034/mp-034-principal)
+cat > "$C/mp-034-travel.yml" <<YML
 campaign_id: CMP-MP-TRAVEL-034
 name: "MP-034 — Jingle Thief impossible_travel"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -103,7 +107,7 @@ steps:
       target_user: "$CORTEXSIM_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-034-travel.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-034-travel.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -115,11 +119,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-034-travel.yml --live
 `id: step-03` · identity `direct` · [`T1213.002`](https://attack.mitre.org/techniques/T1213/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-034 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-034 is missing or not ours: step-01 did not complete" >&2; exit 1; }
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/o365/audit/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-test -s /tmp/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
-CORTEXSIM_USER=$(cat /tmp/mp-034-principal)
-cat > /tmp/mp-034-sharepoint.yml <<YML
+test -s /tmp/cortexsim-mp-034/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
+CORTEXSIM_USER=$(cat /tmp/cortexsim-mp-034/mp-034-principal)
+cat > "$C/mp-034-sharepoint.yml" <<YML
 campaign_id: CMP-MP-SHAREPOINT-034
 name: "MP-034 — Jingle Thief sharepoint_enumeration"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -137,7 +143,7 @@ steps:
       target_user: "$CORTEXSIM_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-034-sharepoint.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-034-sharepoint.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -149,11 +155,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-034-sharepoint.yml --live
 `id: step-04` · identity `direct` · [`T1213.002`](https://attack.mitre.org/techniques/T1213/002/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-034 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-034 is missing or not ours: step-01 did not complete" >&2; exit 1; }
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/o365/audit/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-test -s /tmp/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
-CORTEXSIM_USER=$(cat /tmp/mp-034-principal)
-cat > /tmp/mp-034-onedrive.yml <<YML
+test -s /tmp/cortexsim-mp-034/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
+CORTEXSIM_USER=$(cat /tmp/cortexsim-mp-034/mp-034-principal)
+cat > "$C/mp-034-onedrive.yml" <<YML
 campaign_id: CMP-MP-ONEDRIVE-034
 name: "MP-034 — Jingle Thief onedrive_enumeration"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -172,7 +180,7 @@ steps:
       target_user: "$CORTEXSIM_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-034-onedrive.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-034-onedrive.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -184,11 +192,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-034-onedrive.yml --live
 `id: step-05` · identity `direct` · [`T1530`](https://attack.mitre.org/techniques/T1530/) · platforms `linux` · descends from `step-04` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-034 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-034 is missing or not ours: step-01 did not complete" >&2; exit 1; }
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/o365/audit/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-test -s /tmp/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
-CORTEXSIM_USER=$(cat /tmp/mp-034-principal)
-cat > /tmp/mp-034-download.yml <<YML
+test -s /tmp/cortexsim-mp-034/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
+CORTEXSIM_USER=$(cat /tmp/cortexsim-mp-034/mp-034-principal)
+cat > "$C/mp-034-download.yml" <<YML
 campaign_id: CMP-MP-DOWNLOAD-034
 name: "MP-034 — Jingle Thief storage_exfiltration"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -207,7 +217,7 @@ steps:
       target_user: "$CORTEXSIM_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-034-download.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-034-download.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -220,11 +230,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-034-download.yml --live
 `id: step-06` · identity `direct` · [`T1114.003`](https://attack.mitre.org/techniques/T1114/003/) · platforms `linux` · descends from `step-05` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-034 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-034 is missing or not ours: step-01 did not complete" >&2; exit 1; }
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/o365/audit/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-test -s /tmp/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
-CORTEXSIM_USER=$(cat /tmp/mp-034-principal)
-cat > /tmp/mp-034-rule.yml <<YML
+test -s /tmp/cortexsim-mp-034/mp-034-principal || { printf 'run step-01 first: no shared principal\n' >&2; exit 3; }
+CORTEXSIM_USER=$(cat /tmp/cortexsim-mp-034/mp-034-principal)
+cat > "$C/mp-034-rule.yml" <<YML
 campaign_id: CMP-MP-RULE-034
 name: "MP-034 — Jingle Thief mailbox_rule_creation"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -242,7 +254,7 @@ steps:
       target_user: "$CORTEXSIM_USER"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-034-rule.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-034-rule.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -263,7 +275,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-034-rule.yml --live
 ## Cleanup
 
 ```bash
-rm -f /tmp/mp-034-principal /tmp/mp-034-risky.yml /tmp/mp-034-travel.yml /tmp/mp-034-sharepoint.yml /tmp/mp-034-onedrive.yml /tmp/mp-034-download.yml /tmp/mp-034-rule.yml
+rm -rf /tmp/cortexsim-mp-034
 ```
 
 ---

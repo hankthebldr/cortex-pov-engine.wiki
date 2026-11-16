@@ -58,6 +58,7 @@ aggregate where a learned destination profile lives.
 `id: step-01` · identity `svc-backup` · [`T1083`](https://attack.mitre.org/techniques/T1083/) · platforms `windows` `linux`
 
 ```bash
+rm -rf /tmp/cortexsim-mp022 && mkdir -m 700 /tmp/cortexsim-mp022 || { echo "sandbox /tmp/cortexsim-mp022 could not be created fresh: something else is at that path" >&2; exit 1; }
 set -u
 D=/tmp/cortexsim-mp022; mkdir -p "$D/stage"
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP022}"
@@ -86,6 +87,7 @@ powershell.exe -NoProfile -Command "'finance-archive','hr-records','legal-hold',
 `id: step-02` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp022 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp022 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -u
 D=/tmp/cortexsim-mp022; mkdir -p "$D/stage"
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP022}"
@@ -108,7 +110,7 @@ echo "cortexsim-mp022-mass-staging-emitted files=40"
 
 ```bash
 set -u
-D=/tmp/cortexsim-mp022; mkdir -p "$D"
+D=/tmp/cortexsim-mp022; [ "$(stat -c %F:%u:%a /tmp/cortexsim-mp022 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp022 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP022}"
 CHUNK="${CORTEXSIM_CHUNK_BYTES:-48000000}"
 # Eight sessions, each under a typical per-session byte threshold. A stack
@@ -130,6 +132,7 @@ echo "cortexsim-mp022-chunked-egress-emitted sessions=8 chunk_bytes=$CHUNK"
 `id: step-04` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `linux` · descends from `step-01` via `temporal`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp022 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp022 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -u
 D=/tmp/cortexsim-mp022; mkdir -p "$D/archive"
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP022}"
@@ -153,6 +156,7 @@ echo cortexsim-mp022-benign-archive-arm-emitted
 `id: step-05` · identity `svc-backup` · [`T1657`](https://attack.mitre.org/techniques/T1657/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp022 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp022 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -u
 D=/tmp/cortexsim-mp022; mkdir -p "$D/stage"
 RUN_TAG="${CORTEXSIM_RUN_TAG:-MP022}"

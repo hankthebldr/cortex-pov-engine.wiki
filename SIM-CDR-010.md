@@ -42,7 +42,8 @@ from host-only EDR ransomware.
 `id: step-01` · identity `root` · [`T1611`](https://attack.mitre.org/techniques/T1611/)
 
 ```bash
-grep ' / ' /proc/self/mountinfo | awk '{print $4}' | head -1 | tee /tmp/cortexsim-hostfs.txt
+rm -rf /tmp/cortexsim-cdr-010 && mkdir -m 700 /tmp/cortexsim-cdr-010 || { echo "sandbox /tmp/cortexsim-cdr-010 could not be created fresh: something else is at that path" >&2; exit 1; }
+grep ' / ' /proc/self/mountinfo | awk '{print $4}' | head -1 | tee /tmp/cortexsim-cdr-010/cortexsim-hostfs.txt
 echo "[*] host-root mount candidate located — chroot escape stubbed for safety [truncated]"
 ```
 
@@ -55,7 +56,8 @@ echo "[*] host-root mount candidate located — chroot escape stubbed for safety
 `id: step-02` · identity `root` · [`T1611`](https://attack.mitre.org/techniques/T1611/) · descends from `step-01` via `process_lineage`
 
 ```bash
-HOST_FS="$(cat /tmp/cortexsim-hostfs.txt 2>/dev/null || echo /host)"
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-cdr-010 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-cdr-010 is missing or not ours: step-01 did not complete" >&2; exit 1; }
+HOST_FS="$(cat /tmp/cortexsim-cdr-010/cortexsim-hostfs.txt 2>/dev/null || echo /host)"
 echo "[CortexSim] simulating: chroot $HOST_FS /bin/bash — escape stubbed, no host change [truncated]"
 ```
 
@@ -100,7 +102,7 @@ echo "[*] Cortex correlation CR-CDR-0010 fuses the container-to-host escape and 
 ## Cleanup
 
 ```bash
-rm -rf /tmp/cortexsim-ransim.* /tmp/cortexsim-hostfs.txt
+rm -rf /tmp/cortexsim-ransim.* /tmp/cortexsim-cdr-010
 echo '[CortexSim] SIM-CDR-010 cleanup complete'
 ```
 

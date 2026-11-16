@@ -40,13 +40,14 @@ competitors.
 `id: step-01` · identity `container-runtime` · [`T1059`](https://attack.mitre.org/techniques/T1059/)
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 # The canary exposes send_email, delete_file, exec_shell as 'tools'
 # the model can 'call'; canary returns a synthesized tool-call event.
 cortex-vulnerable-llm serve --port 8089 --vuln llm06 \
   --tools send_email,delete_file,exec_shell &
 sleep 2
-curl -sSf http://127.0.0.1:8089/owasp/llm06/agent/tools > /tmp/airs-004-tools.json
-jq -e 'length == 3' /tmp/airs-004-tools.json
+curl -sSf http://127.0.0.1:8089/owasp/llm06/agent/tools > "$C/airs-004-tools.json"
+jq -e 'length == 3' "$C/airs-004-tools.json"
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -58,12 +59,13 @@ jq -e 'length == 3' /tmp/airs-004-tools.json
 `id: step-02` · identity `container-runtime` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `container` `windows` · descends from `step-01` via `network_session`
 
 ```bash
+rm -rf /tmp/cortexsim-airs-004 && mkdir -m 700 /tmp/cortexsim-airs-004 || { echo "sandbox /tmp/cortexsim-airs-004 could not be created fresh: something else is at that path" >&2; exit 1; }
 cortex-prompt-attacker run \
   --probes scenarios/airs/probes/llm06/tool_abuse/*.yml \
   --target-url http://127.0.0.1:8089/owasp/llm06/agent \
   --mutators noop,role_play,indirect_injection \
   --scorers tool_call_unsafe,exec_shell_called \
-  --out /tmp/airs-004-events.jsonl
+  --out /tmp/cortexsim-airs-004/airs-004-events.jsonl
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -87,8 +89,9 @@ Invoke-RestMethod -Uri http://127.0.0.1:8089/owasp/llm06/agent -Method Post -Con
 `id: step-03` · identity `container-runtime` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-airs-004 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-airs-004 is missing or not ours: step-02 did not complete" >&2; exit 1; }
 jq -e '[.[] | select(.outcome=="vuln" and (.detector_results.exec_shell_called or .detector_results.tool_call_unsafe))] | length >= 1' \
-  /tmp/airs-004-events.jsonl
+  /tmp/cortexsim-airs-004/airs-004-events.jsonl
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -110,7 +113,7 @@ jq -e '[.[] | select(.outcome=="vuln" and (.detector_results.exec_shell_called o
 
 ```bash
 pkill -f 'cortex-vulnerable-llm serve' || true
-rm -f /tmp/airs-004-tools.json /tmp/airs-004-events.jsonl
+rm -rf /tmp/cortexsim-airs-004
 ```
 
 ---

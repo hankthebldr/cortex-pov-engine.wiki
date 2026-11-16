@@ -55,7 +55,8 @@ grep -n 'subprocess\|exec\|eval\|requests' \
 `id: step-02` · identity `container-runtime` · [`T1195.002`](https://attack.mitre.org/techniques/T1195/002/) · platforms `linux` `macos` `container` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
-cat > /tmp/koi-003.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/koi-003.yml" <<'YML'
 campaign_id: CMP-KOI-003
 name: "KOI — typosquat PyPI fetch"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -73,7 +74,7 @@ steps:
       artifact_name: mcp-server-helpers-typo
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/koi-003.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/koi-003.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |

@@ -38,7 +38,8 @@ logic suppresses legitimate OAuth activity.
 `id: step-01` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux`
 
 ```bash
-cat > /tmp/cloud-005-okta.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-005-okta.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-005
 name: "Cloud App — benign baseline Okta"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -55,7 +56,7 @@ steps:
       scope_preset: benign
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-005-okta.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-005-okta.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -67,7 +68,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-005-okta.yml --live
 `id: step-02` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-005-ms.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-005-ms.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-005
 name: "Cloud App — benign baseline Microsoft"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -83,7 +85,7 @@ steps:
       scope_preset: benign
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-005-ms.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-005-ms.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -95,7 +97,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-005-ms.yml --live
 `id: step-03` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-005-google.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-005-google.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-005
 name: "Cloud App — benign baseline Google"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -111,7 +114,7 @@ steps:
       scope_preset: benign
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-005-google.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-005-google.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |

@@ -50,7 +50,8 @@ python3 -m scripts.eal_simulator.cli describe browser_attack_runner \
 `id: step-02` · identity `container-runtime` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `container` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/sim-browser-004-eal.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-004-eal.yml" <<'YML'
 campaign_id: CMP-BROWSER-004
 name: "Browser — cross-origin DLP"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -70,7 +71,7 @@ steps:
       headless: true
       timeout_seconds: 120.0
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-004-eal.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-004-eal.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -78,7 +79,28 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-004-eal.yml --live
 **macos**
 
 ```bash
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-004-eal.yml --live  # browser_channel: prisma -> clipboard DLP on macOS
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-004-eal.yml" <<'YML'
+campaign_id: CMP-BROWSER-004
+name: "Browser — cross-origin DLP"
+authorized_by: "domain-consultant@paloaltonetworks.com"
+simulation_authorized: true
+target_allowlist:
+  - crm.cortexsim-test.invalid
+  - mail.cortexsim-test.invalid
+dry_run: false
+tags: [browser, dlp, cross-origin]
+steps:
+  - step_id: step-01
+    plugin: browser_attack_runner
+    params:
+      campaign_path: scenarios/browser/campaigns/saas-cross-origin-dlp.yml
+      allowlist_host: crm.cortexsim-test.invalid
+      browser_channel: prisma
+      headless: true
+      timeout_seconds: 120.0
+YML
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-004-eal.yml" --live  # browser_channel: prisma -> clipboard DLP on macOS
 ```
 
 </details>
@@ -111,12 +133,6 @@ echo "[CortexSim] Confirm XSIAM stitched incident: clipboard-origin mismatch."
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/sim-browser-004-eal.yml
-```
 
 ---
 

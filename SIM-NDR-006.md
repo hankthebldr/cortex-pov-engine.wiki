@@ -54,7 +54,8 @@ nc -zv 10.50.0.42 21 || echo "[CortexSim] sinkhole reachable check (best-effort)
 `id: step-02` · identity `container-runtime` · [`T1071`](https://attack.mitre.org/techniques/T1071/) · platforms `linux` · descends from `step-01` via `network_session`
 
 ```bash
-cat > /tmp/ftp-egress-live.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/ftp-egress-live.yml" <<'YML'
 campaign_id: CMP-NDR-006
 name: "NDR validation — FTP cleartext credential + STOR egress"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -76,7 +77,7 @@ steps:
       send_stor: true
       stor_bytes: 4096
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/ftp-egress-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/ftp-egress-live.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -94,12 +95,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/ftp-egress-live.yml --live
 ## IaC modules
 
 `base` `ndr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/ftp-egress-live.yml
-```
 
 ---
 

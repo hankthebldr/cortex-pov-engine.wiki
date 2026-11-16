@@ -64,7 +64,8 @@ Test-NetConnection -ComputerName 10.50.0.42 -Port 22
 `id: step-02` · identity `container-runtime` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `linux` `container` `windows` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/ssh-egress-live.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/ssh-egress-live.yml" <<'YML'
 campaign_id: CMP-NDR-007
 name: "NDR validation — SSH outbound App-ID + banner anomaly"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -84,7 +85,7 @@ steps:
       sleep_seconds: 12
       send_kexinit: true
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/ssh-egress-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/ssh-egress-live.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -112,12 +113,6 @@ for ($i=0;$i -lt 5;$i++){ plink.exe -ssh -P 22 -batch cortex@10.50.0.42 exit; St
 ## IaC modules
 
 `base` `ndr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/ssh-egress-live.yml
-```
 
 ---
 

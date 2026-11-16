@@ -43,9 +43,10 @@ from a new source), not a known-bad signature.
 `id: step-01` · identity `container-runtime` · [`T1530`](https://attack.mitre.org/techniques/T1530/) · platforms `linux` `container`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/logs/v1/event}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/cdr-019-s3-exfil.yml <<YML
+cat > "$C/cdr-019-s3-exfil.yml" <<YML
 campaign_id: CMP-CDR-019
 name: "CDR — AWS S3 mass-object exfiltration by a suspicious identity"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -64,7 +65,7 @@ steps:
       burst_count: 60
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cdr-019-s3-exfil.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cdr-019-s3-exfil.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -77,9 +78,10 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-019-s3-exfil.yml --live
 `id: step-02` · identity `container-runtime` · [`T1530`](https://attack.mitre.org/techniques/T1530/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/logs/v1/event}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/cdr-019-s3-exfil-confirm.yml <<YML
+cat > "$C/cdr-019-s3-exfil-confirm.yml" <<YML
 campaign_id: CMP-CDR-019
 name: "CDR — AWS S3 mass-object exfiltration (confirm cloud-storage mass-read)"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -97,7 +99,7 @@ steps:
       burst_count: 60
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cdr-019-s3-exfil-confirm.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cdr-019-s3-exfil-confirm.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -131,7 +133,6 @@ echo '[*] XSIAM correlation CR-CDR-0019 should fuse the two ABIOC deviations int
 ## Cleanup
 
 ```bash
-rm -f /tmp/cdr-019-s3-exfil.yml /tmp/cdr-019-s3-exfil-confirm.yml
 echo '[CortexSim] SIM-CDR-019 cleanup complete — synthetic CloudTrail records only; no real AWS object was read or moved.'
 ```
 

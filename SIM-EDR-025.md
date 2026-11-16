@@ -73,7 +73,7 @@ where that process/file pair is already baselined (it did not re-fire in the
 ```bash
 set -eu
 D=/var/tmp/.cortexsim-akira
-rm -rf "$D"
+rm -rf /var/tmp/.cortexsim-akira && mkdir -m 700 /var/tmp/.cortexsim-akira || { echo "sandbox /var/tmp/.cortexsim-akira could not be created fresh: something else is at that path" >&2; exit 1; }
 mkdir -p "$D/company-share/finance" "$D/company-share/hr" "$D/log" "$D/backup"
 chmod -R 700 "$D"
 # Synthetic "company" documents — the only data this scenario ever touches.
@@ -137,6 +137,7 @@ done
 `id: step-03` · identity `root` · [`T1083`](https://attack.mitre.org/techniques/T1083/) · platforms `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-akira 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-akira is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 sleep 40
 D=/var/tmp/.cortexsim-akira
@@ -155,6 +156,7 @@ echo "[CortexSim] SIM-EDR-025 step-03: $(wc -l < "$D/targets.list") files enumer
 `id: step-04` · identity `root` · [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-akira 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-akira is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 sleep 40
 D=/var/tmp/.cortexsim-akira
@@ -172,6 +174,7 @@ echo "[CortexSim] SIM-EDR-025 step-04: company share archived locally (NO extern
 `id: step-05` · identity `root` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-akira 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-akira is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 sleep 40
 D=/var/tmp/.cortexsim-akira
@@ -216,6 +219,7 @@ echo "[CortexSim] SIM-EDR-025 step-05: $count files encrypted to *.akira, AES ke
 `id: step-06` · identity `root` · [`T1490`](https://attack.mitre.org/techniques/T1490/) · platforms `linux` · descends from `step-05` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-akira 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-akira is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 sleep 40
 D=/var/tmp/.cortexsim-akira

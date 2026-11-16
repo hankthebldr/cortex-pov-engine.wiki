@@ -54,9 +54,10 @@ python3 -m scripts.eal_simulator.cli describe email_emitter \
 `id: step-02` · identity `container-runtime` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/email/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/email-003.yml <<YML
+cat > "$C/email-003.yml" <<YML
 campaign_id: CMP-EMAIL-003
 name: "EMAIL — Proofpoint TAP BEC impersonation"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -76,7 +77,7 @@ steps:
       iterations: 1
       burst_count: 3
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/email-003.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/email-003.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -88,9 +89,10 @@ python3 -m scripts.eal_simulator.cli run /tmp/email-003.yml --live
 `id: step-03` · identity `container-runtime` · [`T1534`](https://attack.mitre.org/techniques/T1534/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/email/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/email-003-m365.yml <<YML
+cat > "$C/email-003-m365.yml" <<YML
 campaign_id: CMP-EMAIL-003
 name: "EMAIL — Microsoft 365 BEC impersonation"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -109,7 +111,7 @@ steps:
       iterations: 1
       burst_count: 3
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/email-003-m365.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/email-003-m365.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -125,12 +127,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/email-003-m365.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/email-003.yml /tmp/email-003-m365.yml
-```
 
 ---
 

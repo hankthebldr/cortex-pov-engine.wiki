@@ -46,6 +46,7 @@ prevention outcome is claimed.
 `id: step-01` · identity `root` · [`T1135`](https://attack.mitre.org/techniques/T1135/) · platforms `linux`
 
 ```bash
+rm -rf /tmp/cortexsim-mp031 && mkdir -m 700 /tmp/cortexsim-mp031 || { echo "sandbox /tmp/cortexsim-mp031 could not be created fresh: something else is at that path" >&2; exit 1; }
 LAB=/tmp/cortexsim-mp031
 mkdir -p "$LAB/ProgramData" "$LAB/var/log"
 for vm in vm-01 vm-02 vm-03; do
@@ -70,6 +71,7 @@ wc -l "$out"
 `id: step-02` · identity `root` · [`T1570`](https://attack.mitre.org/techniques/T1570/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp031 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp031 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/tmp/cortexsim-mp031
 PUB="$LAB/Users/Public"
 SHARE="$LAB/mnt/${STAGE_HOST:-127.0.0.1}/C\$"
@@ -115,12 +117,13 @@ ls -l "$SHARE/data"
 `id: step-03` · identity `direct` · [`T1570`](https://attack.mitre.org/techniques/T1570/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/threat/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-031-threat.yml <<YML
+cat > "$C/mp-031-threat.yml" <<YML
 campaign_id: CMP-MP-THREAT-031
 name: "MP-031 — WildFire verdicts on the Cicada3301 SMB transfer"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -170,7 +173,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-031-threat.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-031-threat.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -185,6 +188,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-031-threat.yml --live
 `id: step-04` · identity `root` · [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp031 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp031 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/tmp/cortexsim-mp031
 PD="$LAB/ProgramData"
 cp "$(command -v curl)" "$PD/rclone"
@@ -204,12 +208,13 @@ ls -l "$PD"
 `id: step-05` · identity `direct` · [`T1048`](https://attack.mitre.org/techniques/T1048/) · platforms `linux` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-031-exfil.yml <<YML
+cat > "$C/mp-031-exfil.yml" <<YML
 campaign_id: CMP-MP-EXFIL-031
 name: "MP-031 — Rclone bulk upload to the report exfil IP"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -231,7 +236,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-031-exfil.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-031-exfil.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -245,6 +250,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-031-exfil.yml --live
 `id: step-06` · identity `root` · [`T1490`](https://attack.mitre.org/techniques/T1490/) · platforms `linux` · descends from `step-04` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp031 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp031 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/tmp/cortexsim-mp031
 DS="$LAB/vmfs/volumes/datastore1"
 for vmx in "$DS"/*/*.vmx; do
@@ -268,6 +274,7 @@ ls -l "$LAB/var/log"
 `id: step-07` · identity `root` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `linux` · descends from `step-06` via `exploit_impact`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp031 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp031 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/tmp/cortexsim-mp031
 sh "$LAB/Users/Public/1.sh"
 find "$LAB/vmfs/volumes" -type f -name '*.kcr5umw' | wc -l
@@ -294,7 +301,6 @@ head -c 200 "$LAB/vmfs/volumes/RECOVER-kcr5umw-DATA.txt"
 ```bash
 pkill -KILL -f '^vmx-cortexsim-mp031 ' || true
 rm -rf /tmp/cortexsim-mp031
-rm -f /tmp/mp-031-threat.yml /tmp/mp-031-exfil.yml
 ```
 
 ---

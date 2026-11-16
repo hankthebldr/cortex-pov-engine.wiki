@@ -147,12 +147,13 @@ wait
 `id: step-06` · identity `root` · [`T1090`](https://attack.mitre.org/techniques/T1090/) · platforms `linux` · descends from `step-05` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-024-gsocket-threat.yml <<YML
+cat > "$C/mp-024-gsocket-threat.yml" <<YML
 campaign_id: CMP-MP-GSOCKET-024
 name: "CL-UNK-1211 - gs-netcat WildFire threat record"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -177,7 +178,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-024-gsocket-threat.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-024-gsocket-threat.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -190,6 +191,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-024-gsocket-threat.yml --live
 `id: step-07` · identity `root` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-03` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 dig +short magento.ink @${LAB_RESOLVER:-127.0.0.53}
@@ -199,7 +201,7 @@ dig +short beraskencur.site @${LAB_RESOLVER:-127.0.0.53}
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-024-sysgorat-c2.yml <<YML
+cat > "$C/mp-024-sysgorat-c2.yml" <<YML
 campaign_id: CMP-MP-SYSGORAT-024
 name: "CL-UNK-1211 - SysGoRAT WebSocket C2 beacon"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -223,7 +225,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-024-sysgorat-c2.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-024-sysgorat-c2.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -262,12 +264,13 @@ ls -la "$L"/*_mails.tar.gz
 `id: step-09` · identity `root` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` · descends from `step-08` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-024-mail-upload.yml <<YML
+cat > "$C/mp-024-mail-upload.yml" <<YML
 campaign_id: CMP-MP-MAIL-024
 name: "CL-UNK-1211 - mailbox archive upload"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -288,7 +291,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-024-mail-upload.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-024-mail-upload.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -354,7 +357,6 @@ wc -l "$L/verify-residual.txt"
 
 ```bash
 rm -rf /tmp/cortexsim-mp-024 /dev/shm/.gs-cortexsim-mp024
-rm -f /tmp/mp-024-gsocket-threat.yml /tmp/mp-024-sysgorat-c2.yml /tmp/mp-024-mail-upload.yml
 ```
 
 ---

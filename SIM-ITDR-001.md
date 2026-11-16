@@ -50,9 +50,10 @@ python3 -m scripts.eal_simulator.cli describe idp_signin_emulator \
 `id: step-02` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/idp/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/itdr-001.yml <<YML
+cat > "$C/itdr-001.yml" <<YML
 campaign_id: CMP-ITDR-001
 name: "ITDR — Okta impossible travel"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -71,7 +72,7 @@ steps:
       target_user: "ada.lovelace@cortexsim-canary.invalid"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/itdr-001.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/itdr-001.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -84,9 +85,10 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-001.yml --live
 `id: step-03` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/idp/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/itdr-001-ms.yml <<YML
+cat > "$C/itdr-001-ms.yml" <<YML
 campaign_id: CMP-ITDR-001
 name: "ITDR — Microsoft impossible travel"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -104,7 +106,7 @@ steps:
       target_user: "ada.lovelace@cortexsim-canary.invalid"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/itdr-001-ms.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/itdr-001-ms.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -120,12 +122,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-001-ms.yml --live
 ## IaC modules
 
 `base` `itdr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/itdr-001.yml /tmp/itdr-001-ms.yml
-```
 
 ---
 

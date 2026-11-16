@@ -33,7 +33,7 @@ and exporting records triggers a Cortex Cloud DDR behavioral anomaly detection a
 `id: step-01` · identity `container-runtime` · [`T1530`](https://attack.mitre.org/techniques/T1530/)
 
 ```bash
-mkdir -p /tmp/cortex_ddr_dynamo
+rm -rf /tmp/cortex_ddr_dynamo && mkdir -m 700 /tmp/cortex_ddr_dynamo || { echo "sandbox /tmp/cortex_ddr_dynamo could not be created fresh: something else is at that path" >&2; exit 1; }
 cat << 'EOF' > /tmp/cortex_ddr_dynamo/dynamodb_full_scan.json
 {
   "TableName": "Production-Customer-Data",

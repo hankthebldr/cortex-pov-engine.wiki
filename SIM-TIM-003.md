@@ -47,7 +47,7 @@ deviation and DGA fan-out, not from domain age or a static IOC list.
 `id: step-01` · identity `svc-backup` · [`T1071.004`](https://attack.mitre.org/techniques/T1071/004/) · platforms `linux` `windows` `macos`
 
 ```bash
-mkdir -p /tmp/cortexsim-tim-003 && echo "SAFE-MODE simulated sleeper-domain activation of avsvmcloud.com at $(date -u +%FT%TZ)" > /tmp/cortexsim-tim-003/activation.marker; for i in $(seq 1 120); do dig +short +time=1 +tries=1 @${DNS_RESOLVER:-127.0.0.1} avsvmcloud.com >/dev/null 2>&1 || true; done; echo cortexsim-tim-003-dormancy-break-activation-burst
+rm -rf /tmp/cortexsim-tim-003 && mkdir -m 700 /tmp/cortexsim-tim-003 || { echo "sandbox /tmp/cortexsim-tim-003 could not be created fresh: something else is at that path" >&2; exit 1; }; echo "SAFE-MODE simulated sleeper-domain activation of avsvmcloud.com at $(date -u +%FT%TZ)" > /tmp/cortexsim-tim-003/activation.marker; for i in $(seq 1 120); do dig +short +time=1 +tries=1 @${DNS_RESOLVER:-127.0.0.1} avsvmcloud.com >/dev/null 2>&1 || true; done; echo cortexsim-tim-003-dormancy-break-activation-burst
 ```
 
 <details><summary>Per-OS variants</summary>

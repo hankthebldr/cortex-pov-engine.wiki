@@ -45,7 +45,7 @@ the MTTD budget.
 `id: step-01` · identity `svc-backup` · [`T1083`](https://attack.mitre.org/techniques/T1083/) · platforms `linux`
 
 ```bash
-mkdir -p /tmp/cortexsim_preenc; for i in $(seq 1 60); do echo baseline-content-$i > /tmp/cortexsim_preenc/doc_$i.dat; done; find /tmp/cortexsim_preenc -type f > /tmp/cortexsim_preenc_targets.txt; wc -l /tmp/cortexsim_preenc_targets.txt
+rm -rf /tmp/cortexsim_preenc && mkdir -m 700 /tmp/cortexsim_preenc || { echo "sandbox /tmp/cortexsim_preenc could not be created fresh: something else is at that path" >&2; exit 1; }; for i in $(seq 1 60); do echo baseline-content-$i > /tmp/cortexsim_preenc/doc_$i.dat; done; find /tmp/cortexsim_preenc -type f > /tmp/cortexsim_preenc_targets.txt; wc -l /tmp/cortexsim_preenc_targets.txt
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -57,7 +57,7 @@ mkdir -p /tmp/cortexsim_preenc; for i in $(seq 1 60); do echo baseline-content-$
 `id: step-02` · identity `svc-backup` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · platforms `linux` `windows` · descends from `step-01` via `process_lineage`
 
 ```bash
-while read -r f; do head -c 4096 /dev/urandom > $f.locked && rm -f $f; done < /tmp/cortexsim_preenc_targets.txt; echo cortexsim-preenc-file-burst-complete
+[ "$(stat -c %F:%u:%a /tmp/cortexsim_preenc 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim_preenc is missing or not ours: step-01 did not complete" >&2; exit 1; }; while read -r f; do head -c 4096 /dev/urandom > $f.locked && rm -f $f; done < /tmp/cortexsim_preenc_targets.txt; echo cortexsim-preenc-file-burst-complete
 ```
 
 <details><summary>Per-OS variants</summary>

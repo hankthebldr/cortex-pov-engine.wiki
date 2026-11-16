@@ -38,11 +38,12 @@ validated against dataset=xdr_data.
 `id: step-01` · identity `root` · [`T1053.003`](https://attack.mitre.org/techniques/T1053/003/) · platforms `linux` `windows`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 echo '[*] Creating simulated persistence cron entry';
-echo '*/15 * * * * /tmp/.cortexsim_beacon 2>/dev/null' > /tmp/cortexsim_cron_test;
-crontab -l 2>/dev/null > /tmp/cortexsim_cron_backup;
-echo '# CortexSim EDR-003 test entry — will be removed in cleanup' >> /tmp/cortexsim_cron_test;
-cat /tmp/cortexsim_cron_test;
+echo '*/15 * * * * /tmp/.cortexsim_beacon 2>/dev/null' > "$C/cortexsim_cron_test";
+crontab -l 2>/dev/null > "$C/cortexsim_cron_backup";
+echo '# CortexSim EDR-003 test entry — will be removed in cleanup' >> "$C/cortexsim_cron_test";
+cat "$C/cortexsim_cron_test";
 echo '[*] Cron persistence payload staged (NOT installed — display only for safety)'
 ```
 
@@ -74,8 +75,9 @@ Write-Output 'cortexsim-edr003-scheduled-task-created-and-deleted'
 `id: step-02` · identity `root` · [`T1543.002`](https://attack.mitre.org/techniques/T1543/002/) · platforms `linux` `windows` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 echo '[*] Staging simulated systemd persistence unit';
-cat > /tmp/cortexsim-backdoor.service << 'UNIT'
+cat > "$C/cortexsim-backdoor.service" << 'UNIT'
 [Unit]
 Description=System Health Monitor
 After=network.target
@@ -90,7 +92,7 @@ RestartSec=60
 WantedBy=multi-user.target
 UNIT
 echo '[*] Systemd unit staged at /tmp/ (NOT installed to /etc/systemd/)'
-cat /tmp/cortexsim-backdoor.service
+cat "$C/cortexsim-backdoor.service"
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -171,7 +173,7 @@ Write-Output 'cortexsim-edr003-local-admin-created-and-deleted'
 
 ```bash
 echo '[*] Simulating SSH key-based persistence';
-mkdir -p /tmp/.cortexsim_ssh_test;
+rm -rf /tmp/.cortexsim_ssh_test && mkdir -m 700 /tmp/.cortexsim_ssh_test || { echo "sandbox /tmp/.cortexsim_ssh_test could not be created fresh: something else is at that path" >&2; exit 1; };
 ssh-keygen -t ed25519 -f /tmp/.cortexsim_ssh_test/id_ed25519 -N '' -q 2>/dev/null;
 echo "# CortexSim test key — NOT installed to any real authorized_keys" > /tmp/.cortexsim_ssh_test/authorized_keys;
 cat /tmp/.cortexsim_ssh_test/id_ed25519.pub >> /tmp/.cortexsim_ssh_test/authorized_keys 2>/dev/null;
@@ -183,11 +185,26 @@ echo '[*] SSH key generated and staged at /tmp/ (NOT injected into real user acc
 **windows**
 
 ```bash
-$d = Join-Path $env:TEMP 'cortexsim-edr003'
-New-Item -ItemType Directory -Force -Path $d | Out-Null
+$sandbox = Join-Path $env:TEMP 'cortexsim-edr003'
+# Windows form of the R2a rule. Whatever is at the path goes (rmdir removes a junction,
+# not its target), then the folder is made WITH its ACL in one call, so no other account
+# can open it in between: SYSTEM, Administrators, this account and a marker ACE no other
+# folder carries. The Get-Acl below refuses anything that was there first; a later step
+# tells this folder from a planted one with the same Get-Acl.
+if (Test-Path -LiteralPath $sandbox) { cmd.exe /c rmdir /s /q "$sandbox" }
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$sd = New-Object System.Security.AccessControl.DirectorySecurity
+$sd.SetSecurityDescriptorSddlForm("D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;$me)(A;;0x1;;;S-1-9-4243-1003)", [System.Security.AccessControl.AccessControlSections]::Access)
+$null = [System.IO.Directory]::CreateDirectory($sandbox, $sd)
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-1003') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-1003' }))) { Write-Error "sandbox $sandbox could not be created fresh: something else is at that path"; exit 1 }
+if (Get-ChildItem -LiteralPath $sandbox -Force) { Write-Error "sandbox $sandbox is not empty: something else is at that path"; exit 1 }
+$d = $sandbox
+# Directory.Delete leaves $LASTEXITCODE alone and never follows a junction.
 $k = Join-Path $d 'id_ed25519'
 $kg = Get-Command ssh-keygen.exe -ErrorAction SilentlyContinue
-if (-not $kg) { Remove-Item -Recurse -Force $d; Write-Error 'ssh-keygen.exe not found: install the Windows OpenSSH client; without it this step proves nothing'; exit 1 }
+if (-not $kg) { [System.IO.Directory]::Delete($d, $true); Write-Error 'ssh-keygen.exe not found: install the Windows OpenSSH client; without it this step proves nothing'; exit 1 }
 & $kg.Source -q -t ed25519 -C cortexsim-edr003 -f $k --% -N ""
 $ssh = Join-Path $env:USERPROFILE '.ssh'
 $ak = Join-Path $ssh 'authorized_keys'
@@ -202,7 +219,7 @@ Add-Content -Path $ak -Value (Get-Content "$k.pub")
 Get-Item $ak | Select-Object FullName, Length
 if ($hadFile) { [IO.File]::WriteAllBytes($ak, [IO.File]::ReadAllBytes($bak)) } else { Remove-Item -Force $ak }
 if (-not $hadDir) { Remove-Item -Recurse -Force $ssh -ErrorAction SilentlyContinue }
-Remove-Item -Recurse -Force $d
+[System.IO.Directory]::Delete($d, $true)
 Write-Output 'cortexsim-edr003-authorized-keys-written-and-restored'
 ```
 
@@ -218,10 +235,11 @@ Write-Output 'cortexsim-edr003-authorized-keys-written-and-restored'
 `id: step-05` · identity `root` · [`T1546.004`](https://attack.mitre.org/techniques/T1546/004/) · platforms `linux` `windows` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 echo '[*] Simulating shell profile persistence';
-echo '# CortexSim EDR-003 test — login trigger persistence' > /tmp/cortexsim_profile_test;
-echo 'nohup /tmp/.cortexsim_beacon &>/dev/null &' >> /tmp/cortexsim_profile_test;
-cat /tmp/cortexsim_profile_test;
+echo '# CortexSim EDR-003 test — login trigger persistence' > "$C/cortexsim_profile_test";
+echo 'nohup /tmp/.cortexsim_beacon &>/dev/null &' >> "$C/cortexsim_profile_test";
+cat "$C/cortexsim_profile_test";
 echo '[*] Profile persistence payload staged at /tmp/ (NOT written to real .bashrc/.profile)'
 ```
 
@@ -264,14 +282,12 @@ Write-Output 'cortexsim-edr003-run-key-written-and-deleted'
 
 ```bash
 userdel cortexsim_testuser 2>/dev/null
-rm -f /tmp/cortexsim_cron_test /tmp/cortexsim_cron_backup /tmp/cortexsim-backdoor.service /tmp/cortexsim_profile_test
 rm -rf /tmp/.cortexsim_ssh_test
 schtasks.exe /delete /tn cortexsim-edr003-healthmonitor /f
 cmd.exe /c sc.exe delete cortexsim-edr003-syshealthmon
 cmd.exe /c net.exe user cortexsim-edr003 /delete
 reg.exe delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v cortexsim-edr003-syshealth /f
-cmd.exe /c if exist "%TEMP%\cortexsim-edr003\authorized_keys.bak" copy /y /b "%TEMP%\cortexsim-edr003\authorized_keys.bak" "%USERPROFILE%\.ssh\authorized_keys"
-cmd.exe /c if exist "%TEMP%\cortexsim-edr003\authorized_keys.absent" del /f /q "%USERPROFILE%\.ssh\authorized_keys"
+Set-Variable -Name sandbox -Value (Join-Path $env:TEMP 'cortexsim-edr003'); $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue; $ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }; if (($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-1003') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-1003' }))) { $ak = Join-Path $env:USERPROFILE '.ssh\authorized_keys'; $bak = Join-Path $sandbox 'authorized_keys.bak'; if (Test-Path -LiteralPath $bak) { Copy-Item -Force -LiteralPath $bak -Destination $ak } elseif (Test-Path -LiteralPath (Join-Path $sandbox 'authorized_keys.absent')) { Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $ak } } elseif (Test-Path -LiteralPath $sandbox) { Write-Output "authorized_keys left as it is: $sandbox is not the folder step-04 made" }
 cmd.exe /c if exist "%TEMP%\cortexsim-edr003" rd /s /q "%TEMP%\cortexsim-edr003"
 echo '[CortexSim] SIM-EDR-003 cleanup complete'
 ```

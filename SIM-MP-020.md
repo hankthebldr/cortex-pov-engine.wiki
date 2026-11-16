@@ -140,7 +140,7 @@ Write-Output 'cortexsim-mp-020-rdp-listener-probe-complete'
 `id: step-05` · identity `svc-backup` · [`T1020`](https://attack.mitre.org/techniques/T1020/) · platforms `windows` `linux` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
-mkdir -p /tmp/.cortexsim-mp020 && tar -czf /tmp/.cortexsim-mp020/stage.tgz /etc/hostname 2>/dev/null; ls -la /tmp/.cortexsim-mp020
+rm -rf /tmp/.cortexsim-mp020 && mkdir -m 700 /tmp/.cortexsim-mp020 || { echo "sandbox /tmp/.cortexsim-mp020 could not be created fresh: something else is at that path" >&2; exit 1; }; tar -czf /tmp/.cortexsim-mp020/stage.tgz /etc/hostname 2>/dev/null; ls -la /tmp/.cortexsim-mp020
 ```
 
 <details><summary>Per-OS variants</summary>

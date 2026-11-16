@@ -69,7 +69,7 @@ generalises: it works for a name no threat feed will ever carry.
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim008; mkdir -p "$D"
+D=/tmp/cortexsim-tim008; rm -rf /tmp/cortexsim-tim008 && mkdir -m 755 /tmp/cortexsim-tim008 || { echo "sandbox /tmp/cortexsim-tim008 could not be created fresh: something else is at that path" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM008}"
 FQDN="${CORTEXSIM_DANGLING_FQDN:-assets-legacy.corp-demo.example}"
 printf '{"run_tag":"%s","event":"dns_record","rrname":"%s","rrtype":"CNAME","rdata":"legacy-bucket.provider-cdn.example","target_claimed":false,"parent_domain_age_days":3100}\n' "$RUN_TAG" "$FQDN" > "$D/dangling-record.json"
@@ -86,7 +86,7 @@ echo cortexsim-tim008-dangling-record-surfaced
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim008; mkdir -p "$D"
+D=/tmp/cortexsim-tim008; s=$(stat -c %F:%u:%a /tmp/cortexsim-tim008 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-tim008 2>/dev/null); [ "$s" = "directory:$(id -u):755" ] || [ "$s" = "Directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-tim008 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM008}"
 printf '{"run_tag":"%s","event":"endpoint_claim","provider_endpoint":"legacy-bucket.provider-cdn.example","claimed_by":"adversary","serves":"c2"}\n' "$RUN_TAG" > "$D/endpoint-claim.json"
 echo cortexsim-tim008-provider-endpoint-claimed
@@ -102,7 +102,7 @@ echo cortexsim-tim008-provider-endpoint-claimed
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim008; mkdir -p "$D"
+D=/tmp/cortexsim-tim008; s=$(stat -c %F:%u:%a /tmp/cortexsim-tim008 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-tim008 2>/dev/null); [ "$s" = "directory:0:755" ] || [ "$s" = "Directory:0:755" ] || [ "$s" = "directory:$(id -u):755" ] || [ "$s" = "Directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-tim008 is missing or not owned by root: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM008}"
 FQDN="${CORTEXSIM_DANGLING_FQDN:-assets-legacy.corp-demo.example}"
 for N in $(seq 1 12); do
@@ -132,7 +132,7 @@ powershell.exe -NoProfile -Command "1..12 | ForEach-Object { Write-Output 'corte
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim008; mkdir -p "$D"
+D=/tmp/cortexsim-tim008; s=$(stat -c %F:%u:%a /tmp/cortexsim-tim008 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-tim008 2>/dev/null); [ "$s" = "directory:$(id -u):755" ] || [ "$s" = "Directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-tim008 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM008}"
 FQDN="${CORTEXSIM_DANGLING_FQDN:-assets-legacy.corp-demo.example}"
 printf '{"run_tag":"%s","event":"reputation_eval","fqdn":"%s","category":"corporate","reputation":"clean","newly_registered":false,"feed_match":false,"parent_domain_age_days":3100}\n' "$RUN_TAG" "$FQDN" > "$D/reputation-eval.json"

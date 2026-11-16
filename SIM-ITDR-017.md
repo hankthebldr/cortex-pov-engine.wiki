@@ -52,7 +52,7 @@ PKINIT lineage, not a known-bad signature.
 `id: step-01` · identity `svc-backup` · [`T1087.002`](https://attack.mitre.org/techniques/T1087/002/) · platforms `linux` `windows`
 
 ```bash
-mkdir -p /tmp/cortexsim-itdr-017 && echo '[SIM-ITDR-017] SAFE-MODE 1644/30: Certipy find would enumerate pKICertificateTemplate, PKI-Enrollment-Service and msDS-KeyCredentialLink over LDAP' | tee /tmp/cortexsim-itdr-017/1644-adcs-ldap-recon.marker; echo cortexsim-itdr-017-adcs-ldap-recon
+rm -rf /tmp/cortexsim-itdr-017 && mkdir -m 700 /tmp/cortexsim-itdr-017 || { echo "sandbox /tmp/cortexsim-itdr-017 could not be created fresh: something else is at that path" >&2; exit 1; }; echo '[SIM-ITDR-017] SAFE-MODE 1644/30: Certipy find would enumerate pKICertificateTemplate, PKI-Enrollment-Service and msDS-KeyCredentialLink over LDAP' | tee /tmp/cortexsim-itdr-017/1644-adcs-ldap-recon.marker; echo cortexsim-itdr-017-adcs-ldap-recon
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -74,7 +74,7 @@ Certify.exe find /vulnerable
 `id: step-02` · identity `svc-backup` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` `windows` · descends from `step-01` via `shared_entity`
 
 ```bash
-echo '[SIM-ITDR-017] SAFE-MODE 4886: Certipy req would enroll against the ESC1 template (CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT) supplying upn=administrator@corp.local in the SAN' | tee /tmp/cortexsim-itdr-017/4886-esc1-san-request.marker; echo cortexsim-itdr-017-esc1-san-request
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-017 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-017 is missing or not ours: step-01 did not complete" >&2; exit 1; }; echo '[SIM-ITDR-017] SAFE-MODE 4886: Certipy req would enroll against the ESC1 template (CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT) supplying upn=administrator@corp.local in the SAN' | tee /tmp/cortexsim-itdr-017/4886-esc1-san-request.marker; echo cortexsim-itdr-017-esc1-san-request
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -96,7 +96,7 @@ Certify.exe request /ca:CORP-CA /template:VulnUserTemplate /altname:administrato
 `id: step-03` · identity `svc-backup` · [`T1649`](https://attack.mitre.org/techniques/T1649/) · platforms `linux` · descends from `step-02` via `temporal`
 
 ```bash
-printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d requester=svc-backup subject/SAN=administrator@corp.local (requester!=subject)\n' | tee /tmp/cortexsim-itdr-017/4887-san-mismatch-issuance.marker; echo cortexsim-itdr-017-san-mismatch-issuance
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-017 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-017 is missing or not ours: step-01 did not complete" >&2; exit 1; }; printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d requester=svc-backup subject/SAN=administrator@corp.local (requester!=subject)\n' | tee /tmp/cortexsim-itdr-017/4887-san-mismatch-issuance.marker; echo cortexsim-itdr-017-san-mismatch-issuance
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -109,7 +109,7 @@ printf '[SIM-ITDR-017] SAFE-MODE 4887: CA issues certificate serial=1a2b3c4d req
 `id: step-04` · identity `svc-backup` · [`T1550`](https://attack.mitre.org/techniques/T1550/) · platforms `linux` `windows` · descends from `step-03` via `temporal`
 
 ```bash
-echo '[SIM-ITDR-017] SAFE-MODE 4768/4769: Certipy auth / PKINITtools would use the issued PFX for PKINIT to obtain a TGT (pre-auth type 16) as administrator@corp.local, then request service tickets as the target' | tee /tmp/cortexsim-itdr-017/4768-pkinit-privileged-auth.marker; echo cortexsim-itdr-017-pkinit-privileged-auth
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-017 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-017 is missing or not ours: step-01 did not complete" >&2; exit 1; }; echo '[SIM-ITDR-017] SAFE-MODE 4768/4769: Certipy auth / PKINITtools would use the issued PFX for PKINIT to obtain a TGT (pre-auth type 16) as administrator@corp.local, then request service tickets as the target' | tee /tmp/cortexsim-itdr-017/4768-pkinit-privileged-auth.marker; echo cortexsim-itdr-017-pkinit-privileged-auth
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -132,7 +132,7 @@ Certipy auth -pfx cert.pfx -dc-ip dc.corp.local
 `id: step-05` · identity `svc-backup` · [`T1556`](https://attack.mitre.org/techniques/T1556/) · platforms `linux` `windows` · descends from `step-04` via `shared_entity`
 
 ```bash
-echo '[SIM-ITDR-017] SAFE-MODE 5136: pyWhisker would write a key credential to the target account msDS-KeyCredentialLink for durable passwordless PKINIT re-entry' | tee /tmp/cortexsim-itdr-017/5136-shadow-credential-write.marker; echo cortexsim-itdr-017-shadow-credential-write
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-017 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-017 is missing or not ours: step-01 did not complete" >&2; exit 1; }; echo '[SIM-ITDR-017] SAFE-MODE 5136: pyWhisker would write a key credential to the target account msDS-KeyCredentialLink for durable passwordless PKINIT re-entry' | tee /tmp/cortexsim-itdr-017/5136-shadow-credential-write.marker; echo cortexsim-itdr-017-shadow-credential-write
 ```
 
 <details><summary>Per-OS variants</summary>

@@ -63,9 +63,10 @@ echo '[*] ITDR should flag LDAP sweep querying servicePrincipalName attribute'
 `id: step-02` · identity `root` · [`T1110.002`](https://attack.mitre.org/techniques/T1110/002/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 echo '[MP-002] Offline: hashcat crack simulation';
-echo 'Successful crack - sql-svc:Summer2024' > /tmp/cortexsim_mp002_cracked.txt;
-cat /tmp/cortexsim_mp002_cracked.txt;
+echo 'Successful crack - sql-svc:Summer2024' > "$C/cortexsim_mp002_cracked.txt";
+cat "$C/cortexsim_mp002_cracked.txt";
 echo '[*] Simulated only - no actual cracking performed'
 ```
 
@@ -137,7 +138,6 @@ mimikatz.exe "privilege::debug" "lsadump::dcsync /domain:$DOMAIN /user:krbtgt /d
 ## Cleanup
 
 ```bash
-rm -f /tmp/cortexsim_mp002_cracked.txt
 echo '[CortexSim] SIM-MP-002 cleanup complete'
 ```
 

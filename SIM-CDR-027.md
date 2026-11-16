@@ -33,7 +33,7 @@ targeting sensitive customer tables triggers immediate Cortex Cloud DDR behavior
 `id: step-01` · identity `www-data` · [`T1530`](https://attack.mitre.org/techniques/T1530/)
 
 ```bash
-mkdir -p /tmp/cortex_ddr_dump
+rm -rf /tmp/cortex_ddr_dump && mkdir -m 700 /tmp/cortex_ddr_dump || { echo "sandbox /tmp/cortex_ddr_dump could not be created fresh: something else is at that path" >&2; exit 1; }
 # Simulate pg_dump command invocation by web process
 python3 -c "
 import os, sys

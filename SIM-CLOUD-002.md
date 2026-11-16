@@ -50,7 +50,8 @@ python3 -m scripts.eal_simulator.cli describe oauth_grant_emulator \
 `id: step-02` · identity `container-runtime` · [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-002.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-002.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-002
 name: "Cloud App — Microsoft admin-consent grant"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -67,7 +68,7 @@ steps:
       scope_preset: admin_consent
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-002.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-002.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -81,7 +82,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-002.yml --live
 `id: step-03` · identity `container-runtime` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-002-rep.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-002-rep.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-002
 name: "Cloud App — Microsoft admin-consent repeat"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -98,7 +100,7 @@ steps:
       iterations: 2
       sleep_seconds: 10
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-002-rep.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-002-rep.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -114,12 +116,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-002-rep.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/cloud-002.yml /tmp/cloud-002-rep.yml
-```
 
 ---
 

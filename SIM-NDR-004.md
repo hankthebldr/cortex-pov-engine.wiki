@@ -42,7 +42,8 @@ emit→alert latency.
 `id: step-01` · identity `container-runtime` · [`T1046`](https://attack.mitre.org/techniques/T1046/) · platforms `linux` `container`
 
 ```bash
-cat > /tmp/smb-sweep-dry.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/smb-sweep-dry.yml" <<'YML'
 campaign_id: CMP-NDR-004
 name: "NDR validation — SMB sweep dry"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -61,7 +62,7 @@ steps:
       inter_host_delay: 0.05
       max_hosts: 64
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/smb-sweep-dry.yml
+python3 -m scripts.eal_simulator.cli run "$C/smb-sweep-dry.yml"
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -73,7 +74,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/smb-sweep-dry.yml
 `id: step-02` · identity `container-runtime` · [`T1018`](https://attack.mitre.org/techniques/T1018/) · platforms `linux` `container` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/smb-sweep-live.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/smb-sweep-live.yml" <<'YML'
 campaign_id: CMP-NDR-004
 name: "NDR validation — SMB sweep live"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -92,7 +94,7 @@ steps:
       inter_host_delay: 0.1
       max_hosts: 16
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/smb-sweep-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/smb-sweep-live.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -112,12 +114,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/smb-sweep-live.yml --live
 ## IaC modules
 
 `base` `ndr` `itdr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/smb-sweep-dry.yml /tmp/smb-sweep-live.yml
-```
 
 ---
 

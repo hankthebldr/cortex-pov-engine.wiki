@@ -78,6 +78,7 @@ cmd.exe /c "net use \\$target\C$ /delete /y"
 `id: step-03` · identity `direct` · [`T1570`](https://attack.mitre.org/techniques/T1570/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/threat/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
@@ -86,7 +87,7 @@ SRC_USER=$(id -un)
 SRC_IP="${VICTIM_SRC_IP:-$SRC_IP}"
 SRC_HOST="${VICTIM_SRC_HOST:-$SRC_HOST}"
 SRC_USER="${VICTIM_SRC_USER:-$SRC_USER}"
-cat > /tmp/mp-030-threat.yml <<YML
+cat > "$C/mp-030-threat.yml" <<YML
 campaign_id: CMP-MP-THREAT-030
 name: "MP-030 — WildFire verdict on SMB-transferred files"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -123,7 +124,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-030-threat.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-030-threat.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -137,6 +138,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-030-threat.yml --live
 `id: step-04` · identity `direct` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-02` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 dig +short americajobmail.site @${LAB_RESOLVER:-127.0.0.53}
@@ -146,7 +148,7 @@ SRC_USER=$(id -un)
 SRC_IP="${VICTIM_SRC_IP:-$SRC_IP}"
 SRC_HOST="${VICTIM_SRC_HOST:-$SRC_HOST}"
 SRC_USER="${VICTIM_SRC_USER:-$SRC_USER}"
-cat > /tmp/mp-030-beacon.yml <<YML
+cat > "$C/mp-030-beacon.yml" <<YML
 campaign_id: CMP-MP-BEACON-030
 name: "MP-030 — Sliver recurring beacon to report C2"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -170,7 +172,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-030-beacon.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-030-beacon.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -283,7 +285,6 @@ Write-Output 'cortexsim-mp-030-chain-residue-removed'
 Remove-Item -Force -Recurse -ErrorAction SilentlyContinue 'C:\Users\Public\Music\cortexsim-mp030*', "$env:SystemRoot\Temp\KB0722.log", "$env:TEMP\cortexsim-mp030*"
 $t = if ($env:STAGE_HOST) { $env:STAGE_HOST } else { '127.0.0.1' }; Remove-Item -Force -ErrorAction SilentlyContinue "\\$t\C$\Users\Public\Music\cortexsim-mp030-*"
 sc.exe delete cortexsim-edr-sensor; sc.exe delete cortexsim-mp030-psexesvc; net.exe user cortexsim-mp030-adm /delete; Write-Output cortexsim-mp030-windows-cleanup-complete
-rm -f /tmp/mp-030-threat.yml /tmp/mp-030-beacon.yml
 ```
 
 ---

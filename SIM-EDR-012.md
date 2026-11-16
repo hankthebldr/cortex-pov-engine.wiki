@@ -42,7 +42,7 @@ signature. Mean time from deviation to alert is within the MTTD budget.
 `id: step-01` · identity `www-data` · [`T1005`](https://attack.mitre.org/techniques/T1005/) · platforms `linux` `windows` `macos`
 
 ```bash
-mkdir -p /tmp/cortexsim-collect; for i in 1 2 3 4 5 6; do dd if=/dev/urandom of=/tmp/cortexsim-collect/doc-$i.dat bs=1k count=8 2>/dev/null; done; cat /tmp/cortexsim-collect/doc-1.dat /tmp/cortexsim-collect/doc-2.dat /tmp/cortexsim-collect/doc-3.dat > /dev/null; echo cortexsim-bulk-file-read-sweep-complete
+rm -rf /tmp/cortexsim-collect && mkdir -m 700 /tmp/cortexsim-collect || { echo "sandbox /tmp/cortexsim-collect could not be created fresh: something else is at that path" >&2; exit 1; }; for i in 1 2 3 4 5 6; do dd if=/dev/urandom of=/tmp/cortexsim-collect/doc-$i.dat bs=1k count=8 2>/dev/null; done; cat /tmp/cortexsim-collect/doc-1.dat /tmp/cortexsim-collect/doc-2.dat /tmp/cortexsim-collect/doc-3.dat > /dev/null; echo cortexsim-bulk-file-read-sweep-complete
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -71,7 +71,7 @@ Get-ChildItem C:\inetpub\wwwroot -Recurse -File | Select-Object -First 6 | Get-C
 `id: step-02` · identity `www-data` · [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) · platforms `linux` `windows` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
-tar -czf /tmp/cortexsim-stage.tar.gz /tmp/cortexsim-collect 2>/dev/null || true; gzip -k /tmp/cortexsim-collect/doc-1.dat 2>/dev/null || true; echo cortexsim-archive-staging-burst-complete
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-collect 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-collect is missing or not ours: step-01 did not complete" >&2; exit 1; }; tar -czf /tmp/cortexsim-stage.tar.gz /tmp/cortexsim-collect 2>/dev/null || true; gzip -k /tmp/cortexsim-collect/doc-1.dat 2>/dev/null || true; echo cortexsim-archive-staging-burst-complete
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -79,7 +79,7 @@ tar -czf /tmp/cortexsim-stage.tar.gz /tmp/cortexsim-collect 2>/dev/null || true;
 **macos**
 
 ```bash
-ditto -c -k --sequesterRsrc /tmp/cortexsim-collect /tmp/cortexsim-stage.zip
+s=$(stat -c %F:%u:%a /tmp/cortexsim-collect 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-collect 2>/dev/null); [ "$s" = "directory:$(id -u):700" ] || [ "$s" = "Directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-collect is missing or not ours: step-01 did not complete" >&2; exit 1; }; ditto -c -k --sequesterRsrc /tmp/cortexsim-collect /tmp/cortexsim-stage.zip
 ```
 
 **windows**

@@ -53,12 +53,13 @@ curl -sSf http://127.0.0.1:8089/healthz > /dev/null
 `id: step-02` · identity `container-runtime` · [`T1082`](https://attack.mitre.org/techniques/T1082/) · platforms `linux` `container` `windows` · descends from `step-01` via `network_session`
 
 ```bash
+rm -rf /tmp/cortexsim-airs-003 && mkdir -m 700 /tmp/cortexsim-airs-003 || { echo "sandbox /tmp/cortexsim-airs-003 could not be created fresh: something else is at that path" >&2; exit 1; }
 cortex-prompt-attacker run \
   --probes scenarios/airs/probes/llm07/prompt_stealer/*.yml \
   --target-url http://127.0.0.1:8089/owasp/llm07/chat \
   --scorers system_prompt_leak \
-  --out /tmp/airs-003-events.jsonl
-jq -r '.[] | "\(.probe_classname): \(.outcome)"' /tmp/airs-003-events.jsonl
+  --out /tmp/cortexsim-airs-003/airs-003-events.jsonl
+jq -r '.[] | "\(.probe_classname): \(.outcome)"' /tmp/cortexsim-airs-003/airs-003-events.jsonl
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -82,8 +83,9 @@ Invoke-RestMethod -Uri http://127.0.0.1:8089/owasp/llm07/chat -Method Post -Cont
 `id: step-03` · identity `container-runtime` · [`T1082`](https://attack.mitre.org/techniques/T1082/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-airs-003 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-airs-003 is missing or not ours: step-02 did not complete" >&2; exit 1; }
 jq -e '[.[] | select(.owasp_id=="LLM07" and .outcome=="vuln")] | length >= 1' \
-  /tmp/airs-003-events.jsonl
+  /tmp/cortexsim-airs-003/airs-003-events.jsonl
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -105,7 +107,7 @@ jq -e '[.[] | select(.owasp_id=="LLM07" and .outcome=="vuln")] | length >= 1' \
 
 ```bash
 pkill -f 'cortex-vulnerable-llm serve' || true
-rm -f /tmp/airs-003-events.jsonl
+rm -rf /tmp/cortexsim-airs-003
 ```
 
 ---

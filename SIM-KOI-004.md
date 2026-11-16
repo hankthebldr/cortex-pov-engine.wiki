@@ -69,7 +69,8 @@ Get-Content "$env:USERPROFILE\.vscode\extensions\helpful-ai-assistant\extension\
 `id: step-02` · identity `container-runtime` · [`T1195`](https://attack.mitre.org/techniques/T1195/) · platforms `linux` `macos` `container` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
-cat > /tmp/koi-004.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/koi-004.yml" <<'YML'
 campaign_id: CMP-KOI-004
 name: "KOI — vsix fetch"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -87,7 +88,7 @@ steps:
       artifact_name: helpful-ai-assistant
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/koi-004.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/koi-004.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -131,12 +132,6 @@ Select-String -Path "$env:USERPROFILE\.vscode\extensions\helpful-ai-assistant\ex
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/koi-004.yml
-```
 
 ---
 

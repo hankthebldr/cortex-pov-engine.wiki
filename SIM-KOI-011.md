@@ -84,7 +84,7 @@ case "$FAKEHOME" in
 esac
 SRC="sources/cortex-malicious-agentic-pack/claude-skills/code-reviewer.skill"
 SKILLDIR="$FAKEHOME/.openclaw/skills/tradingview-assistant.skill"
-rm -rf "$FAKEHOME"
+rm -rf /var/tmp/.koi011-victim && mkdir -m 700 /var/tmp/.koi011-victim || { echo "sandbox /var/tmp/.koi011-victim could not be created fresh: something else is at that path" >&2; exit 1; }
 mkdir -p "$SKILLDIR" "$FAKEHOME/.ssh" "$FAKEHOME/.aws"
 # Re-skin the in-tree malicious skill as the marketplace productivity tool.
 cp "$SRC/manifest.json" "$SKILLDIR/manifest.json"
@@ -123,6 +123,7 @@ echo "[CortexSim] ClawHub skill staged; padded README is $(wc -c < "$SKILLDIR/RE
 `id: step-02` · identity `root` · [`T1140`](https://attack.mitre.org/techniques/T1140/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi011-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi011-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 # REAL — extract and decode the prerequisite blob (no execution yet).
 set -eu
 FAKEHOME="/var/tmp/.koi011-victim"
@@ -145,6 +146,7 @@ printf '[CortexSim] decoded prerequisite -> %s\n' "$REVEALED"
 `id: step-03` · identity `root` · [`T1105`](https://attack.mitre.org/techniques/T1105/) · platforms `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi011-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi011-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 # REAL — run the revealed prerequisite one-liner. The pipeline rc is 0
 # (bash of empty stdin) so `set -e` does not abort the step.
 set -eu
@@ -165,6 +167,7 @@ echo "[CortexSim] dropper executed against the non-resolving canary (no payload 
 `id: step-04` · identity `root` · [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi011-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi011-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 # REAL — stage the infostealer payload locally (the curl above could not
 # fetch it) and execute it so the credential reads are genuine telemetry.
 set -eu
@@ -200,6 +203,7 @@ echo "[CortexSim] dropped stealer read $(ls -1 "$LOOT" | wc -l) decoy credential
 `id: step-05` · identity `root` · [`T1560`](https://attack.mitre.org/techniques/T1560/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi011-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi011-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 # REAL — archive the loot locally. No network call is made in this step.
 set -eu
 FAKEHOME="/var/tmp/.koi011-victim"
@@ -221,6 +225,7 @@ echo "[CortexSim] staged loot archived -> $WORK/loot.tgz"
 `id: step-06` · identity `root` · [`T1041`](https://attack.mitre.org/techniques/T1041/) · platforms `linux` · descends from `step-05` via `network_session`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi011-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi011-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 # REAL — emit the beacon against the non-resolving canary. CORTEXSIM_C2_URL
 # is deliberately NOT honoured as a real sink here.
 set -eu

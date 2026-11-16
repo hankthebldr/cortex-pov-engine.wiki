@@ -72,7 +72,8 @@ try {
 `id: step-02` · identity `container-runtime` · [`T1041`](https://attack.mitre.org/techniques/T1041/) · platforms `linux` `container` `windows` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/bulk-exfil.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/bulk-exfil.yml" <<'YML'
 campaign_id: CMP-NDR-005
 name: "NDR validation — bulk HTTPS exfil"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -92,7 +93,7 @@ steps:
       method: POST
       request_timeout: 600
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/bulk-exfil.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/bulk-exfil.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -155,12 +156,6 @@ if ($sent -lt 4) { exit 1 }
 ## IaC modules
 
 `base` `ndr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/bulk-exfil.yml
-```
 
 ---
 

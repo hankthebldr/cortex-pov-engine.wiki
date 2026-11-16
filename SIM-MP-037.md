@@ -130,11 +130,12 @@ ls -la /tmp/cortexsim-mp-037/stage
 `id: step-06` · identity `root` · [`T1190`](https://attack.mitre.org/techniques/T1190/) · platforms `linux` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
-cat > /tmp/mp-037-php2shell-inbound.yml <<YML
+cat > "$C/mp-037-php2shell-inbound.yml" <<YML
 campaign_id: CMP-MP-PHP2SHELL-037
 name: "PHP2Shell - inbound vulnerability threat record"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -158,7 +159,7 @@ steps:
       dst_port: 443
       action: alert
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-037-php2shell-inbound.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-037-php2shell-inbound.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -198,7 +199,6 @@ wc -l "$L/verify.txt"
 ```bash
 rm -rf /tmp/cortexsim-mp-037
 rm -rf /dev/shm/cortexsim-mp-037
-rm -f /tmp/mp-037-php2shell-inbound.yml
 ```
 
 ---

@@ -61,6 +61,7 @@ Write-Output 'report sha256 of HazyBeacon mscorsvc.dll: 4931df8650521cfd68678291
 **linux**
 
 ```bash
+rm -rf /var/tmp/.cortexsim-mp026 && mkdir -m 700 /var/tmp/.cortexsim-mp026 || { echo "sandbox /var/tmp/.cortexsim-mp026 could not be created fresh: something else is at that path" >&2; exit 1; }
 ASM=/var/tmp/.cortexsim-mp026/assembly
 mkdir -p "$ASM"
 cp /bin/true "$ASM/mscorsvw"
@@ -73,6 +74,21 @@ echo 'report sha256 of HazyBeacon mscorsvc.dll: 4931df8650521cfd686782919bda0f37
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# Windows form of the R2a rule. Whatever is at the path goes (rmdir removes a junction,
+# not its target), then the folder is made WITH its ACL in one call, so no other account
+# can open it in between: SYSTEM, Administrators, this account and a marker ACE no other
+# folder carries. The Get-Acl below refuses anything that was there first; a later step
+# tells this folder from a planted one with the same Get-Acl.
+if (Test-Path -LiteralPath $sandbox) { cmd.exe /c rmdir /s /q "$sandbox" }
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$sd = New-Object System.Security.AccessControl.DirectorySecurity
+$sd.SetSecurityDescriptorSddlForm("D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;$me)(A;;0x1;;;S-1-9-4243-26)", [System.Security.AccessControl.AccessControlSections]::Access)
+$null = [System.IO.Directory]::CreateDirectory($sandbox, $sd)
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox could not be created fresh: something else is at that path"; exit 1 }
+if (Get-ChildItem -LiteralPath $sandbox -Force) { Write-Error "sandbox $sandbox is not empty: something else is at that path"; exit 1 }
 $asm = 'C:\ProgramData\cortexsim-mp026\assembly'
 New-Item -ItemType Directory -Force -Path $asm | Out-Null
 $ngen = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\mscorsvw.exe'
@@ -103,6 +119,7 @@ sc.exe qc msdnetsvc
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp026 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp026 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 U=/etc/systemd/system/msdnetsvc.service
 if [ -e "$U" ]; then
   echo "msdnetsvc.service pre-exists; left untouched"
@@ -123,6 +140,14 @@ cat /etc/systemd/system/msdnetsvc.service
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $bin = 'C:\ProgramData\cortexsim-mp026\assembly\mscorsvw.exe'
 if (-not (Get-Service -Name msdnetsvc -ErrorAction SilentlyContinue)) { sc.exe create msdnetsvc binPath= "$bin" start= demand DisplayName= msdnetsvc }
 sc.exe qc msdnetsvc
@@ -154,6 +179,7 @@ Get-Content -Path $log
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp026 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp026 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LOG=/var/tmp/.cortexsim-mp026/beacon.log
 for i in 1 2 3 4; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://${STAGE_HOST:-127.0.0.1}:8080/" || echo no-listener)
@@ -166,6 +192,14 @@ cat "$LOG"
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $stage = if ($env:STAGE_HOST) { $env:STAGE_HOST } else { '127.0.0.1' }
 $log = 'C:\ProgramData\cortexsim-mp026\beacon.log'
 foreach ($i in 1..4) {
@@ -187,12 +221,13 @@ Get-Content -Path $log
 `id: step-04` · identity `root` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-03` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=${TARGET_IP:-$(hostname -I | awk '{print $1}')}
 SRC_HOST=${TARGET_HOST:-$(hostname -s)}
 SRC_USER=${TARGET_USER:-$(id -un)}
-cat > /tmp/mp-026-beacon.yml <<YML
+cat > "$C/mp-026-beacon.yml" <<YML
 campaign_id: CMP-MP-BEACON-026
 name: "CL-STA-1020 HazyBeacon — recurring Lambda-URL-shaped beacon (NGFW EAL)"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -214,7 +249,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-026-beacon.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-026-beacon.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -226,12 +261,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-026-beacon.yml --live
 `id: step-05` · identity `root` · [`T1105`](https://attack.mitre.org/techniques/T1105/) · platforms `linux` · descends from `step-03` via `network_session`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/threat/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=${TARGET_IP:-$(hostname -I | awk '{print $1}')}
 SRC_HOST=${TARGET_HOST:-$(hostname -s)}
 SRC_USER=${TARGET_USER:-$(id -un)}
-cat > /tmp/mp-026-threat.yml <<YML
+cat > "$C/mp-026-threat.yml" <<YML
 campaign_id: CMP-MP-THREAT-026
 name: "CL-STA-1020 HazyBeacon — WildFire verdicts on the C2-delivered toolkit"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -314,7 +350,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-026-threat.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-026-threat.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -340,6 +376,7 @@ Get-ChildItem -Path $drop | Select-Object Name, Length, LastWriteTime | Format-T
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp026 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp026 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 DROP=/var/tmp/.cortexsim-mp026/tools
 mkdir -p "$DROP"
 for n in igfx GoogleGet google GoogleDrive GoogleDriveUpload Dropbox; do
@@ -352,6 +389,14 @@ ls -l "$DROP"
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $drop = 'C:\ProgramData\cortexsim-mp026\tools'
 New-Item -ItemType Directory -Force -Path $drop | Out-Null
 foreach ($n in 'igfx.exe','GoogleGet.exe','google.exe','GoogleDrive.exe','GoogleDriveUpload.exe','Dropbox.exe') {
@@ -396,6 +441,7 @@ Get-ChildItem -Path $stg | Select-Object Name, Length | Format-Table -AutoSize
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp026 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp026 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp026; DOCS=$LAB/docs; STG=$LAB/stage
 mkdir -p "$DOCS" "$STG"
 printf 'CORTEXSIM DECOY draft letter on tariff measures\n' > "$DOCS/draft-letter-on-tariff-measures.txt"
@@ -412,6 +458,14 @@ ls -l "$STG"
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $lab = 'C:\ProgramData\cortexsim-mp026'
 $docs = Join-Path $lab 'docs'
 $stg = Join-Path $lab 'stage'
@@ -460,6 +514,7 @@ Get-Content -Path $log
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp026 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp026 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 STG=/var/tmp/.cortexsim-mp026/stage; LOG=/var/tmp/.cortexsim-mp026/exfil.log
 for part in "$STG"/*.tgz.[0-9][0-9][0-9]; do
   for path in '/upload/drive/v3/files?uploadType=media' '/2/files/upload'; do
@@ -473,6 +528,14 @@ cat "$LOG"
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $stage = if ($env:STAGE_HOST) { $env:STAGE_HOST } else { '127.0.0.1' }
 $stg = 'C:\ProgramData\cortexsim-mp026\stage'
 $log = 'C:\ProgramData\cortexsim-mp026\exfil.log'
@@ -513,6 +576,7 @@ Write-Output 'cortexsim-mp-026-windows-residue-removed'
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp026 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp026 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp026
 find "$LAB/stage" "$LAB/tools" -type f -delete
 find "$LAB" -type f
@@ -521,6 +585,14 @@ find "$LAB" -type f
 **windows**
 
 ```bash
+$sandbox = 'C:\ProgramData\cortexsim-mp026'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-26') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-26' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $lab = 'C:\ProgramData\cortexsim-mp026'
 Get-ChildItem -Path (Join-Path $lab 'stage'), (Join-Path $lab 'tools') -File -ErrorAction SilentlyContinue | Remove-Item -Force
 Get-ChildItem -Path $lab -Recurse -File | Select-Object FullName | Format-Table -AutoSize
@@ -529,7 +601,9 @@ Get-ChildItem -Path $lab -Recurse -File | Select-Object FullName | Format-Table 
 # step. The service is deleted only when it is the one step-02 created
 # (its binPath is under the lab directory).
 Get-CimInstance -ClassName Win32_Service -Filter "Name='msdnetsvc'" -ErrorAction SilentlyContinue | Where-Object PathName -Like '*cortexsim-mp026*' | Invoke-CimMethod -MethodName Delete | Out-Null
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path $lab
+# rmdir removes a junction itself; a recursive Remove-Item in 5.1 walks into its target.
+if (Test-Path -LiteralPath $lab) { cmd.exe /c rmdir /s /q "$lab" }
+$global:LASTEXITCODE = 0
 Write-Output 'cortexsim-mp-026-windows-residue-removed'
 ```
 
@@ -554,9 +628,9 @@ Write-Output 'cortexsim-mp-026-windows-residue-removed'
 
 ```bash
 if grep -qs cortexsim-mp026 /etc/systemd/system/msdnetsvc.service; then rm -f /etc/systemd/system/msdnetsvc.service; command -v systemctl >/dev/null 2>&1 && systemctl daemon-reload; fi; true
-rm -f /tmp/mp-026-beacon.yml /tmp/mp-026-threat.yml && rm -rf /var/tmp/.cortexsim-mp026
+rm -rf /var/tmp/.cortexsim-mp026
 Get-CimInstance -ClassName Win32_Service -Filter "Name='msdnetsvc'" -ErrorAction SilentlyContinue | Where-Object PathName -Like '*cortexsim-mp026*' | Invoke-CimMethod -MethodName Delete
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path 'C:\ProgramData\cortexsim-mp026'
+cmd.exe /c if exist "C:\ProgramData\cortexsim-mp026" rd /s /q "C:\ProgramData\cortexsim-mp026"
 ```
 
 ---

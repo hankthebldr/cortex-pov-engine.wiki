@@ -64,7 +64,7 @@ which field it is missing, so the finding is actionable rather than a score.
 
 ```bash
 set -u
-D=/tmp/cortexsim-apb001; mkdir -p "$D"
+D=/tmp/cortexsim-apb001; rm -rf /tmp/cortexsim-apb001 && mkdir -m 700 /tmp/cortexsim-apb001 || { echo "sandbox /tmp/cortexsim-apb001 could not be created fresh: something else is at that path" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-APB001}"
 printf '{"run_tag":"%s","arm":"identity","event":"signin","principal":"svc-privileged@corp.local","source_ip":"203.0.113.55","privileged":true,"baseline_match":false}\n' "$RUN_TAG" > "$D/arm-identity.json"
 echo cortexsim-apb001-identity-arm-emitted
@@ -80,7 +80,7 @@ echo cortexsim-apb001-identity-arm-emitted
 
 ```bash
 set -u
-D=/tmp/cortexsim-apb001; mkdir -p "$D"
+D=/tmp/cortexsim-apb001; [ "$(stat -c %F:%u:%a /tmp/cortexsim-apb001 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-apb001 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-APB001}"
 printf '{"run_tag":"%s","arm":"endpoint","event":"process","host_role":"server","parent":"httpd","child":"bash","cmdline":"bash -i","baseline_match":false}\n' "$RUN_TAG" > "$D/arm-endpoint.json"
 echo cortexsim-apb001-endpoint-arm-emitted
@@ -106,9 +106,9 @@ powershell.exe -NoProfile -Command "Write-Output 'cortexsim-apb001 SAFE-MODE: w3
 
 ```bash
 set -u
-D=/tmp/cortexsim-apb001; mkdir -p "$D"
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 RUN_TAG="${CORTEXSIM_RUN_TAG:-APB001}"
-printf '{"run_tag":"%s","arm":"cloud","event":"api_call","oauth_token_id":"0CiSIMAPB001","caller_ip":"198.51.100.44","caller_seen_before":false}\n' "$RUN_TAG" > "$D/arm-cloud.json"
+printf '{"run_tag":"%s","arm":"cloud","event":"api_call","oauth_token_id":"0CiSIMAPB001","caller_ip":"198.51.100.44","caller_seen_before":false}\n' "$RUN_TAG" > "$C/arm-cloud.json"
 echo cortexsim-apb001-cloud-arm-emitted
 ```
 

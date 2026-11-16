@@ -55,7 +55,8 @@ print('canary marker present in secret payload')
 `id: step-02` · identity `container-runtime` · [`T1552`](https://attack.mitre.org/techniques/T1552/) · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/aiacc-002.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/aiacc-002.yml" <<'YML'
 campaign_id: CMP-AIACC-002
 name: "AI Access — AWS key leak to Anthropic"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -72,7 +73,7 @@ steps:
       payload_type: secret
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-002.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-002.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -86,7 +87,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/aiacc-002.yml --live
 `id: step-03` · identity `container-runtime` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · descends from `step-02` via `shared_entity`
 
 ```bash
-cat > /tmp/aiacc-002-burst.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/aiacc-002-burst.yml" <<'YML'
 campaign_id: CMP-AIACC-002
 name: "AI Access — secret burst"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -103,7 +105,7 @@ steps:
       iterations: 4
       sleep_seconds: 3
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-002-burst.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-002-burst.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -119,12 +121,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/aiacc-002-burst.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/aiacc-002.yml /tmp/aiacc-002-burst.yml
-```
 
 ---
 

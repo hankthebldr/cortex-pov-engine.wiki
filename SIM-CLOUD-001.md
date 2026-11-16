@@ -50,7 +50,8 @@ python3 -m scripts.eal_simulator.cli describe oauth_grant_emulator \
 `id: step-02` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-001.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-001.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-001
 name: "Cloud App — Okta risky drive grant"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -67,7 +68,7 @@ steps:
       scope_preset: risky_drive
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-001.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-001.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -80,7 +81,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-001.yml --live
 `id: step-03` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-001-burst.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-001-burst.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-001
 name: "Cloud App — Okta risky grant burst"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -97,7 +99,7 @@ steps:
       iterations: 3
       sleep_seconds: 5
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-001-burst.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-001-burst.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -113,12 +115,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-001-burst.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/cloud-001.yml /tmp/cloud-001-burst.yml
-```
 
 ---
 

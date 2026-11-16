@@ -52,7 +52,8 @@ nc -zv 10.50.0.42 3333 || echo "[CortexSim] sinkhole reachable check (best-effor
 `id: step-02` · identity `container-runtime` · [`T1496`](https://attack.mitre.org/techniques/T1496/) · platforms `linux` `container` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/stratum-live.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/stratum-live.yml" <<'YML'
 campaign_id: CMP-NDR-003
 name: "NDR validation — Stratum App-ID"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -71,7 +72,7 @@ steps:
       sleep_seconds: 15
       wallet: "cortexsim-test-wallet"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/stratum-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/stratum-live.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -89,12 +90,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/stratum-live.yml --live
 ## IaC modules
 
 `base` `ndr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/stratum-live.yml
-```
 
 ---
 

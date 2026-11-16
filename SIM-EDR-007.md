@@ -39,7 +39,7 @@ validated against dataset=xdr_data.
 `id: step-01` · identity `root` · [`T1021.004`](https://attack.mitre.org/techniques/T1021/004/)
 
 ```bash
-ansible -i /tmp/pov-esxi-hosts -m ping esxi -f 16; echo '[*] SSH fan-out to lab ESXi cluster complete (single source -> many hypervisors)'
+[ "$(stat -c %F:%u:%a /var/lib/cortexsim/edr-007 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "/var/lib/cortexsim/edr-007 is missing or not this account's 0700 directory: stage the inventory and playbooks with TTP-2026-0006's payload first" >&2; exit 1; }; ansible -i /var/lib/cortexsim/edr-007/pov-esxi-hosts -m ping esxi -f 16; echo '[*] SSH fan-out to lab ESXi cluster complete (single source -> many hypervisors)'
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -53,7 +53,7 @@ ansible -i /tmp/pov-esxi-hosts -m ping esxi -f 16; echo '[*] SSH fan-out to lab 
 `id: step-02` · identity `root` · [`T1490`](https://attack.mitre.org/techniques/T1490/) · descends from `step-01` via `process_lineage`
 
 ```bash
-ansible-playbook -i /tmp/pov-esxi-hosts -e pov_run_id=${CORTEXSIM_RUN_ID:-povrun} /tmp/pov-encrypt.yml --tags poweroff -f 16; echo '[*] vim-cmd power.off burst issued across cluster'
+[ "$(stat -c %F:%u:%a /var/lib/cortexsim/edr-007 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "/var/lib/cortexsim/edr-007 is missing or not this account's 0700 directory: stage the inventory and playbooks with TTP-2026-0006's payload first" >&2; exit 1; }; ansible-playbook -i /var/lib/cortexsim/edr-007/pov-esxi-hosts -e pov_run_id=${CORTEXSIM_RUN_ID:-povrun} /var/lib/cortexsim/edr-007/pov-encrypt.yml --tags poweroff -f 16; echo '[*] vim-cmd power.off burst issued across cluster'
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -67,7 +67,7 @@ ansible-playbook -i /tmp/pov-esxi-hosts -e pov_run_id=${CORTEXSIM_RUN_ID:-povrun
 `id: step-03` · identity `root` · [`T1486`](https://attack.mitre.org/techniques/T1486/) · descends from `step-02` via `process_lineage`
 
 ```bash
-ansible-playbook -i /tmp/pov-esxi-hosts -e pov_run_id=${CORTEXSIM_RUN_ID:-povrun} /tmp/pov-encrypt.yml --tags markers -f 16; echo '[*] SAFE-MODE markers (.tttt) dropped — NO VMDKs were encrypted'
+[ "$(stat -c %F:%u:%a /var/lib/cortexsim/edr-007 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "/var/lib/cortexsim/edr-007 is missing or not this account's 0700 directory: stage the inventory and playbooks with TTP-2026-0006's payload first" >&2; exit 1; }; ansible-playbook -i /var/lib/cortexsim/edr-007/pov-esxi-hosts -e pov_run_id=${CORTEXSIM_RUN_ID:-povrun} /var/lib/cortexsim/edr-007/pov-encrypt.yml --tags markers -f 16; echo '[*] SAFE-MODE markers (.tttt) dropped — NO VMDKs were encrypted'
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -81,8 +81,8 @@ ansible-playbook -i /tmp/pov-esxi-hosts -e pov_run_id=${CORTEXSIM_RUN_ID:-povrun
 ## Cleanup
 
 ```bash
-ansible-playbook -i /tmp/pov-esxi-hosts /tmp/pov-cleanup.yml -f 16 || echo '[CortexSim] run the TTP-2026-0006 cleanup playbook to power VMs back on and remove markers'
-rm -f /tmp/pov-esxi-hosts /tmp/pov-encrypt.yml /tmp/pov-cleanup.yml
+ansible-playbook -i /var/lib/cortexsim/edr-007/pov-esxi-hosts /var/lib/cortexsim/edr-007/pov-cleanup.yml -f 16 || echo '[CortexSim] run the TTP-2026-0006 cleanup playbook to power VMs back on and remove markers'
+rm -rf /var/lib/cortexsim/edr-007
 echo '[CortexSim] SIM-EDR-007 cleanup complete — markers removed, VMs powered back on'
 ```
 

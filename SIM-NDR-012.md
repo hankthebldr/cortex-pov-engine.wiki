@@ -45,9 +45,10 @@ beacon to alert is within the MTTD budget.
 `id: step-01` · identity `container-runtime` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `container`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/ndr-012-beacon.yml <<YML
+cat > "$C/ndr-012-beacon.yml" <<YML
 campaign_id: CMP-NDR-012
 name: "NGFW EAL — rare-domain recurring beacon"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -66,7 +67,7 @@ steps:
       burst_count: 8
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/ndr-012-beacon.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/ndr-012-beacon.yml" --live
 echo cortexsim-ndr-012-recurring-rare-domain-beacon-emitted
 ```
 
@@ -80,9 +81,10 @@ echo cortexsim-ndr-012-recurring-rare-domain-beacon-emitted
 `id: step-02` · identity `container-runtime` · [`T1048`](https://attack.mitre.org/techniques/T1048/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/ndr-012-upload.yml <<YML
+cat > "$C/ndr-012-upload.yml" <<YML
 campaign_id: CMP-NDR-012
 name: "NGFW EAL — large then massive HTTPS upload exfil"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -105,7 +107,7 @@ steps:
       event_pattern: massive_upload_rare_domain
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/ndr-012-upload.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/ndr-012-upload.yml" --live
 echo cortexsim-ndr-012-large-and-massive-https-upload-emitted
 ```
 
@@ -140,7 +142,6 @@ echo cortexsim-ndr-012-cr-ndr-0012-stitched-beacon-then-exfil-incident
 ## Cleanup
 
 ```bash
-rm -f /tmp/ndr-012-beacon.yml /tmp/ndr-012-upload.yml
 echo cortexsim-ndr-012-cleanup-complete
 ```
 

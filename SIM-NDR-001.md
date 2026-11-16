@@ -51,7 +51,8 @@ python3 -m scripts.eal_simulator.cli list-plugins | jq -e '.total >= 4'
 `id: step-02` · identity `container-runtime` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `container` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/c2-beacon-dry.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/c2-beacon-dry.yml" <<'YML'
 campaign_id: CMP-NDR-001
 name: "NDR validation — C2 beacon dry run"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -68,7 +69,7 @@ steps:
       sleep_seconds: 2
       jitter_pct: 25
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/c2-beacon-dry.yml
+python3 -m scripts.eal_simulator.cli run "$C/c2-beacon-dry.yml"
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -80,7 +81,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/c2-beacon-dry.yml
 `id: step-03` · identity `container-runtime` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `container` · descends from `step-02` via `process_lineage`
 
 ```bash
-cat > /tmp/c2-beacon-live.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/c2-beacon-live.yml" <<'YML'
 campaign_id: CMP-NDR-001
 name: "NDR validation — C2 beacon live"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -100,7 +102,7 @@ steps:
       method: GET
       dga_query_param: true
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/c2-beacon-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/c2-beacon-live.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -122,7 +124,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/c2-beacon-live.yml --live
 ## Cleanup
 
 ```bash
-rm -f /tmp/c2-beacon-dry.yml /tmp/c2-beacon-live.yml
 echo '[CortexSim] SIM-NDR-001 cleanup complete'
 ```
 

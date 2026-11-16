@@ -45,7 +45,7 @@ the chain's signals folded into that one incident (target ≥ 80%).
 
 ```bash
 MARK=/tmp/cortexsim-itdr-014
-mkdir -p "$MARK"
+rm -rf /tmp/cortexsim-itdr-014 && mkdir -m 700 /tmp/cortexsim-itdr-014 || { echo "sandbox /tmp/cortexsim-itdr-014 could not be created fresh: something else is at that path" >&2; exit 1; }
 echo "[CortexSim] SAFE-MODE stage-1: roadtx programmatic sign-in as ada.lovelace via login.microsoftonline.com (device-code / refresh-token flow, python-requests user-agent)" | tee "$MARK/1-programmatic-signin.marker"
 ```
 
@@ -58,6 +58,7 @@ echo "[CortexSim] SAFE-MODE stage-1: roadtx programmatic sign-in as ada.lovelace
 `id: step-02` · identity `container-runtime` · [`T1098.005`](https://attack.mitre.org/techniques/T1098/005/) · platforms `linux` · descends from `step-01` via `exposure_exploit`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-014 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-014 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 MARK=/tmp/cortexsim-itdr-014
 printf 'SAFE-MODE stage-2 DRS device register name=%s os=10.0.19041.928\n' "DESKTOP-4A7B2C9E" | tee "$MARK/2-rogue-device-register.marker"
 ```
@@ -71,6 +72,7 @@ printf 'SAFE-MODE stage-2 DRS device register name=%s os=10.0.19041.928\n' "DESK
 `id: step-03` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-014 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-014 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 MARK=/tmp/cortexsim-itdr-014
 echo "[CortexSim] SAFE-MODE stage-3: PRT reused to silently mint access token, MFA satisfied by refresh token (no interactive challenge)" | tee "$MARK/3-prt-silent-token.marker"
 ```
@@ -84,6 +86,7 @@ echo "[CortexSim] SAFE-MODE stage-3: PRT reused to silently mint access token, M
 `id: step-04` · identity `container-runtime` · [`T1550.001`](https://attack.mitre.org/techniques/T1550/001/) · platforms `linux` `windows` · descends from `step-03` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-014 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-014 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 MARK=/tmp/cortexsim-itdr-014
 echo "[CortexSim] SAFE-MODE stage-4a: roadrecon (python) enumeration process spawned by the roadtx causality-group owner" | tee "$MARK/4a-roadrecon-lineage.marker"
 ```
@@ -107,6 +110,7 @@ roadrecon.exe dump  # roadtx (CGO) -> roadrecon child on Windows
 `id: step-05` · identity `container-runtime` · [`T1087.004`](https://attack.mitre.org/techniques/T1087/004/) · platforms `linux` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-014 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-014 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 MARK=/tmp/cortexsim-itdr-014
 echo "[CortexSim] SAFE-MODE stage-4b: roadrecon Graph enumeration burst /users /groups /devices /servicePrincipals /applications (>100 calls/hr) bound to the rogue device identity" | tee "$MARK/4b-graph-enum-burst.marker"
 ```

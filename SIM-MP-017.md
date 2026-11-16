@@ -61,7 +61,7 @@ echo 'cortexsim-mp-017-rsc-deserialization-rce-app-cgo-shell-spawn' && /bin/sh -
 `id: step-02` · identity `app` · [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) · platforms `container` `k8s` `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
-mkdir -p /tmp/cortexsim-mp-017/var/run/secrets/kubernetes.io/serviceaccount && echo 'cortexsim-synthetic-sat-token' > /tmp/cortexsim-mp-017/var/run/secrets/kubernetes.io/serviceaccount/token && cat /tmp/cortexsim-mp-017/var/run/secrets/kubernetes.io/serviceaccount/token > /dev/null && echo cortexsim-mp-017-sat-token-read
+rm -rf /tmp/cortexsim-mp-017 && mkdir -m 700 /tmp/cortexsim-mp-017 || { echo "sandbox /tmp/cortexsim-mp-017 could not be created fresh: something else is at that path" >&2; exit 1; }; mkdir -p /tmp/cortexsim-mp-017/var/run/secrets/kubernetes.io/serviceaccount && echo 'cortexsim-synthetic-sat-token' > /tmp/cortexsim-mp-017/var/run/secrets/kubernetes.io/serviceaccount/token && cat /tmp/cortexsim-mp-017/var/run/secrets/kubernetes.io/serviceaccount/token > /dev/null && echo cortexsim-mp-017-sat-token-read
 ```
 
 | Expected detection | Plane | Type | Card |

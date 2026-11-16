@@ -54,7 +54,8 @@ python3 -m scripts.eal_simulator.cli describe dns_tunnel_exfil
 `id: step-02` · identity `container-runtime` · [`T1048.003`](https://attack.mitre.org/techniques/T1048/003/) · platforms `linux` `container` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/dns-tunnel-live.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/dns-tunnel-live.yml" <<'YML'
 campaign_id: CMP-NDR-002
 name: "NDR validation — DNS tunnel live"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -74,7 +75,7 @@ steps:
       encoding: base32
       query_type: A
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/dns-tunnel-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/dns-tunnel-live.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -88,7 +89,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/dns-tunnel-live.yml --live
 `id: step-03` · identity `container-runtime` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `linux` `container` · descends from `step-02` via `process_lineage`
 
 ```bash
-cat > /tmp/dns-tunnel-txt.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/dns-tunnel-txt.yml" <<'YML'
 campaign_id: CMP-NDR-002
 name: "NDR validation — DNS tunnel TXT"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -108,7 +110,7 @@ steps:
       encoding: base64
       query_type: TXT
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/dns-tunnel-txt.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/dns-tunnel-txt.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -125,12 +127,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/dns-tunnel-txt.yml --live
 ## IaC modules
 
 `base` `ndr` `tim`
-
-## Cleanup
-
-```bash
-rm -f /tmp/dns-tunnel-live.yml /tmp/dns-tunnel-txt.yml
-```
 
 ---
 

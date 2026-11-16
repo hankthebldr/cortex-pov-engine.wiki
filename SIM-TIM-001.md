@@ -55,8 +55,9 @@ python3 -m scripts.eal_simulator.cli list-plugins | jq -e '.total >= 4'
 `id: step-02` · identity `container-runtime` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 TIM_ZONE="${TIM_ZONE:-cortexsim-tim.internal}"
-cat > /tmp/tim-ioc-beacon-dry.yml <<YML
+cat > "$C/tim-ioc-beacon-dry.yml" <<YML
 campaign_id: CMP-TIM-001
 name: "TIM validation — IOC feed match dry run"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -73,7 +74,7 @@ steps:
       sleep_seconds: 2
       jitter_pct: 20
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/tim-ioc-beacon-dry.yml
+python3 -m scripts.eal_simulator.cli run "$C/tim-ioc-beacon-dry.yml"
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -85,8 +86,9 @@ python3 -m scripts.eal_simulator.cli run /tmp/tim-ioc-beacon-dry.yml
 `id: step-03` · identity `container-runtime` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` `container` `windows` `macos` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 TIM_ZONE="${TIM_ZONE:-cortexsim-tim.internal}"
-cat > /tmp/tim-ioc-beacon-live.yml <<YML
+cat > "$C/tim-ioc-beacon-live.yml" <<YML
 campaign_id: CMP-TIM-001
 name: "TIM validation — IOC feed match live beacon"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -106,7 +108,7 @@ steps:
       method: GET
       dga_query_param: true
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/tim-ioc-beacon-live.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/tim-ioc-beacon-live.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -147,7 +149,6 @@ for i in $(seq 1 12); do curl -s -H "X-Simulation-Run-ID: CMP-TIM-001" "http://c
 ## Cleanup
 
 ```bash
-rm -f /tmp/tim-ioc-beacon-dry.yml /tmp/tim-ioc-beacon-live.yml
 echo '[CortexSim] SIM-TIM-001 cleanup complete'
 ```
 

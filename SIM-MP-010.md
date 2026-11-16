@@ -43,7 +43,7 @@ IP to the first internal host — the cross-plane chain an EDR-only stack misses
 `id: step-01` · identity `www-data` · [`T1190`](https://attack.mitre.org/techniques/T1190/) · platforms `linux`
 
 ```bash
-mkdir -p /tmp/cortexsim-mp-010 && printf '%s\n' 'Invalid IFT packet received from unauthenticated client src=185.219.141.95' > /tmp/cortexsim-mp-010/ivanti-debug.log && echo cortexsim-mp-010-ivanti-ift-preauth-tell-emitted
+rm -rf /tmp/cortexsim-mp-010 && mkdir -m 700 /tmp/cortexsim-mp-010 || { echo "sandbox /tmp/cortexsim-mp-010 could not be created fresh: something else is at that path" >&2; exit 1; }; printf '%s\n' 'Invalid IFT packet received from unauthenticated client src=185.219.141.95' > /tmp/cortexsim-mp-010/ivanti-debug.log && echo cortexsim-mp-010-ivanti-ift-preauth-tell-emitted
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -55,7 +55,7 @@ mkdir -p /tmp/cortexsim-mp-010 && printf '%s\n' 'Invalid IFT packet received fro
 `id: step-02` · identity `www-data` · [`T1543.003`](https://attack.mitre.org/techniques/T1543/003/) · platforms `linux` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
-printf '%s\n' 'service=DcomSrv binary=vmdisk.exe module=vixDiskLib.dll desc=DCOMLIENT' > /tmp/cortexsim-mp-010/dcomsrv-service.marker && echo cortexsim-mp-010-dcomsrv-service-created-marker
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-010 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-010 is missing or not ours: step-01 did not complete" >&2; exit 1; }; printf '%s\n' 'service=DcomSrv binary=vmdisk.exe module=vixDiskLib.dll desc=DCOMLIENT' > /tmp/cortexsim-mp-010/dcomsrv-service.marker && echo cortexsim-mp-010-dcomsrv-service-created-marker
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -67,7 +67,7 @@ printf '%s\n' 'service=DcomSrv binary=vmdisk.exe module=vixDiskLib.dll desc=DCOM
 `id: step-03` · identity `www-data` · [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
-printf '%s\n' 'schtask=/mail action=DeElevate64.exe module=deelevator64.dll' > /tmp/cortexsim-mp-010/mail-task.marker && echo cortexsim-mp-010-mail-scheduled-task-marker
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-010 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-010 is missing or not ours: step-01 did not complete" >&2; exit 1; }; printf '%s\n' 'schtask=/mail action=DeElevate64.exe module=deelevator64.dll' > /tmp/cortexsim-mp-010/mail-task.marker && echo cortexsim-mp-010-mail-scheduled-task-marker
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -79,7 +79,7 @@ printf '%s\n' 'schtask=/mail action=DeElevate64.exe module=deelevator64.dll' > /
 `id: step-04` · identity `www-data` · [`T1003.001`](https://attack.mitre.org/techniques/T1003/001/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
-printf '%s\n' 'SAFE-MODE marker only - package.dll VM.txt dump NOT performed' > /tmp/cortexsim-mp-010/VM.txt && printf '%s  package.dll\n' '1dc0a3a5904ec35103538a018ef069fbe95b0a3c26cb0ff9ba0d1c268d1aaf98' > /tmp/cortexsim-mp-010/package.dll.sha256 && echo cortexsim-mp-010-lsass-dump-safe-mode-marker
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-010 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-010 is missing or not ours: step-01 did not complete" >&2; exit 1; }; printf '%s\n' 'SAFE-MODE marker only - package.dll VM.txt dump NOT performed' > /tmp/cortexsim-mp-010/VM.txt && printf '%s  package.dll\n' '1dc0a3a5904ec35103538a018ef069fbe95b0a3c26cb0ff9ba0d1c268d1aaf98' > /tmp/cortexsim-mp-010/package.dll.sha256 && echo cortexsim-mp-010-lsass-dump-safe-mode-marker
 ```
 
 | Expected detection | Plane | Type | Card |

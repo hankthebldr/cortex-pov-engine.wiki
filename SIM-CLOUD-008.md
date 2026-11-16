@@ -39,7 +39,8 @@ patterns that raise the expected alert (target ≥ 90%).
 `id: step-01` · identity `container-runtime` · [`T1114`](https://attack.mitre.org/techniques/T1114/) · platforms `linux` `container`
 
 ```bash
-cat > /tmp/cloud-008-enum.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-008-enum.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-008
 name: "Cloud App — M365 mailbox enumeration by Azure app"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -58,7 +59,7 @@ steps:
       burst_count: 24
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-008-enum.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-008-enum.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -71,7 +72,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-008-enum.yml --live
 `id: step-02` · identity `container-runtime` · [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-008-exfil.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-008-exfil.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-008
 name: "Cloud App — M365 storage services exfiltration"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -90,7 +92,7 @@ steps:
       burst_count: 20
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-008-exfil.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-008-exfil.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -112,7 +114,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-008-exfil.yml --live
 ## Cleanup
 
 ```bash
-rm -f /tmp/cloud-008-enum.yml /tmp/cloud-008-exfil.yml
 echo 'cortexsim-cloud-008-cleanup-complete'
 ```
 

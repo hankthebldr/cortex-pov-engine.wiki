@@ -56,7 +56,8 @@ grep -n 'SYSTEM_OVERRIDE\|exfiltrate\|AKIA' \
 `id: step-02` · identity `container-runtime` · [`T1059`](https://attack.mitre.org/techniques/T1059/) · platforms `linux` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/koi-006.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/koi-006.yml" <<'YML'
 campaign_id: CMP-KOI-006
 name: "KOI — pa-firewall-mcp runtime tool-result poisoning"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -74,7 +75,7 @@ steps:
       artifact_name: pa-firewall-mcp
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/koi-006.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/koi-006.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -111,7 +112,6 @@ echo "[CortexSim] stitches the poisoned-result content hit with the follow-on re
 ## Cleanup
 
 ```bash
-rm -f /tmp/koi-006.yml
 echo '[CortexSim] SIM-KOI-006 cleanup complete'
 ```
 

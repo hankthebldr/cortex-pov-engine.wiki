@@ -43,7 +43,7 @@ without handling real malware.
 `id: step-01` · identity `container-runtime` · [`T1204`](https://attack.mitre.org/techniques/T1204/)
 
 ```bash
-DIR="/var/tmp/.hidden_wildfire_samples"; mkdir -p "$DIR"
+DIR="/var/tmp/.hidden_wildfire_samples"; rm -rf /var/tmp/.hidden_wildfire_samples && mkdir -m 700 /var/tmp/.hidden_wildfire_samples || { echo "sandbox /var/tmp/.hidden_wildfire_samples could not be created fresh: something else is at that path" >&2; exit 1; }
 for kind in pe apk macos elf; do
   curl -fsSL "https://wildfire.paloaltonetworks.com/publicapi/test/${kind}" -o "$DIR/test_${kind}" || true
 done
@@ -60,6 +60,7 @@ echo "[*] WildFire benign test samples staged in $DIR"
 `id: step-02` · identity `container-runtime` · [`T1204`](https://attack.mitre.org/techniques/T1204/) · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.hidden_wildfire_samples 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.hidden_wildfire_samples is missing or not ours: step-01 did not complete" >&2; exit 1; }
 DIR="/var/tmp/.hidden_wildfire_samples"
 for f in "$DIR"/test_*; do chmod +x "$f" 2>/dev/null || true; done
 echo "[*] samples marked executable in $DIR — execution stubbed [truncated]"

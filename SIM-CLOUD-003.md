@@ -51,7 +51,8 @@ python3 -m scripts.eal_simulator.cli describe oauth_grant_emulator \
 `id: step-02` · identity `container-runtime` · [`T1528`](https://attack.mitre.org/techniques/T1528/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/cloud-003.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-003.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-003
 name: "Cloud App — Google full-mailbox grant"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -68,7 +69,7 @@ steps:
       scope_preset: full_mailbox
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-003.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-003.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -81,7 +82,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-003.yml --live
 `id: step-03` · identity `container-runtime` · [`T1114.002`](https://attack.mitre.org/techniques/T1114/002/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
-cat > /tmp/cloud-003-ms.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/cloud-003-ms.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-003
 name: "Cloud App — cross-provider mailbox-collection"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -97,7 +99,7 @@ steps:
       scope_preset: full_mailbox
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cloud-003-ms.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cloud-003-ms.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -114,12 +116,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/cloud-003-ms.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/cloud-003.yml /tmp/cloud-003-ms.yml
-```
 
 ---
 

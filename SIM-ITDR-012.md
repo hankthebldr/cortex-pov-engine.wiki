@@ -41,7 +41,7 @@ survives fingerprint churn. Mean time from emission to alert is within budget.
 `id: step-01` · identity `www-data` · [`T1556`](https://attack.mitre.org/techniques/T1556/) · platforms `linux`
 
 ```bash
-mkdir -p /tmp/cortexsim-itdr-012 && printf '%s\n' '{"log_type":"globalprotect","event_id":"gateway-connected","status":"success","public_ip":"185.195.232.139","machine_name":"WINDOWS-LAPTOP-001","endpoint_mac":"aa:bb:cc:dd:ee:ff","endpoint_os_version":"Microsoft Windows 10 Pro 64-bit","source_user":"guest","source_user_domain":"","preceding_auth_event":"NONE","note":"SAFE-MODE synthetic CVE-2026-0257 PoC fingerprint session"}' >> /tmp/cortexsim-itdr-012/globalprotect_raw.ndjson && echo cortexsim-itdr-012-poc-fingerprint-session-emitted
+rm -rf /tmp/cortexsim-itdr-012 && mkdir -m 700 /tmp/cortexsim-itdr-012 || { echo "sandbox /tmp/cortexsim-itdr-012 could not be created fresh: something else is at that path" >&2; exit 1; }; printf '%s\n' '{"log_type":"globalprotect","event_id":"gateway-connected","status":"success","public_ip":"185.195.232.139","machine_name":"WINDOWS-LAPTOP-001","endpoint_mac":"aa:bb:cc:dd:ee:ff","endpoint_os_version":"Microsoft Windows 10 Pro 64-bit","source_user":"guest","source_user_domain":"","preceding_auth_event":"NONE","note":"SAFE-MODE synthetic CVE-2026-0257 PoC fingerprint session"}' >> /tmp/cortexsim-itdr-012/globalprotect_raw.ndjson && echo cortexsim-itdr-012-poc-fingerprint-session-emitted
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -55,7 +55,7 @@ mkdir -p /tmp/cortexsim-itdr-012 && printf '%s\n' '{"log_type":"globalprotect","
 `id: step-02` · identity `www-data` · [`T1190`](https://attack.mitre.org/techniques/T1190/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
-printf '%s\n' '{"log_type":"globalprotect","event_id":"gateway-connected","status":"success","public_ip":"146.19.216.119","machine_name":"DESKTOP-GP01","endpoint_mac":"00:11:22:33:44:55","endpoint_os_version":"Microsoft Windows 10 Pro 64-bit","source_user":"","source_user_domain":"","preceding_auth_event":"NONE","note":"SAFE-MODE synthetic CVE-2026-0257 exploitation-infra session"}' >> /tmp/cortexsim-itdr-012/globalprotect_raw.ndjson && echo cortexsim-itdr-012-exploitation-infra-session-emitted
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-012 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-012 is missing or not ours: step-01 did not complete" >&2; exit 1; }; printf '%s\n' '{"log_type":"globalprotect","event_id":"gateway-connected","status":"success","public_ip":"146.19.216.119","machine_name":"DESKTOP-GP01","endpoint_mac":"00:11:22:33:44:55","endpoint_os_version":"Microsoft Windows 10 Pro 64-bit","source_user":"","source_user_domain":"","preceding_auth_event":"NONE","note":"SAFE-MODE synthetic CVE-2026-0257 exploitation-infra session"}' >> /tmp/cortexsim-itdr-012/globalprotect_raw.ndjson && echo cortexsim-itdr-012-exploitation-infra-session-emitted
 ```
 
 | Expected detection | Plane | Type | Card |

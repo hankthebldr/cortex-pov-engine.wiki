@@ -47,7 +47,7 @@ correctly-summarized critical incident rather than an alert storm.
 `id: step-01` · identity `root` · [`T1078`](https://attack.mitre.org/techniques/T1078/) · platforms `linux`
 
 ```bash
-mkdir -p /tmp/cortexsim-mp013 && touch /tmp/cortexsim-mp013/new-virtual-machine.SAFE-MODE && echo 'cortexsim-mp013-signal1-rogue-vsphere-vm-created-admin-login'
+rm -rf /tmp/cortexsim-mp013 && mkdir -m 755 /tmp/cortexsim-mp013 || { echo "sandbox /tmp/cortexsim-mp013 could not be created fresh: something else is at that path" >&2; exit 1; }; touch /tmp/cortexsim-mp013/new-virtual-machine.SAFE-MODE && echo 'cortexsim-mp013-signal1-rogue-vsphere-vm-created-admin-login'
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -59,7 +59,7 @@ mkdir -p /tmp/cortexsim-mp013 && touch /tmp/cortexsim-mp013/new-virtual-machine.
 `id: step-02` · identity `root` · [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
-touch /tmp/cortexsim-mp013/ntds.dit.SAFE-MODE /tmp/cortexsim-mp013/result.kerb.SAFE-MODE && echo 'cortexsim-mp013-signal2-ntds-dit-copied-from-mounted-dc-vmdk-safe-mode-no-real-hive'
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp013 2>/dev/null)" = "directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-mp013 is missing or not ours: step-01 did not complete" >&2; exit 1; }; touch /tmp/cortexsim-mp013/ntds.dit.SAFE-MODE /tmp/cortexsim-mp013/result.kerb.SAFE-MODE && echo 'cortexsim-mp013-signal2-ntds-dit-copied-from-mounted-dc-vmdk-safe-mode-no-real-hive'
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -83,7 +83,7 @@ echo 'cortexsim-mp013-signal3-adrecon-domain-enumeration-computerspns'; ldapsear
 `id: step-04` · identity `root` · [`T1136.001`](https://attack.mitre.org/techniques/T1136/001/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
-echo 'cortexsim-mp013-signal4-local-admin-account-gooner-created-4720-4624'; touch /tmp/cortexsim-mp013/gooner-account.SAFE-MODE
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp013 2>/dev/null)" = "directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-mp013 is missing or not ours: step-01 did not complete" >&2; exit 1; }; echo 'cortexsim-mp013-signal4-local-admin-account-gooner-created-4720-4624'; touch /tmp/cortexsim-mp013/gooner-account.SAFE-MODE
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -95,7 +95,7 @@ echo 'cortexsim-mp013-signal4-local-admin-account-gooner-created-4720-4624'; tou
 `id: step-05` · identity `www-data` · [`T1550.003`](https://attack.mitre.org/techniques/T1550/003/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
-echo 'cortexsim-mp013-signal5-forged-kerberos-ticket-pass-the-ticket-rdp-psexec-lateral-safe-mode'; touch /tmp/cortexsim-mp013/result.SAFE-MODE
+s=$(stat -c %F:%u:%a /tmp/cortexsim-mp013 2>/dev/null); [ "$s" = "directory:0:755" ] || [ "$s" = "directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-mp013 is missing or not owned by root: step-01 did not complete" >&2; exit 1; }; echo 'cortexsim-mp013-signal5-forged-kerberos-ticket-pass-the-ticket-rdp-psexec-lateral-safe-mode'; touch /tmp/cortexsim-mp013/result.SAFE-MODE
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -119,7 +119,7 @@ echo 'cortexsim-mp013-signal6-chisel-ssh-over-https-persistent-tunnel-443'; curl
 `id: step-07` · identity `www-data` · [`T1537`](https://attack.mitre.org/techniques/T1537/) · platforms `linux` · descends from `step-06` via `shared_entity`
 
 ```bash
-echo 'cortexsim-mp013-signal7-bulk-cloud-exfil-s3-snowflake-safe-mode-no-real-data-moved'; touch /tmp/cortexsim-mp013/exfil-manifest.SAFE-MODE
+s=$(stat -c %F:%u:%a /tmp/cortexsim-mp013 2>/dev/null); [ "$s" = "directory:0:755" ] || [ "$s" = "directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-mp013 is missing or not owned by root: step-01 did not complete" >&2; exit 1; }; echo 'cortexsim-mp013-signal7-bulk-cloud-exfil-s3-snowflake-safe-mode-no-real-data-moved'; touch /tmp/cortexsim-mp013/exfil-manifest.SAFE-MODE
 ```
 
 | Expected detection | Plane | Type | Card |

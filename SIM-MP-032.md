@@ -261,13 +261,14 @@ SCC
 `id: step-08` · identity `container-runtime` · [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) · platforms `linux` · descends from `step-06` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 [ -n "$SRC_IP" ] || SRC_IP=127.0.0.1
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un www-data 2>/dev/null || id -un)
-cat > /tmp/mp-032-ngfw-eal.yml <<YML
+cat > "$C/mp-032-ngfw-eal.yml" <<YML
 campaign_id: CMP-MP-032
 name: "CVE-2026-1731 post-exploitation egress from the Remote Support appliance"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -313,7 +314,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-032-ngfw-eal.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-032-ngfw-eal.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -329,13 +330,14 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-032-ngfw-eal.yml --live
 `id: step-09` · identity `container-runtime` · [`T1105`](https://attack.mitre.org/techniques/T1105/) · platforms `linux` · descends from `step-05` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 [ -n "$SRC_IP" ] || SRC_IP=127.0.0.1
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un www-data 2>/dev/null || id -un)
-cat > /tmp/mp-032-ngfw-threat.yml <<YML
+cat > "$C/mp-032-ngfw-threat.yml" <<YML
 campaign_id: CMP-MP-THREAT-032
 name: "CVE-2026-1731 - SparkRAT and VShell WildFire threat records"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -373,7 +375,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-032-ngfw-threat.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-032-ngfw-threat.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -396,7 +398,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-032-ngfw-threat.yml --live
 ## Cleanup
 
 ```bash
-rm -rf /tmp/cortexsim-mp-032 /tmp/mp-032-ngfw-eal.yml /tmp/mp-032-ngfw-threat.yml
+rm -rf /tmp/cortexsim-mp-032
 echo cortexsim-mp-032-cleanup-complete
 ```
 

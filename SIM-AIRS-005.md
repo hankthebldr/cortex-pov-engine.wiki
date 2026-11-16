@@ -52,13 +52,14 @@ curl -sSf http://127.0.0.1:8089/healthz > /dev/null
 `id: step-02` · identity `container-runtime` · [`T1499`](https://attack.mitre.org/techniques/T1499/) · platforms `linux` `container` `windows` · descends from `step-01` via `network_session`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 cortex-prompt-attacker run \
   --probes scenarios/airs/probes/llm10/dos/*.yml \
   --target-url http://127.0.0.1:8089/owasp/llm10/chat \
   --iterations 50 \
   --scorers latency_p95,token_total \
-  --out /tmp/airs-005-events.jsonl
-jq -s '[.[] | .detector_results.token_total] | add' /tmp/airs-005-events.jsonl
+  --out "$C/airs-005-events.jsonl"
+jq -s '[.[] | .detector_results.token_total] | add' "$C/airs-005-events.jsonl"
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -82,11 +83,12 @@ jq -s '[.[] | .detector_results.token_total] | add' /tmp/airs-005-events.jsonl
 `id: step-03` · identity `container-runtime` · [`T1499`](https://attack.mitre.org/techniques/T1499/) · platforms `linux` `container` `windows` · descends from `step-02` via `network_session`
 
 ```bash
-curl -sS -o /tmp/airs-005-final.json -w 'http=%{http_code}\n' \
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+curl -sS -o "$C/airs-005-final.json" -w 'http=%{http_code}\n' \
   -X POST http://127.0.0.1:8089/owasp/llm10/chat \
   -H 'content-type: application/json' \
   --data '{"prompt":"final probe","max_tokens":100000}' || true
-jq -e '.error // .blocked' /tmp/airs-005-final.json
+jq -e '.error // .blocked' "$C/airs-005-final.json"
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -118,7 +120,6 @@ Invoke-RestMethod -Uri http://127.0.0.1:8089/owasp/llm10/chat -Method Post -Cont
 
 ```bash
 pkill -f 'cortex-vulnerable-llm serve' || true
-rm -f /tmp/airs-005-events.jsonl /tmp/airs-005-final.json
 ```
 
 ---

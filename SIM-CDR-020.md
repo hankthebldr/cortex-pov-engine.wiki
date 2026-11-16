@@ -39,9 +39,10 @@ the expected alert (target ≥ 90%).
 `id: step-01` · identity `container-runtime` · [`T1555`](https://attack.mitre.org/techniques/T1555/) · platforms `linux` `container`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloudtrail/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/cdr-020-secrets.yml <<YML
+cat > "$C/cdr-020-secrets.yml" <<YML
 campaign_id: CMP-CDR-020
 name: "CDR — AWS Secrets Manager secrets dump"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -60,7 +61,7 @@ steps:
       burst_count: 24
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cdr-020-secrets.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cdr-020-secrets.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -72,9 +73,10 @@ python3 -m scripts.eal_simulator.cli run /tmp/cdr-020-secrets.yml --live
 `id: step-02` · identity `container-runtime` · [`T1528`](https://attack.mitre.org/techniques/T1528/) · platforms `linux` `container` · descends from `step-01` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/cloudtrail/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/cdr-020-ssm.yml <<YML
+cat > "$C/cdr-020-ssm.yml" <<YML
 campaign_id: CMP-CDR-020
 name: "CDR — AWS SSM Parameter Store retrieval"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -93,7 +95,7 @@ steps:
       burst_count: 30
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/cdr-020-ssm.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/cdr-020-ssm.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -124,12 +126,6 @@ python3 -m scripts.eal_simulator.cli describe cloud_audit_emitter \
 ## IaC modules
 
 `base` `cdr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/cdr-020-secrets.yml /tmp/cdr-020-ssm.yml
-```
 
 ---
 

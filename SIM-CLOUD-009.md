@@ -53,7 +53,8 @@ python3 -m scripts.eal_simulator.cli describe m365_activity_emitter \
 `id: step-02` · identity `container-runtime` · [`T1526`](https://attack.mitre.org/techniques/T1526/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/sim-cloud-009-sharepoint.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-cloud-009-sharepoint.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-009
 name: "Microsoft SharePoint enumeration"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -70,7 +71,7 @@ steps:
       event_pattern: sharepoint_enumeration
       burst_count: 24
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/sim-cloud-009-sharepoint.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/sim-cloud-009-sharepoint.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -83,7 +84,8 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-cloud-009-sharepoint.yml --liv
 `id: step-03` · identity `container-runtime` · [`T1526`](https://attack.mitre.org/techniques/T1526/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
-cat > /tmp/sim-cloud-009-onedrive.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-cloud-009-onedrive.yml" <<'YML'
 campaign_id: CMP-CLOUDAPP-009
 name: "Microsoft OneDrive enumeration"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -100,7 +102,7 @@ steps:
       event_pattern: onedrive_enumeration
       burst_count: 30
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/sim-cloud-009-onedrive.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/sim-cloud-009-onedrive.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -128,12 +130,6 @@ echo 'cortexsim-cloud-009-enumeration-correlation-stitch' || true
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/sim-cloud-009-sharepoint.yml /tmp/sim-cloud-009-onedrive.yml
-```
 
 ---
 

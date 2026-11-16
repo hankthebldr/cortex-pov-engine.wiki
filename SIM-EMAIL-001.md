@@ -51,9 +51,10 @@ python3 -m scripts.eal_simulator.cli describe email_emitter \
 `id: step-02` · identity `container-runtime` · [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/email/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/email-001.yml <<YML
+cat > "$C/email-001.yml" <<YML
 campaign_id: CMP-EMAIL-001
 name: "EMAIL — Proofpoint TAP phishing link"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -72,7 +73,7 @@ steps:
       target_user: "ada.lovelace@cortexsim-canary.invalid"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/email-001.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/email-001.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -85,9 +86,10 @@ python3 -m scripts.eal_simulator.cli run /tmp/email-001.yml --live
 `id: step-03` · identity `container-runtime` · [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/email/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/email-001-m365.yml <<YML
+cat > "$C/email-001-m365.yml" <<YML
 campaign_id: CMP-EMAIL-001
 name: "EMAIL — Microsoft 365 phishing link"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -105,7 +107,7 @@ steps:
       target_user: "ada.lovelace@cortexsim-canary.invalid"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/email-001-m365.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/email-001-m365.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -121,12 +123,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/email-001-m365.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/email-001.yml /tmp/email-001-m365.yml
-```
 
 ---
 

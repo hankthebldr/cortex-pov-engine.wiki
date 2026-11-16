@@ -51,7 +51,8 @@ echo "[CortexSim] burst target reachable"
 `id: step-02` · identity `container-runtime` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `container` `windows` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/aiacc-003.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/aiacc-003.yml" <<'YML'
 campaign_id: CMP-AIACC-003
 name: "AI Access — Gemini burst"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -69,7 +70,7 @@ steps:
       iterations: 30
       sleep_seconds: 2
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-003.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-003.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -99,9 +100,10 @@ for i in $(seq 30); do curl -s -X POST 'https://generativelanguage.googleapis.co
 `id: step-03` · identity `container-runtime` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 echo "[CortexSim] sleeping 120s to allow baseline restoration"
 sleep 120
-cat > /tmp/aiacc-003-cool.yml <<'YML'
+cat > "$C/aiacc-003-cool.yml" <<'YML'
 campaign_id: CMP-AIACC-003
 name: "AI Access — Gemini cool-off probe"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -117,7 +119,7 @@ steps:
       payload_type: benign
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-003-cool.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-003-cool.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -133,12 +135,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/aiacc-003-cool.yml --live
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/aiacc-003.yml /tmp/aiacc-003-cool.yml
-```
 
 ---
 

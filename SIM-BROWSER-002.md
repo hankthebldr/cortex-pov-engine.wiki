@@ -51,7 +51,8 @@ python3 -m scripts.eal_simulator.cli describe browser_attack_runner \
 `id: step-02` · identity `container-runtime` · [`T1189`](https://attack.mitre.org/techniques/T1189/) · platforms `linux` `container` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/sim-browser-002-eal.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-002-eal.yml" <<'YML'
 campaign_id: CMP-BROWSER-002
 name: "Browser — drive-by download"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -70,7 +71,7 @@ steps:
       headless: true
       timeout_seconds: 90.0
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-002-eal.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-002-eal.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -78,7 +79,27 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-002-eal.yml --live
 **macos**
 
 ```bash
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-002-eal.yml --live  # browser_channel: prisma -> managed Prisma Browser on macOS (application/x-mach-binary)
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-002-eal.yml" <<'YML'
+campaign_id: CMP-BROWSER-002
+name: "Browser — drive-by download"
+authorized_by: "domain-consultant@paloaltonetworks.com"
+simulation_authorized: true
+target_allowlist:
+  - phish.cortexsim-test.invalid
+dry_run: false
+tags: [browser, drive-by, download]
+steps:
+  - step_id: step-01
+    plugin: browser_attack_runner
+    params:
+      campaign_path: scenarios/browser/campaigns/drive-by-download.yml
+      allowlist_host: phish.cortexsim-test.invalid
+      browser_channel: prisma
+      headless: true
+      timeout_seconds: 90.0
+YML
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-002-eal.yml" --live  # browser_channel: prisma -> managed Prisma Browser on macOS (application/x-mach-binary)
 ```
 
 </details>
@@ -112,12 +133,6 @@ echo "[CortexSim] Confirm in XSIAM (manual): WildFire verdict appears within MTT
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/sim-browser-002-eal.yml
-```
 
 ---
 

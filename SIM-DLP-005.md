@@ -33,7 +33,7 @@ codes from memory/clipboard generates immediate Endpoint DLP compliance detectio
 `id: step-01` · identity `svc-backup` · [`T1005`](https://attack.mitre.org/techniques/T1005/)
 
 ```bash
-mkdir -p /tmp/cortex_dlp_phi
+rm -rf /tmp/cortex_dlp_phi && mkdir -m 700 /tmp/cortex_dlp_phi || { echo "sandbox /tmp/cortex_dlp_phi could not be created fresh: something else is at that path" >&2; exit 1; }
 cat << 'EOF' > /tmp/cortex_dlp_phi/patient_phi_records.hl7
 MSH|^~\&|EPIC|HOSPITAL|CORTEX_LAB|RECEIVING|20260827180000||ADT^A01|MSG0001|P|2.5
 PID|1||MRN984210^^^HOSPITAL||DOE^JANE||19850615|F|||123 HEALTH WAY^^METROPOLIS^NY^10001||555-0199|||S||987-65-4320
@@ -50,6 +50,7 @@ EOF
 `id: step-02` · identity `svc-backup` · [`T1115`](https://attack.mitre.org/techniques/T1115/) · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortex_dlp_phi 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortex_dlp_phi is missing or not ours: step-01 did not complete" >&2; exit 1; }
 python3 -c "
 import os
 with open('/tmp/cortex_dlp_phi/patient_phi_records.hl7', 'r') as f:

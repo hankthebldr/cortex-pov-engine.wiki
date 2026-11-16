@@ -47,10 +47,11 @@ window. No step claims prevention.
 `id: step-01` · identity `direct` · [`T1556`](https://attack.mitre.org/techniques/T1556/) · platforms `linux`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/globalprotect/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
-cat > /tmp/mp-036-gp-root.yml <<YML
+cat > "$C/mp-036-gp-root.yml" <<YML
 campaign_id: CMP-MP-GPROOT-036
 name: "MP-036 — GlobalProtect gateway-connected without authentication"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -71,7 +72,7 @@ steps:
       endpoint_mac: "00:11:22:33:44:55"
       target_user: "gp.contractor@cortexsim-canary.invalid"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-036-gp-root.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-036-gp-root.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -84,10 +85,11 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-036-gp-root.yml --live
 `id: step-02` · identity `direct` · [`T1190`](https://attack.mitre.org/techniques/T1190/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/globalprotect/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
-cat > /tmp/mp-036-gp-ips.yml <<YML
+cat > "$C/mp-036-gp-ips.yml" <<YML
 campaign_id: CMP-MP-GPIPS-036
 name: "MP-036 — GlobalProtect sessions from the remaining report exploitation IPs"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -148,7 +150,7 @@ steps:
       endpoint_mac: "00:11:22:33:44:55"
       target_user: "gp.contractor@cortexsim-canary.invalid"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-036-gp-ips.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-036-gp-ips.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -191,7 +193,22 @@ ls -l "$LAB/rmm" "$LAB/rmm/ScreenConnect-cortexsim"
 **windows**
 
 ```bash
-$d = Join-Path $env:TEMP 'cortexsim-mp-036\rmm'
+$sandbox = Join-Path $env:TEMP 'cortexsim-mp-036'
+# Windows form of the R2a rule. Whatever is at the path goes (rmdir removes a junction,
+# not its target), then the folder is made WITH its ACL in one call, so no other account
+# can open it in between: SYSTEM, Administrators, this account and a marker ACE no other
+# folder carries. The Get-Acl below refuses anything that was there first; a later step
+# tells this folder from a planted one with the same Get-Acl.
+if (Test-Path -LiteralPath $sandbox) { cmd.exe /c rmdir /s /q "$sandbox" }
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$sd = New-Object System.Security.AccessControl.DirectorySecurity
+$sd.SetSecurityDescriptorSddlForm("D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;$me)(A;;0x1;;;S-1-9-4243-36)", [System.Security.AccessControl.AccessControlSections]::Access)
+$null = [System.IO.Directory]::CreateDirectory($sandbox, $sd)
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-36') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-36' }))) { Write-Error "sandbox $sandbox could not be created fresh: something else is at that path"; exit 1 }
+if (Get-ChildItem -LiteralPath $sandbox -Force) { Write-Error "sandbox $sandbox is not empty: something else is at that path"; exit 1 }
+$d = Join-Path $sandbox 'rmm'
 New-Item -ItemType Directory -Force -Path $d | Out-Null
 $h = if ($env:STAGE_HOST) { $env:STAGE_HOST } else { '127.0.0.1' }
 $exe = Join-Path $d 'ScreenConnect.ClientSetup.exe'
@@ -228,7 +245,15 @@ wc -l "$LAB"/recon/*.txt
 **windows**
 
 ```bash
-$d = Join-Path $env:TEMP 'cortexsim-mp-036\recon'
+$sandbox = Join-Path $env:TEMP 'cortexsim-mp-036'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-36') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-36' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-03 did not complete"; exit 1 }
+$d = Join-Path $sandbox 'recon'
 New-Item -ItemType Directory -Force -Path $d | Out-Null
 $h = if ($env:STAGE_HOST) { $env:STAGE_HOST } else { '127.0.0.1' }
 cmd.exe /c "arp -a > $d\neighbours.txt & nltest /dclist: >> $d\neighbours.txt 2>&1 & net view /all >> $d\neighbours.txt 2>&1"
@@ -248,6 +273,7 @@ Get-ChildItem $d | Select-Object Name, Length
 `id: step-05` · identity `root` · [`T1021.001`](https://attack.mitre.org/techniques/T1021/001/) · platforms `linux` `windows` · descends from `step-04` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 LAB=/tmp/cortexsim-mp-036
 [ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
@@ -261,7 +287,7 @@ SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
 LAB_DC_IP="${LAB_DC_IP:-10.20.30.11}"
 LAB_FS_IP="${LAB_FS_IP:-10.20.30.12}"
-cat > /tmp/mp-036-lateral.yml <<YML
+cat > "$C/mp-036-lateral.yml" <<YML
 campaign_id: CMP-MP-LATERAL-036
 name: "MP-036 — RDP and SMB sessions from the VPN foothold to internal servers"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -299,7 +325,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-036-lateral.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-036-lateral.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -314,7 +340,9 @@ Start-Sleep -Seconds 5
 Stop-Process -Id $rdp.Id -Force -ErrorAction SilentlyContinue
 Write-Output 'cortexsim-mp-036 windows lateral leg done (NGFW leg runs on the POSIX command only)'
 # Last Windows step (06-09 are linux-only): remove the Windows residue here, since scenario cleanup is bash-only.
-Remove-Item -Recurse -Force (Join-Path $env:TEMP 'cortexsim-mp-036') -ErrorAction SilentlyContinue
+# Directory.Delete leaves $LASTEXITCODE alone and never follows a junction.
+$s = Join-Path $env:TEMP 'cortexsim-mp-036'
+if (Test-Path -LiteralPath $s) { try { [System.IO.Directory]::Delete($s, $true) } catch { Write-Warning ('could not remove {0}: {1}' -f $s, $_.Exception.Message) } }
 ```
 
 </details>
@@ -329,6 +357,7 @@ Remove-Item -Recurse -Force (Join-Path $env:TEMP 'cortexsim-mp-036') -ErrorActio
 `id: step-06` · identity `root` · [`T1562.001`](https://attack.mitre.org/techniques/T1562/001/) · platforms `linux` · descends from `step-05` via `process_lineage`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 LAB=/tmp/cortexsim-mp-036
 [ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
@@ -342,7 +371,7 @@ SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
 LAB_VCENTER_IP="${LAB_VCENTER_IP:-10.20.40.5}"
 LAB_ESXI_IP="${LAB_ESXI_IP:-10.20.40.21}"
-cat > /tmp/mp-036-vcenter.yml <<YML
+cat > "$C/mp-036-vcenter.yml" <<YML
 campaign_id: CMP-MP-VCENTER-036
 name: "MP-036 — vCenter HTTPS and ESXi SSH sessions from the VPN foothold"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -380,7 +409,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-036-vcenter.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-036-vcenter.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -428,6 +457,7 @@ ls -l "$V"
 `id: step-08` · identity `root` · [`T1190`](https://attack.mitre.org/techniques/T1190/) · platforms `linux` · descends from `step-07` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 LAB=/tmp/cortexsim-mp-036
 [ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 H="${STAGE_HOST:-127.0.0.1}"
@@ -440,7 +470,7 @@ SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
 LAB_VEEAM_IP="${LAB_VEEAM_IP:-10.20.50.9}"
-cat > /tmp/mp-036-veeam.yml <<YML
+cat > "$C/mp-036-veeam.yml" <<YML
 campaign_id: CMP-MP-VEEAM-036
 name: "MP-036 — Veeam Backup Service session from the VPN foothold"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -465,7 +495,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-036-veeam.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-036-veeam.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -478,12 +508,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-036-veeam.yml --live
 `id: step-09` · identity `root` · [`T1003.003`](https://attack.mitre.org/techniques/T1003/003/) · platforms `linux` · descends from `step-08` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 LAB=/tmp/cortexsim-mp-036
 [ "$(stat -c %F:%u:%a "$LAB" 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox $LAB is missing or not ours: step-03 did not complete" >&2; exit 1; }
 SRC_IP=$(hostname -I | awk '{print $1}')
-find "$LAB" -type f | sort | xargs -r sha256sum > /tmp/cortexsim-mp-036-manifest.txt
-printf 'stitch entity src_ip=%s host=%s\n' "$SRC_IP" "$(hostname -s)" >> /tmp/cortexsim-mp-036-manifest.txt
-wc -l /tmp/cortexsim-mp-036-manifest.txt
+find "$LAB" -type f | sort | xargs -r sha256sum > "$C/cortexsim-mp-036-manifest.txt"
+printf 'stitch entity src_ip=%s host=%s\n' "$SRC_IP" "$(hostname -s)" >> "$C/cortexsim-mp-036-manifest.txt"
+wc -l "$C/cortexsim-mp-036-manifest.txt"
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -505,8 +536,7 @@ wc -l /tmp/cortexsim-mp-036-manifest.txt
 
 ```bash
 pkill -f '/tmp/cortexsim-mp-036/rmm/ScreenConnect-cortexsim/ScreenConnect.ClientService' || true
-rm -rf /tmp/cortexsim-mp-036 /tmp/cortexsim-mp-036-manifest.txt
-rm -f /tmp/mp-036-gp-root.yml /tmp/mp-036-gp-ips.yml /tmp/mp-036-lateral.yml /tmp/mp-036-vcenter.yml /tmp/mp-036-veeam.yml
+rm -rf /tmp/cortexsim-mp-036
 ```
 
 ---

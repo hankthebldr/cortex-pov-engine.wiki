@@ -49,7 +49,7 @@ catch comes from WHO/WHERE plus the lineage, not a known-bad signature.
 `id: step-01` · identity `svc-backup` · [`T1136.002`](https://attack.mitre.org/techniques/T1136/002/) · platforms `linux`
 
 ```bash
-mkdir -p /tmp/cortexsim-itdr-013 && echo '[SIM-ITDR-013] SAFE-MODE 5137: SharpSuccessor would create dMSA CN=websvc-dmsa outside CN=Managed Service Accounts as a non-privileged identity' | tee /tmp/cortexsim-itdr-013/5137-dmsa-create.marker; echo cortexsim-itdr-013-dmsa-object-created
+rm -rf /tmp/cortexsim-itdr-013 && mkdir -m 700 /tmp/cortexsim-itdr-013 || { echo "sandbox /tmp/cortexsim-itdr-013 could not be created fresh: something else is at that path" >&2; exit 1; }; echo '[SIM-ITDR-013] SAFE-MODE 5137: SharpSuccessor would create dMSA CN=websvc-dmsa outside CN=Managed Service Accounts as a non-privileged identity' | tee /tmp/cortexsim-itdr-013/5137-dmsa-create.marker; echo cortexsim-itdr-013-dmsa-object-created
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -62,7 +62,7 @@ mkdir -p /tmp/cortexsim-itdr-013 && echo '[SIM-ITDR-013] SAFE-MODE 5137: SharpSu
 `id: step-02` · identity `svc-backup` · [`T1098`](https://attack.mitre.org/techniques/T1098/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
-printf '[SIM-ITDR-013] SAFE-MODE 5136 msDS-DelegatedMSAState=2\n[SIM-ITDR-013] SAFE-MODE 5136 msDS-ManagedAccountPrecededByLink=CN=Administrator,CN=Users,DC=corp,DC=local\n' | tee /tmp/cortexsim-itdr-013/5136-dual-attr-write.marker; echo cortexsim-itdr-013-dual-privileged-attribute-write
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-013 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-013 is missing or not ours: step-01 did not complete" >&2; exit 1; }; printf '[SIM-ITDR-013] SAFE-MODE 5136 msDS-DelegatedMSAState=2\n[SIM-ITDR-013] SAFE-MODE 5136 msDS-ManagedAccountPrecededByLink=CN=Administrator,CN=Users,DC=corp,DC=local\n' | tee /tmp/cortexsim-itdr-013/5136-dual-attr-write.marker; echo cortexsim-itdr-013-dual-privileged-attribute-write
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -76,7 +76,7 @@ printf '[SIM-ITDR-013] SAFE-MODE 5136 msDS-DelegatedMSAState=2\n[SIM-ITDR-013] S
 `id: step-03` · identity `svc-backup` · [`T1550.003`](https://attack.mitre.org/techniques/T1550/003/) · platforms `linux` · descends from `step-02` via `shared_entity`
 
 ```bash
-echo '[SIM-ITDR-013] SAFE-MODE 2946/4624: Rubeus would request the dMSA TGT (inheriting Administrator privileges) and authenticate as the privilege-inherited dMSA' | tee /tmp/cortexsim-itdr-013/2946-4624-inherited-priv.marker; echo cortexsim-itdr-013-privileged-tgt-and-logon
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-itdr-013 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-itdr-013 is missing or not ours: step-01 did not complete" >&2; exit 1; }; echo '[SIM-ITDR-013] SAFE-MODE 2946/4624: Rubeus would request the dMSA TGT (inheriting Administrator privileges) and authenticate as the privilege-inherited dMSA' | tee /tmp/cortexsim-itdr-013/2946-4624-inherited-priv.marker; echo cortexsim-itdr-013-privileged-tgt-and-logon
 ```
 
 | Expected detection | Plane | Type | Card |

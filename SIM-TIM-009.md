@@ -67,7 +67,7 @@ scenario has failed at its own premise.
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim009; mkdir -p "$D"
+D=/tmp/cortexsim-tim009; rm -rf /tmp/cortexsim-tim009 && mkdir -m 755 /tmp/cortexsim-tim009 || { echo "sandbox /tmp/cortexsim-tim009 could not be created fresh: something else is at that path" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM009}"
 STAGING="${CORTEXSIM_STAGING_FQDN:-kit-builder-stage.adversary-dev.example}"
 printf '{"run_tag":"%s","event":"capability_staging","fqdn":"%s","capability":"phishing_kit_builder","stage":"pre_weaponization"}\n' "$RUN_TAG" "$STAGING" > "$D/kit-staging.json"
@@ -84,7 +84,7 @@ echo cortexsim-tim009-kit-staging-emitted
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim009; mkdir -p "$D"
+D=/tmp/cortexsim-tim009; s=$(stat -c %F:%u:%a /tmp/cortexsim-tim009 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-tim009 2>/dev/null); [ "$s" = "directory:$(id -u):755" ] || [ "$s" = "Directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-tim009 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM009}"
 printf '{"run_tag":"%s","event":"capability_obtained","tool":"prompt-farm","source":"commodity_marketplace","purpose":"lure_generation"}\n' "$RUN_TAG" > "$D/tool-obtained.json"
 echo cortexsim-tim009-tool-obtained-emitted
@@ -100,7 +100,7 @@ echo cortexsim-tim009-tool-obtained-emitted
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim009; mkdir -p "$D"
+D=/tmp/cortexsim-tim009; s=$(stat -c %F:%u:%a /tmp/cortexsim-tim009 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-tim009 2>/dev/null); [ "$s" = "directory:$(id -u):755" ] || [ "$s" = "Directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-tim009 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM009}"
 STAGING="${CORTEXSIM_STAGING_FQDN:-kit-builder-stage.adversary-dev.example}"
 {
@@ -120,7 +120,7 @@ echo cortexsim-tim009-intel-bundle-landed
 
 ```bash
 set -u
-D=/tmp/cortexsim-tim009; mkdir -p "$D"
+D=/tmp/cortexsim-tim009; s=$(stat -c %F:%u:%a /tmp/cortexsim-tim009 2>/dev/null || stat -f %HT:%u:%Lp /tmp/cortexsim-tim009 2>/dev/null); [ "$s" = "directory:0:755" ] || [ "$s" = "Directory:0:755" ] || [ "$s" = "directory:$(id -u):755" ] || [ "$s" = "Directory:$(id -u):755" ] || { echo "sandbox /tmp/cortexsim-tim009 is missing or not owned by root: step-01 did not complete" >&2; exit 1; }
 RUN_TAG="${CORTEXSIM_RUN_TAG:-TIM009}"
 STAGING="${CORTEXSIM_STAGING_FQDN:-kit-builder-stage.adversary-dev.example}"
 curl -s --max-time 3 -o /dev/null "https://127.0.0.1/kit" 2>/dev/null || true

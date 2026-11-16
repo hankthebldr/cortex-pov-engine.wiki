@@ -50,7 +50,8 @@ python3 -m scripts.eal_simulator.cli describe browser_attack_runner \
 `id: step-02` · identity `container-runtime` · [`T1113`](https://attack.mitre.org/techniques/T1113/) · platforms `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/sim-browser-005-eal.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-005-eal.yml" <<'YML'
 campaign_id: CMP-BROWSER-005
 name: "Browser — screen capture"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -69,7 +70,7 @@ steps:
       headless: true
       timeout_seconds: 90.0
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-005-eal.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-005-eal.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -104,7 +105,7 @@ echo "[CortexSim] Confirm XSIAM: user risk score elevated after repeat screen-ca
 ## Cleanup
 
 ```bash
-rm -f /tmp/sim-browser-005-eal.yml /tmp/browser-005-cap*.png
+rm -f /tmp/browser-005-cap*.png
 ```
 
 ---

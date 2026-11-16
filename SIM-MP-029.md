@@ -64,6 +64,7 @@ Write-Output cortexsim-mp-029-lure-executed
 **linux**
 
 ```bash
+rm -rf /tmp/cortexsim-mp-029 && mkdir -m 700 /tmp/cortexsim-mp-029 || { echo "sandbox /tmp/cortexsim-mp-029 could not be created fresh: something else is at that path" >&2; exit 1; }
 D=/tmp/cortexsim-mp-029
 LURE='Politsei- ja Piirivalveameti organisatsiooni struktuuri muudatused'
 mkdir -p "$D/stage" "$D/run"
@@ -79,6 +80,21 @@ echo cortexsim-mp-029-lure-executed
 **windows**
 
 ```bash
+$sandbox = Join-Path $env:TEMP 'cortexsim-mp-029'
+# Windows form of the R2a rule. Whatever is at the path goes (rmdir removes a junction,
+# not its target), then the folder is made WITH its ACL in one call, so no other account
+# can open it in between: SYSTEM, Administrators, this account and a marker ACE no other
+# folder carries. The Get-Acl below refuses anything that was there first; a later step
+# tells this folder from a planted one with the same Get-Acl.
+if (Test-Path -LiteralPath $sandbox) { cmd.exe /c rmdir /s /q "$sandbox" }
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$sd = New-Object System.Security.AccessControl.DirectorySecurity
+$sd.SetSecurityDescriptorSddlForm("D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;$me)(A;;0x1;;;S-1-9-4243-29)", [System.Security.AccessControl.AccessControlSections]::Access)
+$null = [System.IO.Directory]::CreateDirectory($sandbox, $sd)
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-29') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-29' }))) { Write-Error "sandbox $sandbox could not be created fresh: something else is at that path"; exit 1 }
+if (Get-ChildItem -LiteralPath $sandbox -Force) { Write-Error "sandbox $sandbox is not empty: something else is at that path"; exit 1 }
 $d = Join-Path $env:TEMP 'cortexsim-mp-029'
 $lure = 'Politsei- ja Piirivalveameti organisatsiooni struktuuri muudatused'
 New-Item -ItemType Directory -Force -Path "$d\stage" | Out-Null
@@ -117,6 +133,7 @@ Write-Output cortexsim-mp-029-environment-checks-done
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-029 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-029 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 D=/tmp/cortexsim-mp-029/run
 ps -eo comm > "$D/proc.txt"
 grep -iE 'Avp|SentryEye|EPSecurityService|SentinelUI|NortonSecurity' "$D/proc.txt" > "$D/edr-check.txt" || true
@@ -129,6 +146,14 @@ echo cortexsim-mp-029-environment-checks-done
 **windows**
 
 ```bash
+$sandbox = Join-Path $env:TEMP 'cortexsim-mp-029'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-29') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-29' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 $d = Join-Path $env:TEMP 'cortexsim-mp-029\run'
 foreach ($p in 'Avp','SentryEye','EPSecurityService','SentinelUI','NortonSecurity') { Get-Process -Name $p -ErrorAction SilentlyContinue | Out-Null }
 tasklist.exe /FI "IMAGENAME eq SentinelUI.exe" /NH | Out-File -FilePath "$d\edr-check.txt"
@@ -164,6 +189,7 @@ Write-Output cortexsim-mp-029-stages-written
 **linux**
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-029 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-029 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 D=/tmp/cortexsim-mp-029/run
 BASE="http://${STAGE_HOST:-127.0.0.1}/padeqav/WordPress/refs/heads/master/wp-includes/images"
 for f in admin-bar-sprite.png Linux.jpg; do curl -s --max-time 5 -o "$D/$f" "$BASE/$f" || echo cortexsim-mp-029-stage-placeholder > "$D/$f"; done
@@ -175,6 +201,14 @@ echo cortexsim-mp-029-stages-written
 **windows**
 
 ```bash
+$sandbox = Join-Path $env:TEMP 'cortexsim-mp-029'
+# One Get-Acl: owned by SYSTEM, Administrators or this account, a protected DACL of only
+# SYSTEM, Administrators, this account and this sandbox's marker. A planted folder fails on
+# its owner, a junction on its owner or its missing marker, so swapping the two cannot pass.
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $sandbox -ErrorAction SilentlyContinue
+$ids = if ($acl) { @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }) } else { @() }
+if (-not ($acl -and $acl.AreAccessRulesProtected -and (@('S-1-5-18', 'S-1-5-32-544', $me) -contains $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value) -and ($ids -contains 'S-1-9-4243-29') -and -not ($ids | Where-Object { $_ -notin 'S-1-5-18', 'S-1-5-32-544', $me, 'S-1-9-4243-29' }))) { Write-Error "sandbox $sandbox is missing or not ours: step-01 did not complete"; exit 1 }
 if (-not $env:STAGE_HOST) { $env:STAGE_HOST = '127.0.0.1' }
 $d = Join-Path $env:TEMP 'cortexsim-mp-029\run'
 $base = "http://$($env:STAGE_HOST)/padeqav/WordPress/refs/heads/master/wp-includes/images"
@@ -232,7 +266,10 @@ $global:LASTEXITCODE = 0
 Write-Output cortexsim-mp-029-c2-domains-looked-up
 # Last Windows step: a pull run never executes scenario cleanup, so the
 # lure/stage directory steps 01-03 wrote is removed here.
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path (Join-Path $env:TEMP 'cortexsim-mp-029')
+# rmdir removes a junction planted at that path, not what it points to.
+$sandbox = Join-Path $env:TEMP 'cortexsim-mp-029'
+if (Test-Path -LiteralPath $sandbox) { cmd.exe /c rmdir /s /q "$sandbox" }
+$global:LASTEXITCODE = 0
 ```
 
 </details>
@@ -250,6 +287,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path (Join-Path $env:
 `id: step-05` · identity `direct` · [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) · platforms `linux` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
@@ -258,7 +296,7 @@ SRC_USER=$(id -un)
 SRC_IP="${VICTIM_SRC_IP:-$SRC_IP}"
 SRC_HOST="${VICTIM_SRC_HOST:-$SRC_HOST}"
 SRC_USER="${VICTIM_SRC_USER:-$SRC_USER}"
-cat > /tmp/mp-029-delivery.yml <<YML
+cat > "$C/mp-029-delivery.yml" <<YML
 campaign_id: CMP-MP-DELIVERY-029
 name: "TGR-STA-1030 — lure ZIP and Diaoyu executable WildFire verdicts"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -297,7 +335,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-029-delivery.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-029-delivery.yml" --live
 echo cortexsim-mp-029-lure-threat-logs-emitted
 ```
 
@@ -312,6 +350,7 @@ echo cortexsim-mp-029-lure-threat-logs-emitted
 `id: step-06` · identity `root` · [`T1014`](https://attack.mitre.org/techniques/T1014/) · platforms `linux` · descends from `step-03` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /tmp/cortexsim-mp-029 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /tmp/cortexsim-mp-029 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 D=/tmp/cortexsim-mp-029/shadowguard
 mkdir -p "$D"
 id -u > "$D/euid.txt"
@@ -340,6 +379,7 @@ echo cortexsim-mp-029-shadowguard-behaviour-exercised
 `id: step-07` · identity `direct` · [`T1090`](https://attack.mitre.org/techniques/T1090/) · platforms `linux` · descends from `step-04` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
@@ -348,7 +388,7 @@ SRC_USER=$(id -un)
 SRC_IP="${VICTIM_SRC_IP:-$SRC_IP}"
 SRC_HOST="${VICTIM_SRC_HOST:-$SRC_HOST}"
 SRC_USER="${VICTIM_SRC_USER:-$SRC_USER}"
-cat > /tmp/mp-029-c2.yml <<YML
+cat > "$C/mp-029-c2.yml" <<YML
 campaign_id: CMP-MP-C2-029
 name: "TGR-STA-1030 — Cobalt Strike verdict, C2 beacon and SSH relay"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -399,7 +439,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-029-c2.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-029-c2.yml" --live
 echo cortexsim-mp-029-c2-and-relay-emitted
 ```
 
@@ -422,7 +462,7 @@ echo cortexsim-mp-029-c2-and-relay-emitted
 ## Cleanup
 
 ```bash
-rm -rf /tmp/cortexsim-mp-029 /tmp/mp-029-delivery.yml /tmp/mp-029-c2.yml
+rm -rf /tmp/cortexsim-mp-029
 cmd.exe /c if exist "%TEMP%\cortexsim-mp-029" rd /s /q "%TEMP%\cortexsim-mp-029"
 ```
 

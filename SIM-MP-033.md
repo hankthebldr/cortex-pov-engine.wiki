@@ -47,7 +47,7 @@ Mean time from the first step to the stitched incident is within the MTTD budget
 
 ```bash
 LAB=/var/tmp/.cortexsim-mp033
-mkdir -p "$LAB"
+rm -rf /var/tmp/.cortexsim-mp033 && mkdir -m 700 /var/tmp/.cortexsim-mp033 || { echo "sandbox /var/tmp/.cortexsim-mp033 could not be created fresh: something else is at that path" >&2; exit 1; }
 for u in root admin operator support maint guest; do
   timeout 6 ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o PreferredAuthentications=password,keyboard-interactive "$u@${STAGE_HOST:-127.0.0.1}" true >/dev/null 2>&1
@@ -65,6 +65,7 @@ cat "$LAB/ssh-dict.log"
 `id: step-02` · identity `root` · [`T1068`](https://attack.mitre.org/techniques/T1068/) · platforms `linux` · descends from `step-01` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 mkdir -p "$LAB/priv"
 printf 'cortexsim-mp033 inert PwnKit stand-in (pslogs), not an ELF\n' > "$LAB/priv/pslogs"
@@ -86,6 +87,7 @@ id firefart 2>&1 || true
 `id: step-03` · identity `root` · [`T1556.003`](https://attack.mitre.org/techniques/T1556/003/) · platforms `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 mkdir -p "$LAB/lib/security"
 SRC=$(find /lib /lib64 /usr/lib /usr/lib64 -name pam_unix.so 2>/dev/null | head -n 1)
@@ -109,6 +111,7 @@ ls -l --time-style=full-iso "$LAB/lib/security/pam_unix.so" /usr/bin/.dbus.log
 `id: step-04` · identity `root` · [`T1036.005`](https://attack.mitre.org/techniques/T1036/005/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 mkdir -p "$LAB/bin"
 for n in dbusquery dbus-socks dbus-console httpdd evip-echo cupsd; do
@@ -137,6 +140,7 @@ ls -l "$LAB/bin"
 `id: step-05` · identity `root` · [`T1205`](https://attack.mitre.org/techniques/T1205/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 mkdir -p "$LAB/bin"
 cat > "$LAB/bin/gtpc-listen" <<'SH'
@@ -162,6 +166,7 @@ echo 'report sha256 of GTPDoor dnsd_el5: 827f41fc1a6f8a4c8a8575b3e2349aeaba0dfc2
 `id: step-06` · identity `root` · [`T1095`](https://attack.mitre.org/techniques/T1095/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 ping -c 3 -s 14 -p 66756e6e79416e644861707079 "${STAGE_HOST:-127.0.0.1}" > "$LAB/icmp.log" 2>&1 || true
 cat "$LAB/icmp.log"
@@ -178,6 +183,7 @@ if command -v dig >/dev/null 2>&1; then dig +short +time=2 +tries=1 pgw-s5s8.mpg
 `id: step-07` · identity `root` · [`T1572`](https://attack.mitre.org/techniques/T1572/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 timeout 8 ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
   -o ExitOnForwardFailure=yes -N -R 2222:127.0.0.1:22 -p 53 "tunnel@${STAGE_HOST:-127.0.0.1}" > "$LAB/sshtun.log" 2>&1
@@ -196,12 +202,13 @@ echo 'report sha256 of sshtun: 9e1f5a134d13167a9148f2d5a1e6a96136d22ecdfbc502aa9
 `id: step-08` · identity `root` · [`T1105`](https://attack.mitre.org/techniques/T1105/) · platforms `linux` · descends from `step-04` via `network_session`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/threat/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-033-threat.yml <<YML
+cat > "$C/mp-033-threat.yml" <<YML
 campaign_id: CMP-MP-THREAT-033
 name: "CL-STA-0969 telecom — WildFire verdicts on the delivered Linux toolkit"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -272,7 +279,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-033-threat.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-033-threat.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -286,12 +293,13 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-033-threat.yml --live
 `id: step-09` · identity `root` · [`T1021.004`](https://attack.mitre.org/techniques/T1021/004/) · platforms `linux` · descends from `step-07` via `endpoint_network_stitch`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/ngfw/eal/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
 SRC_IP=$(hostname -I | awk '{print $1}')
 SRC_HOST=$(hostname -s)
 SRC_USER=$(id -un)
-cat > /tmp/mp-033-ssh.yml <<YML
+cat > "$C/mp-033-ssh.yml" <<YML
 campaign_id: CMP-MP-SSH-033
 name: "CL-STA-0969 telecom — rare outbound SSH tunnel session (NGFW EAL)"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -312,7 +320,7 @@ steps:
       src_host: "$SRC_HOST"
       src_user: "$SRC_USER"
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/mp-033-ssh.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/mp-033-ssh.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -324,6 +332,7 @@ python3 -m scripts.eal_simulator.cli run /tmp/mp-033-ssh.yml --live
 `id: step-10` · identity `root` · [`T1070.002`](https://attack.mitre.org/techniques/T1070/002/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.cortexsim-mp033 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.cortexsim-mp033 is missing or not ours: step-01 did not complete" >&2; exit 1; }
 LAB=/var/tmp/.cortexsim-mp033
 export HISTFILE=/dev/null
 if [ -r /var/log/wtmp ] && command -v utmpdump >/dev/null 2>&1; then
@@ -358,7 +367,7 @@ ls -l --time-style=full-iso "$LAB/bin"
 
 ```bash
 pkill -f '^\[kpqd\]' || true; pkill -f '^dnsd_el5' || true; if getent passwd firefart | grep -q cortexsim-mp033; then userdel firefart; fi
-if [ -e /var/tmp/.cortexsim-mp033/.dbus-log-created ]; then rm -f /usr/bin/.dbus.log; fi; rm -f /tmp/mp-033-threat.yml /tmp/mp-033-ssh.yml && rm -rf /var/tmp/.cortexsim-mp033
+if [ -e /var/tmp/.cortexsim-mp033/.dbus-log-created ]; then rm -f /usr/bin/.dbus.log; fi; rm -rf /var/tmp/.cortexsim-mp033
 ```
 
 ---

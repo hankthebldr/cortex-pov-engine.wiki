@@ -40,7 +40,8 @@ share of injected egress events that raise the expected DLP alert (target
 `id: step-01` · identity `container-runtime` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` `container` `windows` `macos`
 
 ```bash
-cat > /tmp/aiacc-005-openai.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/aiacc-005-openai.yml" <<'YML'
 campaign_id: CMP-AIACC-005
 name: "AI Access — rotation step 1 OpenAI"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -57,7 +58,7 @@ steps:
       payload_type: source
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-005-openai.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-005-openai.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -85,8 +86,9 @@ Invoke-RestMethod -Method Post -Uri 'https://api.openai.com/v1/chat/completions'
 `id: step-02` · identity `container-runtime` · [`T1090`](https://attack.mitre.org/techniques/T1090/) · platforms `linux` `container` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 sleep 30
-cat > /tmp/aiacc-005-gemini.yml <<'YML'
+cat > "$C/aiacc-005-gemini.yml" <<'YML'
 campaign_id: CMP-AIACC-005
 name: "AI Access — rotation step 2 Gemini"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -102,7 +104,7 @@ steps:
       payload_type: source
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-005-gemini.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-005-gemini.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -114,8 +116,9 @@ python3 -m scripts.eal_simulator.cli run /tmp/aiacc-005-gemini.yml --live
 `id: step-03` · identity `container-runtime` · [`T1090`](https://attack.mitre.org/techniques/T1090/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 sleep 30
-cat > /tmp/aiacc-005-anthropic.yml <<'YML'
+cat > "$C/aiacc-005-anthropic.yml" <<'YML'
 campaign_id: CMP-AIACC-005
 name: "AI Access — rotation step 3 Anthropic"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -131,7 +134,7 @@ steps:
       payload_type: source
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-005-anthropic.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-005-anthropic.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |

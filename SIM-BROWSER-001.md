@@ -50,7 +50,8 @@ python3 -m scripts.eal_simulator.cli describe browser_attack_runner \
 `id: step-02` · identity `container-runtime` · [`T1552`](https://attack.mitre.org/techniques/T1552/) · platforms `linux` `container` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/sim-browser-001-eal.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-001-eal.yml" <<'YML'
 campaign_id: CMP-BROWSER-001
 name: "Browser — credential paste"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -68,7 +69,7 @@ steps:
       browser_channel: prisma
       headless: true
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-001-eal.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-001-eal.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -76,7 +77,26 @@ python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-001-eal.yml --live
 **macos**
 
 ```bash
-python3 -m scripts.eal_simulator.cli run /tmp/sim-browser-001-eal.yml --live  # browser_channel: prisma -> managed Prisma Browser on macOS
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/sim-browser-001-eal.yml" <<'YML'
+campaign_id: CMP-BROWSER-001
+name: "Browser — credential paste"
+authorized_by: "domain-consultant@paloaltonetworks.com"
+simulation_authorized: true
+target_allowlist:
+  - login.cortexsim-test.invalid
+dry_run: false
+tags: [browser, prisma-browser, credential-paste]
+steps:
+  - step_id: step-01
+    plugin: browser_attack_runner
+    params:
+      campaign_path: scenarios/browser/campaigns/cred-paste.yml
+      allowlist_host: login.cortexsim-test.invalid
+      browser_channel: prisma
+      headless: true
+YML
+python3 -m scripts.eal_simulator.cli run "$C/sim-browser-001-eal.yml" --live  # browser_channel: prisma -> managed Prisma Browser on macOS
 ```
 
 </details>
@@ -110,12 +130,6 @@ echo "[CortexSim]      | filter cortex_canary = 'CANARY-CRED-001'"
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/sim-browser-001-eal.yml
-```
 
 ---
 

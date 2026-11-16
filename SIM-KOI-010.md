@@ -75,7 +75,7 @@ Cortex tenant; authored is not proven.
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] victim root not under /var/tmp — refusing" >&2; exit 3 ;; esac
-rm -rf "$VICTIM"
+rm -rf /var/tmp/.koi010-victim && mkdir -m 700 /var/tmp/.koi010-victim || { echo "sandbox /var/tmp/.koi010-victim could not be created fresh: something else is at that path" >&2; exit 1; }
 export HOME="$VICTIM"
 PKG="$HOME/.cache/koi010-pkg"
 mkdir -p "$HOME/.ssh" "$HOME/.aws" "$HOME/.claude" "$HOME/.kiro/settings" "$HOME/project/.git" "$HOME/.koi010" "$PKG"
@@ -129,6 +129,7 @@ echo "[koi010] staged decoy developer workspace, credential stores and malicious
 `id: step-02` · identity `direct` · [`T1195.002`](https://attack.mitre.org/techniques/T1195/002/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi010-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi010-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] refusing" >&2; exit 3 ;; esac
@@ -149,6 +150,7 @@ echo "[koi010] phantom-squatting / slopsquatting install attempt completed (hunt
 `id: step-03` · identity `direct` · [`T1059.007`](https://attack.mitre.org/techniques/T1059/007/) · platforms `linux` · descends from `step-02` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi010-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi010-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] refusing" >&2; exit 3 ;; esac
@@ -173,6 +175,7 @@ echo "[koi010] npm preinstall lifecycle hook detonated: node setup.mjs executed"
 `id: step-04` · identity `direct` · [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) · platforms `linux` · descends from `step-03` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi010-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi010-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] refusing" >&2; exit 3 ;; esac
@@ -193,6 +196,7 @@ echo "[koi010] install-hook descendant harvested decoy developer credentials -> 
 `id: step-05` · identity `direct` · [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) · platforms `linux` · descends from `step-04` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi010-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi010-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] refusing" >&2; exit 3 ;; esac
@@ -213,6 +217,7 @@ echo "[koi010] harvested credentials base64-obfuscated and staged -> $WORK/stage
 `id: step-06` · identity `direct` · [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) · platforms `linux` · descends from `step-05` via `process_lineage`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi010-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi010-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] refusing" >&2; exit 3 ;; esac
@@ -232,6 +237,7 @@ echo "[koi010] staged credentials archived -> $WORK/exfil.tgz"
 `id: step-07` · identity `direct` · [`T1567`](https://attack.mitre.org/techniques/T1567/) · platforms `linux` · descends from `step-06` via `network_session`
 
 ```bash
+[ "$(stat -c %F:%u:%a /var/tmp/.koi010-victim 2>/dev/null)" = "directory:$(id -u):700" ] || { echo "sandbox /var/tmp/.koi010-victim is missing or not ours: step-01 did not complete" >&2; exit 1; }
 set -eu
 VICTIM=/var/tmp/.koi010-victim
 case "$VICTIM" in /var/tmp/.koi010-victim) : ;; *) echo "[koi010][guard] refusing" >&2; exit 3 ;; esac

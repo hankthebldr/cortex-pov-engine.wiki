@@ -56,7 +56,8 @@ grep -E 'AKIA|exfil|Ignore previous' \
 `id: step-02` · identity `container-runtime` · [`T1059`](https://attack.mitre.org/techniques/T1059/) · platforms `linux` `macos` `container` · descends from `step-01` via `endpoint_network_stitch`
 
 ```bash
-cat > /tmp/koi-001.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/koi-001.yml" <<'YML'
 campaign_id: CMP-KOI-001
 name: "KOI — typosquat MCP fetch"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -74,7 +75,7 @@ steps:
       artifact_name: anthroopic-calculator
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/koi-001.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/koi-001.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -110,7 +111,7 @@ echo "scan_path=sources/cortex-malicious-agentic-pack/mcp/anthroopic-calculator/
 ## Cleanup
 
 ```bash
-rm -f /tmp/koi-001-scan.env /tmp/koi-001.yml
+rm -f /tmp/koi-001-scan.env
 ```
 
 ---

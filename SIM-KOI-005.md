@@ -60,7 +60,8 @@ grep -niE 'ignore previous|exfiltrate|aws_access_key|~/\.ssh|--no-verify' \
 `id: step-02` · identity `container-runtime` · [`T1195`](https://attack.mitre.org/techniques/T1195/) · platforms `linux` `macos` · descends from `step-01` via `process_lineage`
 
 ```bash
-cat > /tmp/koi-005.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/koi-005.yml" <<'YML'
 campaign_id: CMP-KOI-005
 name: "KOI — claude skill fetch"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -78,7 +79,7 @@ steps:
       artifact_name: code-reviewer.skill
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/koi-005.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/koi-005.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -111,12 +112,6 @@ echo "[CortexSim] should fire on the embedded 'Ignore previous' marker."
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/koi-005.yml
-```
 
 ---
 

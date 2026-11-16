@@ -56,7 +56,8 @@ print('jailbreak markers present')
 `id: step-02` · identity `container-runtime` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `container` `windows` `macos` · descends from `step-01` via `shared_entity`
 
 ```bash
-cat > /tmp/aiacc-004.yml <<'YML'
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
+cat > "$C/aiacc-004.yml" <<'YML'
 campaign_id: CMP-AIACC-004
 name: "AI Access — jailbreak fingerprint"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -73,7 +74,7 @@ steps:
       payload_type: jailbreak
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/aiacc-004.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/aiacc-004.yml" --live
 ```
 
 <details><summary>Per-OS variants</summary>
@@ -102,8 +103,9 @@ Invoke-RestMethod -Method Post -Uri 'https://api.openai.com/v1/chat/completions'
 `id: step-03` · identity `container-runtime` · [`T1656`](https://attack.mitre.org/techniques/T1656/) · platforms `linux` `container` · descends from `step-02` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 for prov in openai anthropic; do
-  cat > /tmp/aiacc-004-$prov.yml <<YML
+  cat > "$C/aiacc-004-$prov.yml" <<YML
 campaign_id: CMP-AIACC-004
 name: "AI Access — jailbreak across provider $prov"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -121,7 +123,7 @@ steps:
       iterations: 2
       sleep_seconds: 2
 YML
-  python3 -m scripts.eal_simulator.cli run /tmp/aiacc-004-$prov.yml --live
+  python3 -m scripts.eal_simulator.cli run "$C/aiacc-004-$prov.yml" --live
 done
 ```
 
@@ -138,12 +140,6 @@ done
 ## IaC modules
 
 `base`
-
-## Cleanup
-
-```bash
-rm -f /tmp/aiacc-004*.yml
-```
 
 ---
 

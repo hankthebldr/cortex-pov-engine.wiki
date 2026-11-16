@@ -49,9 +49,10 @@ one incident (target ≥ 90%).
 `id: step-01` · identity `container-runtime` · [`T1566.002`](https://attack.mitre.org/techniques/T1566/002/) · platforms `linux`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/email/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/email-005-click.yml <<YML
+cat > "$C/email-005-click.yml" <<YML
 campaign_id: CMP-EMAIL-005
 name: "EMAIL — AiTM look-alike permitted click"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -70,7 +71,7 @@ steps:
       target_user: "ada.lovelace@cortexsim-canary.invalid"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/email-005-click.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/email-005-click.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -82,9 +83,10 @@ python3 -m scripts.eal_simulator.cli run /tmp/email-005-click.yml --live
 `id: step-02` · identity `container-runtime` · [`T1550.004`](https://attack.mitre.org/techniques/T1550/004/) · platforms `linux` · descends from `step-01` via `shared_entity`
 
 ```bash
+C=$(mktemp -d /tmp/cortexsim.XXXXXX) || exit 1; trap 'rm -rf "$C"' EXIT
 : "${COLLECTOR_URL:=https://collector.cortexsim-canary.invalid/email/events}"
 : "${COLLECTOR_HOST:=collector.cortexsim-canary.invalid}"
-cat > /tmp/email-005-replay.yml <<YML
+cat > "$C/email-005-replay.yml" <<YML
 campaign_id: CMP-EMAIL-005
 name: "IDENTITY — token-replay sign-in from new ASN"
 authorized_by: "domain-consultant@paloaltonetworks.com"
@@ -103,7 +105,7 @@ steps:
       target_user: "ada.lovelace@cortexsim-canary.invalid"
       iterations: 1
 YML
-python3 -m scripts.eal_simulator.cli run /tmp/email-005-replay.yml --live
+python3 -m scripts.eal_simulator.cli run "$C/email-005-replay.yml" --live
 ```
 
 | Expected detection | Plane | Type | Card |
@@ -155,7 +157,6 @@ echo cortexsim-email-005-cr-email-0005-stitched-account-takeover-incident
 ## Cleanup
 
 ```bash
-rm -f /tmp/email-005-click.yml /tmp/email-005-replay.yml
 echo cortexsim-email-005-cleanup-complete
 ```
 

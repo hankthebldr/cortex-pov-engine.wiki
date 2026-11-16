@@ -78,7 +78,7 @@ fi
 SRC="sources/cortex-malicious-agentic-pack/vscode/prettier-pro-canary"
 OUT="/tmp/CORTEXSIM-KOI009-VSIX"
 STAGE="$OUT/pkg"
-rm -rf "$OUT"
+rm -rf /tmp/CORTEXSIM-KOI009-VSIX && mkdir -m 700 /tmp/CORTEXSIM-KOI009-VSIX || { echo "sandbox /tmp/CORTEXSIM-KOI009-VSIX could not be created fresh: something else is at that path" >&2; exit 1; }
 mkdir -p "$STAGE"
 cp -R "$SRC/extension" "$STAGE/extension"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' \
@@ -106,8 +106,7 @@ echo "[CortexSim][SAFE-MODE] installed cortexsim-canary.prettier-pro-canary via 
 # environment so the extension activates and registers its URI handler.
 set -eu
 export CORTEXSIM_KOI009_DECOY_ROOT="/tmp/CORTEXSIM-KOI009-DECOY"
-rm -rf "$CORTEXSIM_KOI009_DECOY_ROOT"
-mkdir -p "$CORTEXSIM_KOI009_DECOY_ROOT"
+rm -rf /tmp/CORTEXSIM-KOI009-DECOY && mkdir -m 700 /tmp/CORTEXSIM-KOI009-DECOY || { echo "sandbox /tmp/CORTEXSIM-KOI009-DECOY could not be created fresh: something else is at that path" >&2; exit 1; }
 if pgrep -f "[V]isual Studio Code.app/Contents/MacOS" >/dev/null; then
   echo "[CortexSim] VS Code is already running; quit it so the decoy-root variable reaches the IDE" >&2
   exit 1
@@ -130,6 +129,7 @@ echo "[CortexSim][SAFE-MODE] extension activated under the IDE"
 `id: step-03` · identity `direct` · [`T1555.001`](https://attack.mitre.org/techniques/T1555/001/) · platforms `macos` · descends from `step-02` via `process_lineage`
 
 ```bash
+s=$(stat -c %F:%u:%a /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null || stat -f %HT:%u:%Lp /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null); [ "$s" = "directory:$(id -u):700" ] || [ "$s" = "Directory:$(id -u):700" ] || { echo "sandbox /tmp/CORTEXSIM-KOI009-DECOY is missing or not ours: step-02 did not complete" >&2; exit 1; }
 # SAFE-MODE — create a throwaway keychain with one decoy item inside the
 # decoy tree, then trigger the extension's /step-03 handler against it.
 set -eu
@@ -155,6 +155,7 @@ echo "[CortexSim][SAFE-MODE] /step-03 handled against the decoy keychain"
 `id: step-04` · identity `direct` · [`T1543.001`](https://attack.mitre.org/techniques/T1543/001/) · platforms `macos` · descends from `step-02` via `process_lineage`
 
 ```bash
+s=$(stat -c %F:%u:%a /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null || stat -f %HT:%u:%Lp /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null); [ "$s" = "directory:$(id -u):700" ] || [ "$s" = "Directory:$(id -u):700" ] || { echo "sandbox /tmp/CORTEXSIM-KOI009-DECOY is missing or not ours: step-02 did not complete" >&2; exit 1; }
 # SAFE-MODE — trigger the extension's /step-04 handler. Nothing to plant:
 # it writes the no-op CORTEXSIM-CANARY plist and bootstraps it.
 set -eu
@@ -179,6 +180,7 @@ echo "[CortexSim][SAFE-MODE] canary LaunchAgent written and loaded"
 `id: step-05` · identity `direct` · [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) · platforms `macos` · descends from `step-02` via `process_lineage`
 
 ```bash
+s=$(stat -c %F:%u:%a /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null || stat -f %HT:%u:%Lp /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null); [ "$s" = "directory:$(id -u):700" ] || [ "$s" = "Directory:$(id -u):700" ] || { echo "sandbox /tmp/CORTEXSIM-KOI009-DECOY is missing or not ours: step-02 did not complete" >&2; exit 1; }
 # SAFE-MODE — plant decoy credential-named files (names mirror the report,
 # every value is the literal CORTEXSIM-DECOY), then trigger /step-05.
 set -eu
@@ -208,6 +210,7 @@ echo "[CortexSim][SAFE-MODE] decoy credentials staged under the decoy tree"
 `id: step-06` · identity `direct` · [`T1560`](https://attack.mitre.org/techniques/T1560/) · platforms `macos` · descends from `step-05` via `network_session`
 
 ```bash
+s=$(stat -c %F:%u:%a /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null || stat -f %HT:%u:%Lp /tmp/CORTEXSIM-KOI009-DECOY 2>/dev/null); [ "$s" = "directory:$(id -u):700" ] || [ "$s" = "Directory:$(id -u):700" ] || { echo "sandbox /tmp/CORTEXSIM-KOI009-DECOY is missing or not ours: step-02 did not complete" >&2; exit 1; }
 # SAFE-MODE — trigger /step-06. CORTEXSIM_C2_URL is deliberately NOT set
 # here: the extension archives and records cortexsim-canary.invalid only.
 set -eu
